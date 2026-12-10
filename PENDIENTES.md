@@ -2,43 +2,101 @@
 
 **Última sesión:** 2026-12-10
 **Referencia:** [docs/ANALISIS_FALLOS_Y_MEJORAS.md](docs/ANALISIS_FALLOS_Y_MEJORAS.md) (IDs F1…F25)
-**Regla actual:** solo depurar, sin funcionalidades nuevas, hasta reorganizar el proyecto.
+**Regla:** solo depurar, sin funcionalidades nuevas, hasta reorganizar el proyecto. La
+reorganización ya está hecha (2026-12-10): falta decidir si se levanta la regla.
 
-## Estado de tests (2026-12-10)
+## Estado actual
+
+Fases 1–4 del análisis, organización, reparación de Python y auditoría de dependencias: hechas,
+confirmadas y subidas a `origin/main` (último cambio de código: `ae81db3`). Solo quedan las pruebas en el
+simulador.
 
 | Suite | Resultado |
 | --- | --- |
-| `backend` (unittest) | 212 OK (`npm run test:backend`) |
-| `nexus-agent` (vitest) | 102 OK |
-| `nexus-kernel` (vitest) | 48 OK |
-| `Dastsc-V4` (vitest + jsdom) | 34 OK (`npm run test:v4`) |
-| `tsc` Dastsc-V4 y nexus-agent | sin errores |
+| `backend` (unittest) | 213 OK (`npm run test:backend`; también con `-W error::DeprecationWarning`) |
+| `nexus-agent` (vitest 5) | 102 OK |
+| `nexus-kernel` (vitest 5) | 48 OK |
+| `Dastsc-V4` (vitest 5 + jsdom) | 34 OK (`npm run test:v4`) |
+| `tsc` Dastsc-V4, nexus-agent, nexus-kernel | sin errores |
+| `npm audit` / `pip-audit` (`.venv`) | 0 vulnerabilidades |
+
+## Pendiente
+
+### Pruebas en el simulador
+
+- [ ] Arrancar con `Iniciar_Nexus_V4.bat` (backend ya en `backend/`, solo mata los procesos de
+      los puertos 8000/5175).
+- [ ] Al conectar, la UI muestra el perfil activo y el estado de AUTO del backend (arreglo del
+      `INIT`).
+- [ ] AUTO → SUGGEST en plena frenada: no quedan `SendCommand.txt` ni flag huérfanos (F7).
+- [ ] Recargar la UI con TSC frenando: AUTO vuelve a mandar el freno (F23).
+- [ ] Autodetección de tren igual que antes: perfil, `LocoName`, velocidad de rueda (F15).
+
+### Decisiones
+
+- [ ] ¿Se levanta la regla de "solo depurar"?
+
+### A tener en cuenta
+
+- Las frenadas aprendidas (`backend/data/brake_events.json`) ya no están en git: solo viven en
+  este PC. Hacer copia de seguridad si se quieren conservar.
+- Dependabot puede tardar en cerrar las alertas antiguas de GitHub (eran de
+  `Dastsc-V3/package-lock.json` y de versiones ya sustituidas).
+- Origen del stub de `json` de marzo: desconocido (copia en el scratchpad de la sesión, temporal).
+
+## Cómo retomar
+
+```bash
+pip install -r backend/requirements-dev.txt   # en el .venv, si hace falta
+npm run test:agent && npm run test:kernel && npm run test:v4
+npm run test:backend
+cd Dastsc-V4 && npx tsc --noEmit
+```
 
 ---
 
-## Python 3.13 del sistema — reparado (2026-12-10)
+## Hecho — 2026-12-10
 
-`Lib\json\__init__.py` había sido sustituido el 10-mar-2026 00:32 por un stub de 17 líneas
-(`json.loads(bytes)` fallaba). Era el único archivo alterado. Restaurado con el instalador
-oficial 3.13.5 de la caché de Windows (firma PSF válida): hubo que borrar el stub antes del
-`/repair` porque Windows Installer no sobrescribe archivos modificados. Contenido idéntico al de
-CPython v3.13.5. Origen del stub: desconocido. `npm run test:backend` vuelve a pasar sin parches.
+### Commits del día
 
-## Dependencias — auditadas (2026-12-10)
+| Commit | Qué |
+| --- | --- |
+| `da11898` | Fase 1: tests colgados, perfiles (F1/F2), sidecar (F4/F5), AUTO (F3, F9, F11, F14, F16, F18) |
+| `db23306` | Fases 2 y 3: IPC y robustez (F6, F7, F12, F13, F23, F25), seguridad (F8, F15, F17) |
+| `7e954e5` | Fase 4: F10, F19, F20, F21b, F22, F24 + test de integración del sidecar |
+| `d2a18b8` | Entorno de tests en Dastsc-V4 y tests de `useAutoCommand`, `useBrakeLearning`, `useAgent` |
+| `472c940` | Organización: fuera artefactos generados, limpieza de la raíz |
+| `434bad5` | Organización: backend a `backend/`, retirada de `Dastsc-V3` |
+| `513887a` | Datos locales del backend fuera de git |
+| `276774f` | `npm audit fix` (vite 7.3.8, nanoid, source-map-js) |
+| `51998e1` | vitest 5 y quitado el tope inseguro `starlette<0.39` |
+| `792a8d9` | Python 3.13 del sistema reparado |
+| `36931d2` | Dependencias Python sin vulnerabilidades + arreglos de `INIT` y 403 |
+| `ae81db3` | Avisos de obsolescencia de `mss` y del TestClient |
 
-- npm: `npm audit` 0 (vite 7.3.8, vitest 5.1.2).
-- Python: `pip-audit` 0 en el `.venv` tras actualizar fastapi 0.167, starlette 1.10, uvicorn 0.56,
-  websockets 17.4, python-multipart 0.0.34, Pillow 13 y otros. Probado con el backend real
+### Dependencias y entorno
+
+- **Python 3.13 del sistema reparado.** `Lib\json\__init__.py` había sido sustituido el
+  10-mar-2026 00:32 por un stub de 17 líneas (`json.loads(bytes)` fallaba). Era el único archivo
+  alterado. Restaurado con el instalador oficial 3.13.5 de la caché de Windows (firma PSF
+  válida): hubo que borrar el stub antes del `/repair` porque Windows Installer no sobrescribe
+  archivos modificados. Contenido idéntico al de CPython v3.13.5. Origen: desconocido.
+- **npm:** `npm audit` 0. vite 7.3.8; vitest 3 → 5.1.2 en los tres paquetes (cerraba dos
+  críticas de `tinypool` y `@vitest/mocker`). Tests, tsc y build sin cambios; comprobado que los
+  tests de V4 siguen detectando una regla F18 rota a propósito.
+- **Python:** `pip-audit` 0 en el `.venv` tras actualizar fastapi 0.167, starlette 1.10,
+  uvicorn 0.56, websockets 17.4, python-multipart 0.0.34, Pillow 13 (y anyio, certifi, idna,
+  pytest, pygments, python-dotenv). `requirements.txt` con esos mínimos (antes un tope
+  `starlette<0.39` forzaba versiones con CVE en instalaciones nuevas). Probado con el backend real
   (WebSocket de la UI, filtro de Origin) y el OCR sobre una captura guardada.
-- Encontrados al probarlo: el `INIT` llegaba con `type` `TELEMETRY`/`HEARTBEAT` (heredado de
-  `last_payload`), así que la UI no aplicaba el perfil ni `backendAutoActive` al conectar; y el
-  403 por Origin ajeno llegaba como reset de conexión. Ambos corregidos.
-- Pendiente menor: `mss.mss` está obsoleto en mss 10.2 (aviso, no error); el test client pide
-  `httpx2` (solo tests).
+- **Fallos encontrados al probarlo, corregidos:** el `INIT` llegaba con `type`
+  `TELEMETRY`/`HEARTBEAT` (heredado de `last_payload`), así que la UI no aplicaba el perfil ni
+  `backendAutoActive` al conectar; y el 403 por Origin ajeno llegaba como reset de conexión.
+- **Avisos de obsolescencia:** `mss.mss()` → `mss.MSS()`; `httpx2` instalado para el TestClient
+  (revisado: autor de httpx, repo de pydantic, sin vulnerabilidades). Nuevo
+  `backend/requirements-dev.txt` (httpx2, pytest).
 
----
-
-## Hecho — 4.ª sesión 2026-12-10 (Organización)
+### Organización
 
 - Backend movido de `Dastsc-V3/backend` a **`backend/`** (rutas relativas internas, `.bat`,
   `package.json`, `pyrightconfig.json`, scripts, reglas `.cursor`/`.codex` y docs actualizados).
@@ -53,7 +111,7 @@ CPython v3.13.5. Origen del stub: desconocido. `npm run test:backend` vuelve a p
 - `scripts/debug/pre-vuelo-tests.bat` arrancaba en `scripts/` en vez de la raíz: corregido.
 - README de la raíz rehecho (tenía los bloques de estructura y desarrollo vacíos).
 
-## Hecho — 3.ª sesión 2026-12-10 (Fase 4)
+### Fase 4 — mantenimiento y docs
 
 - **F10** Quitado `isConnected: true` fijo del `INIT` (y su lectura en `useAgent`): la UI ya se
   marca conectada en `ws.onopen`/`onclose`.
@@ -76,7 +134,7 @@ CPython v3.13.5. Origen del stub: desconocido. `npm run test:backend` vuelve a p
   tests de `useAutoCommand` (17), `useBrakeLearning` (7) y `useAgent` (10, con WebSocket falso).
   Comprobado que detectan una regla F18 rota a propósito.
 
-## Hecho — 2.ª sesión 2026-12-10 (Fase 2)
+### Fases 2 y 3 — IPC, robustez y seguridad
 
 - **F6 + F25** `GetData.txt`: solo se procesa una línea que termine en `|SimulationTime:<n>.<2
   decimales>` (Lua siempre la cierra así). Una lectura vacía o truncada no consume el `mtime`, se
@@ -109,7 +167,7 @@ CPython v3.13.5. Origen del stub: desconocido. `npm run test:backend` vuelve a p
 - Aclarado: el modo SUGGEST no es código viejo. Es el modo por defecto de V4 y el destino del
   fallback de AUTO (pestaña configuración → "Modo agente").
 
-## Hecho — 1.ª sesión 2026-12-10
+### Fase 1
 
 - **Tests del backend colgados:** `test_main.py` parcheaba `main.asyncio.create_task` (es el
   `asyncio` global) y bloqueaba el portal de anyio del `TestClient`. Además, el `lifespan`
@@ -129,41 +187,3 @@ CPython v3.13.5. Origen del stub: desconocido. `npm run test:backend` vuelve a p
 - **F16** `purge_lua_commands` registra un warning si no puede borrar.
 - **F18** Fallback AUTO solo ante fallos de `COMMAND` enviados por la UI (el backend añade
   `requestType` a cada ACK). Además, un ACK fallido antiguo ya no tumba AUTO al activarlo.
-
----
-
-## Pendiente
-
-### Fase 2 — IPC y robustez
-
-Hecha. Queda verificarla en el simulador (AUTO → SUGGEST en plena frenada; recargar la UI con
-TSC frenando).
-
-### Fase 3 — Seguridad y operativa
-
-Hecha. Queda verificar en el simulador que la autodetección de tren (RailDriver) sigue igual.
-
-### Fase 4 — Mantenimiento y docs
-
-Hecha.
-
-### Organización
-
-Hecha. `backend/data/` (frenadas aprendidas, `scenarios.db` sin uso) y `backend/ocr_debug*.png`
-ya no se versionan: siguen en disco y en `.gitignore`. Ojo: las frenadas aprendidas solo viven en
-este PC; si quieres copia, haz backup de `backend/data/brake_events.json`.
-
-### Pruebas en el simulador
-
-- [ ] AUTO → SUGGEST en plena frenada (F7).
-- [ ] Recargar la UI con TSC frenando (F23).
-- [ ] Autodetección de tren igual que antes (F15).
-- [ ] Arrancar con `Iniciar_Nexus_V4.bat` (backend ya en `backend/`).
-
-## Cómo retomar
-
-```bash
-npm run test:agent && npm run test:kernel && npm run test:v4
-npm run test:backend
-cd Dastsc-V4 && npx tsc --noEmit
-```
