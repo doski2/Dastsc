@@ -8,7 +8,7 @@
 
 | Suite | Resultado |
 | --- | --- |
-| `Dastsc-V3/backend` (unittest) | 186 OK (antes se colgaba; ver abajo) |
+| `Dastsc-V3/backend` (unittest) | 208 OK con el runner que corrige `json` en memoria |
 | `nexus-agent` (vitest) | 102 OK |
 | `nexus-kernel` (vitest) | 48 OK |
 | `tsc` Dastsc-V4 y nexus-agent | sin errores |
@@ -33,7 +33,40 @@ original. Afecta al `.venv` del proyecto (usa ese Python base) y a cualquier lib
 
 ---
 
-## Hecho en esta sesión
+## Hecho — 2.ª sesión 2026-12-10 (Fase 2)
+
+- **F6 + F25** `GetData.txt`: solo se procesa una línea que termine en `|SimulationTime:<n>.<2
+  decimales>` (Lua siempre la cierra así). Una lectura vacía o truncada no consume el `mtime`, se
+  reintenta en el siguiente sondeo y no cuenta como telemetría; los heartbeats siguen saliendo.
+  Con eso desaparece también el falso `gameLinked: false` por lecturas vacías (no hace falta
+  histéresis aparte). No se tocó el Lua.
+- **F7** `command_bus`: `RLock` común a escritura y purga + `still_allowed` evaluado dentro del
+  lock. Si AUTO se desactiva mientras decide un mando, ya no lo escribe después de la purga
+  (antes podía dejar `SendCommand.txt` + flag huérfanos que bloquean los mandos del jugador).
+  El mando cancelado no genera ACK ni fallback.
+- **F12** `_safe_send` quita de `active_connections` el cliente cuyo envío falla.
+- **F13** `session_log`: tope de 2000 eventos por lote y 60 000 por sesión (~5,5 h a 3 ev/s); se
+  descartan los más antiguos y se cuentan en `events_dropped`. No se rechaza el lote porque V4 lo
+  reencolaría indefinidamente.
+- **F23** `BackendAutoLoop.reset_dedup()` al conectar un cliente WS y al cambiar de política.
+- **F8** Decidido: Nexus solo se usa en este PC (segunda pantalla). uvicorn escucha en
+  `127.0.0.1`. Además, el WebSocket y los POST rechazan cualquier `Origin` que no sea la UI
+  (el CORS no protege el WS: una web abierta en el navegador podía mandar `COMMAND` a
+  localhost). Sin `Origin` (scripts, tests) se permite.
+- `Iniciar_Nexus_V4.bat` ya no mata todos los `python.exe`/`uvicorn.exe`: solo los procesos que
+  escuchan en 8000/5175, con sus hijos.
+- **F17** Carpeta de RailWorks configurable con `NEXUS_RAILWORKS_DIR` (nuevo
+  `core/tsc_paths.py`; afecta a `GetData.txt`, `SendCommand.txt` y `RailDriver64.dll`). Línea
+  comentada de ejemplo en `Iniciar_Nexus_V4.bat`. `RAILDRIVER_DLL` sigue teniendo prioridad
+  para la DLL. Los `*-poc.py` de la raíz no se tocaron.
+- **F15** RailDriver (ctypes) fuera del event loop: `enrich_cab_telemetry` (cada tick) y
+  `rd.snapshot()` (sync de perfil) van por `asyncio.to_thread`; `RailDriverClient` serializa las
+  llamadas a la DLL con un lock. Probado el bucle con un `GetData.txt` falso: procesa las líneas
+  completas y salta la truncada.
+- Aclarado: el modo SUGGEST no es código viejo. Es el modo por defecto de V4 y el destino del
+  fallback de AUTO (pestaña configuración → "Modo agente").
+
+## Hecho — 1.ª sesión 2026-12-10
 
 - **Tests del backend colgados:** `test_main.py` parcheaba `main.asyncio.create_task` (es el
   `asyncio` global) y bloqueaba el portal de anyio del `TestClient`. Además, el `lifespan`
@@ -60,23 +93,12 @@ original. Afecta al `.venv` del proyecto (usa ese Python base) y a cualquier lib
 
 ### Fase 2 — IPC y robustez
 
-- [ ] **F6** Lectura parcial de `GetData.txt`: escritura tmp + rename en Lua, o validar la línea
-      en el backend.
-- [ ] **F7** Lock en `command_bus.dispatch_command` + purga (AUTO vs manual).
-- [ ] **F12** `_safe_send`: quitar clientes WS muertos de `active_connections`.
-- [ ] **F13** Tope de `SESSION_EVENTS` por sesión y por lote.
-- [ ] **F23** Resetear la dedup AUTO al conectar un cliente nuevo.
-- [ ] **F25** Histéresis en `gameLinked` (2 lecturas vacías antes de marcar desconexión).
+Hecha. Queda verificarla en el simulador (AUTO → SUGGEST en plena frenada; recargar la UI con
+TSC frenando).
 
-### Fase 3 — Seguridad y operativa (necesita decisión)
+### Fase 3 — Seguridad y operativa
 
-- [ ] **F8** uvicorn escucha en `0.0.0.0` sin autenticación: cualquiera en la LAN puede mandar
-      `COMMAND`. **Decidir:** ¿se usa desde otro dispositivo (tablet/móvil)? Si no, pasar a
-      `127.0.0.1`; si sí, añadir un token.
-- [ ] **F17** Ruta de RailWorks configurable (`NEXUS_RAILWORKS_DIR`).
-- [ ] **F15** Llamadas RailDriver (ctypes) fuera del event loop (`asyncio.to_thread`).
-- [ ] `Iniciar_Nexus_V4.bat` hace `taskkill /F /IM python.exe /T`: mata **todos** los Python del
-      equipo, no solo el backend. Ya libera los puertos 8000/5175 por PID; sobra esa línea.
+Hecha. Queda verificar en el simulador que la autodetección de tren (RailDriver) sigue igual.
 
 ### Fase 4 — Mantenimiento y docs
 

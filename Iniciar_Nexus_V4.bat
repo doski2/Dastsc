@@ -3,6 +3,8 @@ title Nexus v4 Runner
 set WORKSPACE_ROOT=%~dp0
 set VENV_PATH=%WORKSPACE_ROOT%.venv\Scripts\python.exe
 set BACKEND_DIR=%WORKSPACE_ROOT%Dastsc-V3\backend
+rem Si RailWorks no esta en la biblioteca de Steam por defecto, descomentar y ajustar:
+rem set NEXUS_RAILWORKS_DIR=D:\SteamLibrary\steamapps\common\RailWorks
 
 echo ====================================================
 echo    NEXUS V4 - AGENTE + TELEMETRIA (KERNEL / AGENT)
@@ -10,9 +12,9 @@ echo ====================================================
 echo.
 
 echo [0/3] Limpiando procesos en puertos 8000 y 5175...
-taskkill /F /IM python.exe /T 2>nul
-taskkill /F /IM uvicorn.exe /T 2>nul
-powershell -Command "$ports = 8000,5175; foreach($port in $ports) { $p = Get-NetTCPConnection -LocalPort $port -ErrorAction SilentlyContinue; if($p) { Stop-Process -Id ($p.OwningProcess | Select-Object -First 1) -Force -ErrorAction SilentlyContinue } }"
+rem Solo los procesos que ocupan los puertos (y sus hijos, p. ej. el worker del reload de
+rem uvicorn); antes se mataban todos los python.exe del equipo.
+powershell -NoProfile -Command "$ids = Get-NetTCPConnection -LocalPort 8000,5175 -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique; foreach($id in $ids) { if($id -gt 0) { taskkill /F /T /PID $id 2>$null | Out-Null } }"
 echo [OK] Limpieza completada.
 
 echo [1/3] Iniciando Backend de Telemetria (puerto 8000)...

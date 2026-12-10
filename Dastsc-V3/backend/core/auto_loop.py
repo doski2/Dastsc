@@ -38,11 +38,16 @@ class BackendAutoLoop:
         if mode not in _VALID_POLICY:
             return False
         if mode != self.policy_mode:
-            self._last_sent_key = None
+            self.reset_dedup()
             if mode == "SUGGEST":
                 get_agent_sidecar().request({"op": "reset"})
         self.policy_mode = mode
         return True
+
+    def reset_dedup(self) -> None:
+        """Olvida el último mando enviado (cambio de política o cliente WS nuevo)."""
+        self._last_sent_key = None
+        self._last_sent_at = 0.0
 
     def fallback_from_auto(self, *, reason: str = "auto_command_failed") -> Optional[Dict[str, Any]]:
         """AUTO → SUGGEST tras ACK fallido (FLUJO_DIRECTO_V4)."""
@@ -174,7 +179,8 @@ class BackendAutoLoop:
         action: Dict[str, Any],
         send_command_path: Optional[str],
         profile: Optional[Dict[str, Any]],
-    ) -> Dict[str, Any]:
+    ) -> Optional[Dict[str, Any]]:
+        """ACK del mando; None si AUTO se desactivó mientras se decidía (no es un fallo)."""
         command = str(action.get("command") or "").strip()
         try:
             value = float(action.get("value", 0))
@@ -185,7 +191,11 @@ class BackendAutoLoop:
             command,
             value,
             profile,
+            still_allowed=lambda: self.backend_auto_active,
         )
+        if result.get("error") == "cancelled":
+            logger.info("[BackendAuto] %s descartado: AUTO ya no está activo", command)
+            return None
         payload = {"type": "AUTO_COMMAND_ACK", **result}
         if result.get("ok"):
             logger.info(

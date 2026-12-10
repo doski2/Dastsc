@@ -5,9 +5,12 @@ from __future__ import annotations
 
 import ctypes
 import os
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+
+from core.tsc_paths import railworks_path
 
 VALUE_CURRENT = 0
 VALUE_MIN = 1
@@ -16,7 +19,7 @@ VALUE_MAX = 2
 DEFAULT_DLL = Path(
     os.environ.get(
         "RAILDRIVER_DLL",
-        r"C:\Program Files (x86)\Steam\steamapps\common\RailWorks\plugins\RailDriver64.dll",
+        railworks_path("plugins", "RailDriver64.dll"),
     ),
 )
 
@@ -53,6 +56,8 @@ class RailDriverClient:
         self._connected = False
         self._name_to_index: Dict[str, int] = {}
         self._list_key = ""
+        # Se llama desde hilos (asyncio.to_thread): una sola llamada a la DLL a la vez.
+        self._lock = threading.RLock()
 
     @property
     def available(self) -> bool:
@@ -96,6 +101,10 @@ class RailDriverClient:
         return bool(self._name_to_index)
 
     def get_value(self, name: str) -> Optional[float]:
+        with self._lock:
+            return self._get_value(name)
+
+    def _get_value(self, name: str) -> Optional[float]:
         dll = self._dll_handle()
         if dll is None or not self._ensure_indices():
             return None
@@ -105,6 +114,10 @@ class RailDriverClient:
         return float(dll.GetControllerValue(index, VALUE_CURRENT))
 
     def get_loco_names(self) -> List[str]:
+        with self._lock:
+            return self._get_loco_names()
+
+    def _get_loco_names(self) -> List[str]:
         dll = self._dll_handle()
         if dll is None:
             return []
@@ -114,11 +127,15 @@ class RailDriverClient:
         return [part.strip() for part in loco_raw.split(".:.") if part.strip()]
 
     def snapshot(self) -> Optional[RailDriverSnapshot]:
+        with self._lock:
+            return self._snapshot()
+
+    def _snapshot(self) -> Optional[RailDriverSnapshot]:
         dll = self._dll_handle()
         if dll is None:
             return None
 
-        loco_names = self.get_loco_names()
+        loco_names = self._get_loco_names()
 
         if not self._ensure_indices():
             return RailDriverSnapshot(loco_names=loco_names, controllers=[])

@@ -2,13 +2,14 @@ import sys
 import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+import asyncio
 import json
 import math
 import shutil
 import tempfile
 import unittest
 from contextlib import ExitStack, contextmanager
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from fastapi.testclient import TestClient
 
@@ -291,5 +292,115 @@ class TestOcrCaptureApi(unittest.TestCase):
             main._last_telemetry_data = {}
 
 
+
+class TestGetDataRead(unittest.TestCase):
+    """F6/F25: una línea vacía o truncada no se procesa (se reintenta en el siguiente sondeo)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.path = os.path.join(self.tmp, "GetData.txt")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def _write(self, text):
+        with open(self.path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def test_complete_line(self):
+        line = "CurrentSpeed:12.5|NexusLuaVersion:12|SimulationTime:345.67"
+        self._write(line)
+        self.assertEqual(main._read_complete_getdata_line(self.path), line)
+
+    def test_truncated_lines_rejected(self):
+        full = "CurrentSpeed:12.5|NexusLuaVersion:12|SimulationTime:345.67"
+        for cut in ("", full[:10], full[:-1], full[:-3], full[:-6]):
+            self._write(cut)
+            self.assertIsNone(main._read_complete_getdata_line(self.path), cut)
+
+    def test_missing_file(self):
+        self.assertIsNone(main._read_complete_getdata_line(os.path.join(self.tmp, "nope.txt")))
+
+
+class TestConnections(unittest.TestCase):
+    def setUp(self):
+        self.test_dir = tempfile.mkdtemp()
+        self.manager = TelemetryManager(profiles_dir=self.test_dir)
+
+    def tearDown(self):
+        shutil.rmtree(self.test_dir)
+
+    def test_dead_client_removed_on_send_error(self):
+        """F12: un envío fallido saca al cliente de active_connections."""
+        dead = MagicMock()
+        dead.send_json = AsyncMock(side_effect=RuntimeError("closed"))
+        alive = MagicMock()
+        alive.send_json = AsyncMock()
+        self.manager.active_connections = [dead, alive]
+
+        async def run():
+            await self.manager._safe_send(dead, {"type": "X"})
+            await self.manager._safe_send(alive, {"type": "X"})
+
+        asyncio.run(run())
+        self.assertEqual(self.manager.active_connections, [alive])
+
+    def test_connect_resets_auto_dedup(self):
+        """F23: un cliente nuevo no hereda la dedup del anterior."""
+        auto_loop = main.get_auto_loop()
+        auto_loop._last_sent_key = "VirtualBrake:0.75"
+        auto_loop._last_sent_at = 123.0
+        ws = MagicMock()
+        ws.accept = AsyncMock()
+        ws.send_json = AsyncMock()
+        asyncio.run(self.manager.connect(ws))
+        self.assertIsNone(auto_loop._last_sent_key)
+        self.assertEqual(auto_loop._last_sent_at, 0.0)
+        self.assertIn(ws, self.manager.active_connections)
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestOriginGuard(unittest.TestCase):
+    """F8: solo la UI local (o clientes sin Origin) puede mandar POST o abrir el WebSocket."""
+
+    def test_bind_host_is_loopback(self):
+        self.assertEqual(main._BIND_HOST, "127.0.0.1")
+
+    def test_origin_allowed(self):
+        self.assertTrue(main._origin_allowed(None))
+        self.assertTrue(main._origin_allowed("http://localhost:5175"))
+        self.assertFalse(main._origin_allowed("https://evil.example"))
+        self.assertFalse(main._origin_allowed("http://192.168.1.20:5175"))
+
+    def test_post_from_foreign_origin_rejected(self):
+        with _isolated_client() as client:
+            res = client.post(
+                "/api/brake/event",
+                content="{}",
+                headers={"Origin": "https://evil.example", "Content-Type": "text/plain"},
+            )
+            self.assertEqual(res.status_code, 403)
+
+    def test_get_from_foreign_origin_not_blocked_by_guard(self):
+        with _isolated_client() as client:
+            res = client.get("/api/brake/events", headers={"Origin": "https://evil.example"})
+            self.assertNotEqual(res.status_code, 403)
+
+    def test_websocket_foreign_origin_closed(self):
+        from starlette.websockets import WebSocketDisconnect as StarletteDisconnect
+        with _isolated_client() as client:
+            with self.assertRaises(StarletteDisconnect) as ctx:
+                with client.websocket_connect(
+                    "/ws/telemetry", headers={"Origin": "https://evil.example"},
+                ) as ws:
+                    ws.receive_json()
+            self.assertEqual(ctx.exception.code, 1008)
+
+    def test_websocket_ui_origin_accepted(self):
+        with _isolated_client() as client:
+            with client.websocket_connect(
+                "/ws/telemetry", headers={"Origin": "http://localhost:5175"},
+            ) as ws:
+                self.assertEqual(ws.receive_json()["type"], "INIT")

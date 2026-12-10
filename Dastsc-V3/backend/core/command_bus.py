@@ -8,7 +8,8 @@ from __future__ import annotations
 import logging
 import os
 import tempfile
-from typing import Any, Dict, Optional
+import threading
+from typing import Any, Callable, Dict, Optional
 
 
 logger = logging.getLogger(__name__)
@@ -17,6 +18,10 @@ _MIN_COMBINED = -1.0
 _MAX_COMBINED = 1.0
 _SENDCOMMAND_FILENAME = "SendCommand.txt"
 _APPLY_FLAG_FILENAME = "NexusApplyCommands.flag"
+
+# AUTO escribe desde un hilo (asyncio.to_thread) y la UI/purga desde el event loop: sin este
+# lock, una escritura de AUTO posterior a la purga dejaría SendCommand + flag huérfanos.
+_io_lock = threading.RLock()
 
 # Mandos genéricos permitidos sin mirar perfil.
 _ALLOWED_CONTROLS = frozenset({
@@ -63,15 +68,16 @@ def purge_lua_commands(send_command_path: Optional[str]) -> bool:
         return False
     removed = False
     directory = os.path.dirname(send_command_path) or "."
-    for name in (_SENDCOMMAND_FILENAME, _APPLY_FLAG_FILENAME):
-        path = os.path.join(directory, name)
-        if os.path.exists(path):
-            try:
-                os.remove(path)
-                removed = True
-            except OSError as exc:
-                # Si el flag sobrevive, Lua sigue aplicando comandos Nexus: no silenciar.
-                logger.warning("[command_bus] no se pudo purgar %s: %s", path, exc)
+    with _io_lock:
+        for name in (_SENDCOMMAND_FILENAME, _APPLY_FLAG_FILENAME):
+            path = os.path.join(directory, name)
+            if os.path.exists(path):
+                try:
+                    os.remove(path)
+                    removed = True
+                except OSError as exc:
+                    # Si el flag sobrevive, Lua sigue aplicando comandos Nexus: no silenciar.
+                    logger.warning("[command_bus] no se pudo purgar %s: %s", path, exc)
     return removed
 
 
@@ -172,14 +178,24 @@ def dispatch_command(
     control: str,
     value: float,
     profile: Optional[Dict[str, Any]] = None,
+    *,
+    still_allowed: Optional[Callable[[], bool]] = None,
 ) -> Dict[str, Any]:
-    """Valida y escribe un mando. Devuelve payload de ack para el frontend."""
+    """
+    Valida y escribe un mando. Devuelve payload de ack para el frontend.
+
+    `still_allowed` se evalúa ya con el lock tomado: si la política cambió mientras se decidía el
+    mando (p. ej. AUTO → SUGGEST + purga), no se escribe y se devuelve `error: "cancelled"`.
+    """
     if not path:
         return {"ok": False, "error": "send_command_path_unavailable"}
     if not is_allowed_command(control, profile):
         return {"ok": False, "error": "command_not_allowed", "command": control}
-    if not write_send_command(path, control, value, profile):
-        return {"ok": False, "error": "write_failed", "command": control}
+    with _io_lock:
+        if still_allowed is not None and not still_allowed():
+            return {"ok": False, "error": "cancelled", "command": control}
+        if not write_send_command(path, control, value, profile):
+            return {"ok": False, "error": "write_failed", "command": control}
     lines = _command_lines(control, value, profile)
     return {
         "ok": True,

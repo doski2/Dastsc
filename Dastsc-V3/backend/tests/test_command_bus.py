@@ -108,5 +108,47 @@ class TestCommandBus(unittest.TestCase):
         self.assertEqual(line, "ThrottleAndBrake:-1.0000")
 
 
+
+class TestCommandBusGuard(unittest.TestCase):
+    """F7: el mando no se escribe si la política cambió mientras se decidía."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.path = os.path.join(self.tmp, "SendCommand.txt")
+        self.profile = {"mappings": {"combined_control": "ThrottleAndBrake"}}
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_still_allowed_false_cancels_without_writing(self):
+        result = command_bus.dispatch_command(
+            self.path, "ThrottleAndBrake", -0.5, self.profile, still_allowed=lambda: False,
+        )
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["error"], "cancelled")
+        self.assertFalse(os.path.exists(self.path))
+        self.assertFalse(os.path.exists(command_bus.apply_flag_path(self.path)))
+
+    def test_still_allowed_true_writes(self):
+        result = command_bus.dispatch_command(
+            self.path, "ThrottleAndBrake", -0.5, self.profile, still_allowed=lambda: True,
+        )
+        self.assertTrue(result["ok"])
+        self.assertTrue(os.path.exists(self.path))
+
+    def test_guard_evaluated_under_lock(self):
+        seen = []
+
+        def guard():
+            # RLock: el mismo hilo puede volver a tomarlo; otro hilo no.
+            import threading
+            other = threading.Thread(target=lambda: seen.append(command_bus._io_lock.acquire(timeout=0.05)))
+            other.start()
+            other.join()
+            return True
+
+        command_bus.dispatch_command(self.path, "ThrottleAndBrake", 0.0, self.profile, still_allowed=guard)
+        self.assertEqual(seen, [False])
+
 if __name__ == "__main__":
     unittest.main()

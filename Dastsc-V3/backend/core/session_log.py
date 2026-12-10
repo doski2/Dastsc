@@ -28,6 +28,10 @@ def _merge_session_meta(existing: Dict[str, Any], patch: Dict[str, Any]) -> Dict
     return merged
 
 _MAX_SESSION_FILES = 5
+# Topes de eventos (F13). A ~3 eventos/s, 60k ≈ 5,5 h de sesión. Al superarlos se descartan los
+# más antiguos y se cuenta en `events_dropped` (rechazar el lote haría que la UI lo reencolase).
+_MAX_EVENTS_PER_BATCH = 2000
+_MAX_EVENTS_PER_SESSION = 60000
 _SESSION_ID_RE = re.compile(r"^[\w\-]+$")
 
 _BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -46,6 +50,28 @@ def _log_json_pretty() -> bool:
 def _session_path(session_id: str) -> str:
     safe = session_id.replace(":", "-")
     return os.path.join(_session_dir(), f"session_{safe}.json")
+
+
+def _extend_capped(
+    data: Dict[str, Any],
+    events: List[Dict[str, Any]],
+    *,
+    max_batch: int = _MAX_EVENTS_PER_BATCH,
+    max_session: int = _MAX_EVENTS_PER_SESSION,
+) -> None:
+    """Añade eventos respetando los topes por lote y por sesión (descarta los más antiguos)."""
+    dropped = 0
+    if len(events) > max_batch:
+        dropped += len(events) - max_batch
+        events = events[-max_batch:]
+    stored = data.setdefault("events", [])
+    stored.extend(events)
+    overflow = len(stored) - max_session
+    if overflow > 0:
+        del stored[:overflow]
+        dropped += overflow
+    if dropped:
+        data["events_dropped"] = int(data.get("events_dropped") or 0) + dropped
 
 
 class SessionLogStore:
@@ -169,7 +195,7 @@ class SessionLogStore:
             return True
         with self._lock:
             data = self._open.get(session_id) or self._load(session_id)
-            data.setdefault("events", []).extend(events)
+            _extend_capped(data, events)
             self._open[session_id] = data
             self._save(session_id, data)
             self._note_v4_activity(events)
@@ -225,7 +251,7 @@ class SessionLogStore:
                     return False
                 self._open[session_id] = loaded
             data = self._open[session_id]
-            data.setdefault("events", []).extend(events)
+            _extend_capped(data, events)
             self._save(session_id, data)
         return True
 

@@ -11,6 +11,7 @@ import json
 import logging
 import math
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -22,6 +23,7 @@ if sys.platform == "win32":
 from core.parser import parse_telemetry_line
 from core.profiles import ProfileManager
 from core.raildriver import get_raildriver_client
+from core.tsc_paths import railworks_path
 import core.ocr_hud as ocr_hud
 import core.brake_log as brake_log
 import core.session_log as session_log
@@ -34,10 +36,9 @@ from core.auto_loop import get_auto_loop
 _BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
 _DEFAULT_PROFILES_DIR = os.path.normpath(os.path.join(_BACKEND_DIR, "..", "..", "profiles"))
 
-_GETDATA_PLUGIN_PATH = (
-    r"C:\Program Files (x86)\Steam\steamapps\common\RailWorks\plugins\GetData.txt"
-)
-_GETDATA_ALT_PATH = r"C:\Program Files (x86)\Steam\steamapps\common\RailWorks\GetData.txt"
+# Ruta de RailWorks configurable con NEXUS_RAILWORKS_DIR (F17).
+_GETDATA_PLUGIN_PATH = railworks_path("plugins", "GetData.txt")
+_GETDATA_ALT_PATH = railworks_path("GetData.txt")
 _SENDCOMMAND_FILENAME = "SendCommand.txt"
 
 
@@ -64,6 +65,15 @@ _CORS_ORIGINS = [
     "http://127.0.0.1:5173",
     "http://127.0.0.1:5175",
 ]
+
+# Solo este PC (F8): el backend escucha en loopback. Aun así, cualquier web abierta en el navegador
+# puede llamar a localhost; el CORS no protege el WebSocket ni los POST "simples", así que se
+# rechaza todo Origin que no sea la UI. Sin Origin = cliente no navegador (scripts, tests).
+_BIND_HOST = "127.0.0.1"
+
+
+def _origin_allowed(origin: Optional[str]) -> bool:
+    return not origin or origin in _CORS_ORIGINS
 
 _POLL_INTERVAL_S = 0.01
 _HEARTBEAT_EVERY_N = 200  # a 100 Hz → keep-alive cada ~2 s si GetData no cambia
@@ -121,6 +131,23 @@ def _resolve_send_command_path(
     if not getdata:
         return None
     return os.path.join(os.path.dirname(getdata), _SENDCOMMAND_FILENAME)
+
+
+# Lua cierra cada línea con `|SimulationTime:%.2f`; si falta o está cortada, la lectura pilló
+# la escritura a medias (io.open "w" + write no es atómico).
+_GETDATA_COMPLETE_RE = re.compile(r"\|SimulationTime:-?\d+\.\d{2}$")
+
+
+def _read_complete_getdata_line(path: str) -> Optional[str]:
+    """Primera línea de GetData.txt si está completa; None si está vacía o truncada."""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            line = f.readline().strip()
+    except (OSError, UnicodeDecodeError):
+        return None
+    if not _GETDATA_COMPLETE_RE.search(line):
+        return None
+    return line
 
 
 def _doors_open(door_l: float, door_r: float, threshold: float = _DOOR_OPEN_THRESHOLD) -> bool:
@@ -372,6 +399,9 @@ class TelemetryManager:
     async def connect(self, websocket: WebSocket) -> None:
         await websocket.accept()
         self.active_connections.append(websocket)
+        # Cliente nuevo (p. ej. UI recargada con TSC frenando): que la dedup AUTO no suprima
+        # el primer mando necesario (F23).
+        get_auto_loop().reset_dedup()
         await websocket.send_json(self._build_init_payload())
 
     def _build_init_payload(self) -> Dict[str, Any]:
@@ -400,8 +430,10 @@ class TelemetryManager:
     async def _safe_send(self, ws: WebSocket, data: dict) -> None:
         try:
             await ws.send_json(data)
-        except Exception:
-            pass
+        except Exception as exc:
+            # Cliente caído: fuera de la lista para no seguir creando envíos condenados (F12).
+            logging.debug("WS send failed, dropping client: %s", exc)
+            self.disconnect(websocket=ws)
 
     async def handle_command(self, cmd: dict) -> dict:
         cmd_type = cmd.get("type")
@@ -478,7 +510,10 @@ class TelemetryManager:
                 control,
                 value,
                 self.current_profile,
+                still_allowed=lambda: not auto_loop.backend_auto_active,
             )
+            if result.get("error") == "cancelled":
+                result["error"] = "backend_auto_active"
             if result.get("ok"):
                 logging.info("COMMAND sent %s=%s", control, result.get("value"))
             else:
@@ -547,7 +582,8 @@ class TelemetryManager:
         self._last_profile_sync_at = now
 
         rd = get_raildriver_client()
-        snapshot = rd.snapshot() if rd.available else None
+        # ctypes bloqueante: fuera del event loop (F15).
+        snapshot = await asyncio.to_thread(rd.snapshot) if rd.available else None
         loco_names = snapshot.loco_names if snapshot else []
         if not loco_names and lua_loco_name:
             loco_names = [lua_loco_name]
@@ -610,6 +646,15 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Nexus v3 Engine", lifespan=lifespan)
 
+@app.middleware("http")
+async def _reject_foreign_origin(request: Request, call_next):
+    if request.method not in ("GET", "HEAD", "OPTIONS") and not _origin_allowed(
+        request.headers.get("origin"),
+    ):
+        return JSONResponse({"error": "origin_not_allowed"}, status_code=403)
+    return await call_next(request)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_CORS_ORIGINS,
@@ -639,128 +684,131 @@ async def telemetry_reader() -> None:
 
             if active_path and os.path.exists(active_path):
                 mtime = os.path.getmtime(active_path)
-                if mtime > last_mtime:
+                # Una lectura vacía/truncada no consume el mtime: se reintenta en el siguiente
+                # sondeo y no cuenta como telemetría (evita ticks corruptos y falsos gameLinked).
+                line = (
+                    _read_complete_getdata_line(active_path) if mtime > last_mtime else None
+                )
+                if line:
                     last_mtime = mtime
-                    with open(active_path, "r", encoding="utf-8") as f:
-                        line = f.readline()
-                    if line:
-                        last_game_telemetry_at = now
-                        data = parse_telemetry_line(line)
-                        door_l = float(data.get("DoorL") or 0.0)
-                        door_r = float(data.get("DoorR") or 0.0)
+                    last_game_telemetry_at = now
+                    data = parse_telemetry_line(line)
+                    door_l = float(data.get("DoorL") or 0.0)
+                    door_r = float(data.get("DoorR") or 0.0)
 
-                        doors_open_now = _doors_open(door_l, door_r)
-                        if doors_open_now:
-                            station_tracker.note_doors_opened()
-                        door_just_closed = ocr_door_was_open and not doors_open_now
-                        ocr_door_was_open = doors_open_now
+                    doors_open_now = _doors_open(door_l, door_r)
+                    if doors_open_now:
+                        station_tracker.note_doors_opened()
+                    door_just_closed = ocr_door_was_open and not doors_open_now
+                    ocr_door_was_open = doors_open_now
 
-                        speed_ms = station_distance.speed_ms_from_telemetry(data)
-                        if speed_ms < station_distance.INITIAL_ANCHOR_MAX_SPEED_MS:
-                            if stationary_since is None:
-                                stationary_since = now
-                        else:
-                            stationary_since = None
+                    speed_ms = station_distance.speed_ms_from_telemetry(data)
+                    if speed_ms < station_distance.INITIAL_ANCHOR_MAX_SPEED_MS:
+                        if stationary_since is None:
+                            stationary_since = now
+                    else:
+                        stationary_since = None
 
-                        lua_station_raw = float(data.get("StationDistance") or -1)
-                        station_tracker.integrate(speed_ms, now)
-                        if lua_station_raw > 0:
-                            station_tracker.sync_lua_distance(
-                                lua_station_raw,
-                                now=now,
-                                speed_ms=speed_ms,
-                            )
-                        station_tracker.maybe_record_sample(now, speed_ms)
-
-                        enrich_cab_telemetry(data, _cab_inference_state)
-
-                        active_cab = _telemetry_int(data, "ActiveCab", default=1)
-                        reversal = _telemetry_float_from_keys(data, "Reversal", "Reverser")
-                        if station_distance.should_clear_on_turnaround(
+                    lua_station_raw = float(data.get("StationDistance") or -1)
+                    station_tracker.integrate(speed_ms, now)
+                    if lua_station_raw > 0:
+                        station_tracker.sync_lua_distance(
+                            lua_station_raw,
+                            now=now,
                             speed_ms=speed_ms,
-                            tracked_dist_m=station_tracker.distance_m(),
-                            active_cab=active_cab,
-                            reversal=reversal,
-                            last_active_cab=last_active_cab,
-                            last_reversal=last_reversal,
-                        ):
-                            station_tracker.clear()
-                        last_active_cab = active_cab
-                        last_reversal = reversal
-
-                        combined_control = _telemetry_float_from_keys(
-                            data, "CombinedControl", "Combined",
                         )
-                        if station_distance.should_clear_on_departure_intent(
-                            speed_ms=speed_ms,
-                            tracked_dist_m=station_tracker.distance_m(),
-                            combined_control=combined_control,
-                        ):
-                            station_tracker.clear()
+                    station_tracker.maybe_record_sample(now, speed_ms)
 
-                        _last_telemetry_data = data
+                    # RailDriver (ctypes) en un hilo: no retrasa heartbeats ni el sondeo (F15).
+                    await asyncio.to_thread(enrich_cab_telemetry, data, _cab_inference_state)
 
-                        if ocr_hud.is_available() and not _ocr_is_capturing:
-                            if door_just_closed:
-                                asyncio.create_task(
-                                    execute_ocr_capture("door_anchor", speed_ms=speed_ms, capture_time=now),
-                                )
-                            elif station_tracker.should_request_initial_anchor(
-                                speed_ms,
-                                now,
-                                doors_open=doors_open_now,
-                                stationary_since=stationary_since,
-                            ):
-                                asyncio.create_task(
-                                    execute_ocr_capture("initial_anchor", speed_ms=speed_ms, capture_time=now),
-                                )
-                            elif station_tracker.should_request_near_correction(speed_ms, now):
-                                asyncio.create_task(
-                                    execute_ocr_capture("near_correction", speed_ms=speed_ms, capture_time=now),
-                                )
-                            elif (
-                                not doors_open_now
-                                and station_tracker.should_request_mid_leg_correction(speed_ms, now)
-                            ):
-                                asyncio.create_task(
-                                    execute_ocr_capture("mid_leg_correction", speed_ms=speed_ms, capture_time=now),
-                                )
+                    active_cab = _telemetry_int(data, "ActiveCab", default=1)
+                    reversal = _telemetry_float_from_keys(data, "Reversal", "Reverser")
+                    if station_distance.should_clear_on_turnaround(
+                        speed_ms=speed_ms,
+                        tracked_dist_m=station_tracker.distance_m(),
+                        active_cab=active_cab,
+                        reversal=reversal,
+                        last_active_cab=last_active_cab,
+                        last_reversal=last_reversal,
+                    ):
+                        station_tracker.clear()
+                    last_active_cab = active_cab
+                    last_reversal = reversal
 
-                        _apply_ocr_metadata(data, _ocr_last_result)
-                        _apply_station_distance(data, station_tracker)
+                    combined_control = _telemetry_float_from_keys(
+                        data, "CombinedControl", "Combined",
+                    )
+                    if station_distance.should_clear_on_departure_intent(
+                        speed_ms=speed_ms,
+                        tracked_dist_m=station_tracker.distance_m(),
+                        combined_control=combined_control,
+                    ):
+                        station_tracker.clear()
 
-                        profile_id = (
-                            manager.current_profile.get("id")
-                            if manager.current_profile else None
-                        )
-                        _log_backend_telemetry_tick(data, profile_id)
+                    _last_telemetry_data = data
 
-                        await manager.sync_auto_profile(str(data.get("LocoName") or ""))
-
-                        await manager.broadcast({
-                            "type": "TELEMETRY",
-                            **data,
-                            "timestamp": time.time(),
-                            "gameLinked": True,
-                        })
-
-                        if get_auto_loop().backend_auto_active:
-                            agent_msg, ack_msg = await asyncio.to_thread(
-                                get_auto_loop().process_telemetry,
-                                dict(data),
-                                game_linked=True,
-                                profile=manager.current_profile,
-                                send_command_path=_resolve_send_command_path(),
+                    if ocr_hud.is_available() and not _ocr_is_capturing:
+                        if door_just_closed:
+                            asyncio.create_task(
+                                execute_ocr_capture("door_anchor", speed_ms=speed_ms, capture_time=now),
                             )
-                            if agent_msg:
-                                await manager.broadcast(agent_msg)
-                            if ack_msg:
-                                await manager.broadcast(ack_msg)
-                                if not ack_msg.get("ok"):
-                                    fallback = get_auto_loop().fallback_from_auto()
-                                    if fallback:
-                                        _purge_send_command_file()
-                                        await manager.broadcast(fallback)
+                        elif station_tracker.should_request_initial_anchor(
+                            speed_ms,
+                            now,
+                            doors_open=doors_open_now,
+                            stationary_since=stationary_since,
+                        ):
+                            asyncio.create_task(
+                                execute_ocr_capture("initial_anchor", speed_ms=speed_ms, capture_time=now),
+                            )
+                        elif station_tracker.should_request_near_correction(speed_ms, now):
+                            asyncio.create_task(
+                                execute_ocr_capture("near_correction", speed_ms=speed_ms, capture_time=now),
+                            )
+                        elif (
+                            not doors_open_now
+                            and station_tracker.should_request_mid_leg_correction(speed_ms, now)
+                        ):
+                            asyncio.create_task(
+                                execute_ocr_capture("mid_leg_correction", speed_ms=speed_ms, capture_time=now),
+                            )
+
+                    _apply_ocr_metadata(data, _ocr_last_result)
+                    _apply_station_distance(data, station_tracker)
+
+                    profile_id = (
+                        manager.current_profile.get("id")
+                        if manager.current_profile else None
+                    )
+                    _log_backend_telemetry_tick(data, profile_id)
+
+                    await manager.sync_auto_profile(str(data.get("LocoName") or ""))
+
+                    await manager.broadcast({
+                        "type": "TELEMETRY",
+                        **data,
+                        "timestamp": time.time(),
+                        "gameLinked": True,
+                    })
+
+                    if get_auto_loop().backend_auto_active:
+                        agent_msg, ack_msg = await asyncio.to_thread(
+                            get_auto_loop().process_telemetry,
+                            dict(data),
+                            game_linked=True,
+                            profile=manager.current_profile,
+                            send_command_path=_resolve_send_command_path(),
+                        )
+                        if agent_msg:
+                            await manager.broadcast(agent_msg)
+                        if ack_msg:
+                            await manager.broadcast(ack_msg)
+                            if not ack_msg.get("ok"):
+                                fallback = get_auto_loop().fallback_from_auto()
+                                if fallback:
+                                    _purge_send_command_file()
+                                    await manager.broadcast(fallback)
                     sync_counter += 1
                 elif sync_counter % _HEARTBEAT_EVERY_N == 0:
                     game_linked = (now - last_game_telemetry_at) <= _GAME_LINK_STALE_S
@@ -958,6 +1006,10 @@ async def debug_session_get(session_id: str):
 
 @app.websocket("/ws/telemetry")
 async def websocket_endpoint(websocket: WebSocket):
+    if not _origin_allowed(websocket.headers.get("origin")):
+        logging.warning("WS rechazado: origin %s", websocket.headers.get("origin"))
+        await websocket.close(code=1008)
+        return
     await manager.connect(websocket)
     try:
         while True:
@@ -982,7 +1034,7 @@ if __name__ == "__main__":
 
     uvicorn.run(
         "main:app",
-        host="0.0.0.0",
+        host=_BIND_HOST,
         port=8000,
         reload=True,
         reload_dirs=["."],

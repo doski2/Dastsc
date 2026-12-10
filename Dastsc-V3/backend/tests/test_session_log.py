@@ -142,5 +142,26 @@ class TestSessionLog(unittest.TestCase):
         self.assertEqual(data["meta"].get("source"), "v4_session")
 
 
+
+class TestSessionLogCaps(unittest.TestCase):
+    """F13: topes por lote y por sesión, descartando los eventos más antiguos."""
+
+    def test_batch_cap_keeps_latest(self):
+        data = {}
+        session_log._extend_capped(data, [{"i": i} for i in range(10)], max_batch=4, max_session=100)
+        self.assertEqual([e["i"] for e in data["events"]], [6, 7, 8, 9])
+        self.assertEqual(data["events_dropped"], 6)
+
+    def test_session_cap_drops_oldest(self):
+        data = {"events": [{"i": i} for i in range(5)], "events_dropped": 2}
+        session_log._extend_capped(data, [{"i": 5}, {"i": 6}], max_batch=10, max_session=5)
+        self.assertEqual([e["i"] for e in data["events"]], [2, 3, 4, 5, 6])
+        self.assertEqual(data["events_dropped"], 4)
+
+    def test_under_caps_no_counter(self):
+        data = {}
+        session_log._extend_capped(data, [{"i": 1}], max_batch=10, max_session=10)
+        self.assertNotIn("events_dropped", data)
+
 if __name__ == "__main__":
     unittest.main()

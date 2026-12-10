@@ -314,5 +314,32 @@ class TestBackendAutoLoop(unittest.TestCase):
         mock_dispatch.assert_called_once()
 
 
+
+class TestBackendAutoLoopGuard(unittest.TestCase):
+    def setUp(self):
+        self.loop = BackendAutoLoop()
+
+    @patch("core.auto_loop.command_bus.dispatch_command")
+    @patch("core.auto_loop.session_log.log_auto_command")
+    def test_cancelled_dispatch_returns_no_ack(self, mock_log, mock_dispatch):
+        """F7: si AUTO se apagó mientras se decidía, no hay ACK (ni fallback) ni log."""
+        mock_dispatch.return_value = {"ok": False, "error": "cancelled", "command": "VirtualBrake"}
+        ack = self.loop.dispatch_action({"command": "VirtualBrake", "value": 0.5}, "/tmp/x", None)
+        self.assertIsNone(ack)
+        mock_log.assert_not_called()
+        guard = mock_dispatch.call_args.kwargs["still_allowed"]
+        with patch("core.auto_loop.get_agent_sidecar") as mock_sidecar:
+            mock_sidecar.return_value.available = True
+            self.assertFalse(guard())  # policy SUGGEST
+            self.loop.policy_mode = "AUTO"
+            self.assertTrue(guard())
+
+    def test_reset_dedup(self):
+        self.loop._last_sent_key = "k"
+        self.loop._last_sent_at = 5.0
+        self.loop.reset_dedup()
+        self.assertIsNone(self.loop._last_sent_key)
+        self.assertEqual(self.loop._last_sent_at, 0.0)
+
 if __name__ == "__main__":
     unittest.main()
