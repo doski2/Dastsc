@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
+import { NEXUS_API_BASE } from '../lib/backendUrl';
 
-const OCR_CAPTURE_URL = 'http://localhost:8000/api/ocr/capture';
+const OCR_CAPTURE_URL = `${NEXUS_API_BASE}/api/ocr/capture`;
 
 export interface OcrCaptureResult {
   ok: boolean;

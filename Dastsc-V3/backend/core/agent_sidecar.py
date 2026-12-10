@@ -13,6 +13,9 @@ from typing import Any, Dict, Optional
 
 logger = logging.getLogger(__name__)
 
+# Tope por línea NDJSON (F22): un tick normal ocupa unos KB. Igual que en backend-sidecar.ts.
+MAX_LINE_BYTES = 1024 * 1024
+
 _REPO_ROOT = os.path.normpath(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."),
 )
@@ -108,6 +111,9 @@ class AgentSidecar:
             assert proc.stdout is not None
             try:
                 line = json.dumps(payload, ensure_ascii=False) + "\n"
+                if len(line.encode("utf-8")) > MAX_LINE_BYTES:
+                    logger.warning("[AgentSidecar] payload demasiado grande (%s)", payload.get("op"))
+                    return {"ok": False, "error": "line_too_long"}
                 proc.stdin.write(line)
                 proc.stdin.flush()
                 response_line = proc.stdout.readline()

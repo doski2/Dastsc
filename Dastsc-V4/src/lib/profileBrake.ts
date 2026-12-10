@@ -1,7 +1,6 @@
 import type { AgentConfig, BrakePlanProfile } from '@nexus/agent';
 import type { ProfileCompleteness } from './profileCompleteness';
-
-const API_BASE = 'http://localhost:8000';
+import { NEXUS_API_BASE as API_BASE } from './backendUrl';
 
 export interface TrainProfileFields {
   id?: string;

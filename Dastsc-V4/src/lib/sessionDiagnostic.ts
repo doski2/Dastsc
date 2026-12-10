@@ -1,8 +1,7 @@
 import type { AgentTick, PolicyMode, TelemetrySnapshot } from '@nexus/kernel';
 import type { BrakeStatsByNotch } from '@nexus/agent';
 import type { CommandAck } from './commandTypes';
-
-const API_BASE = 'http://localhost:8000';
+import { NEXUS_API_BASE as API_BASE } from './backendUrl';
 
 export type DiagnosticEventType =
   | 'session_start'

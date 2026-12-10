@@ -26,7 +26,6 @@ export type WsMessage = Record<string, unknown> & {
   active_profile?: ProfileSummary | null;
   active_profile_id?: string | null;
   data?: WsMessage;
-  isConnected?: boolean;
   gameLinked?: boolean;
 };
 

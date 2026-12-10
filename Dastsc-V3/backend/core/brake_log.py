@@ -15,6 +15,9 @@ _DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 _LOG_FILE = os.path.join(_DATA_DIR, "brake_events.json")
 _MAX_EVENTS = 500
 _MIN_DECEL_MS2 = 0.10
+# Margen de cordura, no el límite real (F24): el agente (brakeLearningSession.ts,
+# MAX_DURATION_SECS = 240) cierra y envía la frenada al pasar de 240 s, así que llegan eventos de
+# 240 s y pico. Bajarlo a 240 descartaría justo esos eventos.
 _MAX_DURATION_S = 300.0
 
 # Plan A (P3.7): bandas alineadas con nexus-agent/src/brake/brakeStats.ts

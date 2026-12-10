@@ -112,8 +112,8 @@ leer). Regla unificada en backend y fallback V4:
 | Misma muesca + sim sin freno    | Reassert cada **500 ms** |
 | OFF/NEU + `stillBraking`        | Reintento cada **2 s**   |
 
-Implementación: `nexus-agent/src/command/autoCommandDispatch.ts`, `auto_loop.py`
-(`AUTO_APPLY_RETRY_S`). Detalle: [FLUJO_FRENOS_V4.md](./FLUJO_FRENOS_V4.md) § paso 13 SVG.
+Implementación: `nexus-agent/src/command/autoCommandDispatch.ts` (`AUTO_APPLY_RETRY_MS = 500`);
+el backend (`auto_loop.py`) delega en esa lógica vía sidecar (`op: should_dispatch`). Detalle: [FLUJO_FRENOS_V4.md](./FLUJO_FRENOS_V4.md) § paso 13 SVG.
 
 ### Fase 2 — Backend AUTO (P0.3) — implementado 2026-08-25
 

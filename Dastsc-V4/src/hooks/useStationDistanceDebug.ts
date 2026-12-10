@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { NEXUS_API_BASE } from '../lib/backendUrl';
 
 export interface StationDistanceSample {
   t: number;
@@ -23,7 +24,7 @@ export interface StationDistanceDebug {
   samples: StationDistanceSample[];
 }
 
-const DEBUG_URL = 'http://localhost:8000/api/station/distance-debug';
+const DEBUG_URL = `${NEXUS_API_BASE}/api/station/distance-debug`;
 const POLL_MS = 8000;
 
 export function useStationDistanceDebug(enabled: boolean): StationDistanceDebug | null {

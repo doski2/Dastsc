@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchSessionLogs, type SessionLogSummary } from '../lib/sessionDiagnostic';
-
-const API_BASE = 'http://localhost:8000';
+import { NEXUS_API_BASE as API_BASE } from '../lib/backendUrl';
 
 export function SessionLogsPanel() {
   const [sessions, setSessions] = useState<SessionLogSummary[]>([]);

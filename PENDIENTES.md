@@ -8,7 +8,7 @@
 
 | Suite | Resultado |
 | --- | --- |
-| `Dastsc-V3/backend` (unittest) | 208 OK con el runner que corrige `json` en memoria |
+| `Dastsc-V3/backend` (unittest) | 212 OK con el runner que corrige `json` en memoria |
 | `nexus-agent` (vitest) | 102 OK |
 | `nexus-kernel` (vitest) | 48 OK |
 | `tsc` Dastsc-V4 y nexus-agent | sin errores |
@@ -32,6 +32,26 @@ original. Afecta al `.venv` del proyecto (usa ese Python base) y a cualquier lib
   código). Para verificar se usó un runner que corrige `json.loads` solo en memoria.
 
 ---
+
+## Hecho — 3.ª sesión 2026-12-10 (Fase 4)
+
+- **F10** Quitado `isConnected: true` fijo del `INIT` (y su lectura en `useAgent`): la UI ya se
+  marca conectada en `ws.onopen`/`onclose`.
+- **F19** `tick.ts`: los `planBrakeFor*` se calculan como mucho una vez por tick (caché perezosa
+  compartida entre `resolveActiveBrakePlan` y `pickHeadline`). Las funciones son puras y nadie
+  muta el plan; golden tests iguales.
+- **F20** `Dastsc-V4/src/lib/backendUrl.ts`: una sola URL del backend (`VITE_NEXUS_API`, por
+  defecto `http://localhost:8000`), también para el WebSocket. `TELEMETRY_WS_URL` del kernel
+  sigue exportado pero V4 ya no lo usa.
+- **F21b** Docs `FLUJO_DIRECTO_V4.md` y `FLUJO_FRENOS_V4.md` apuntan a `AUTO_APPLY_RETRY_MS`
+  (TS) en vez de la constante Python que ya no existe.
+- **F22** Tope de 1 MiB por línea NDJSON en el sidecar (responde `line_too_long`, sin
+  desincronizarse) y en `agent_sidecar.py` (no envía).
+- **F24** No era un fallo: el agente **cierra y envía** la frenada a los 240 s (no la descarta),
+  así que llegan eventos de 240 s y pico (hay uno de 241,9 s). Los 300 s del backend son margen;
+  bajar a 240 los perdería. Documentado en ambos sitios.
+- Test de integración Python ↔ `backend-sidecar.ts` real (`tests/test_agent_sidecar.py`:
+  reset/config/tick/should_dispatch y línea gigante).
 
 ## Hecho — 2.ª sesión 2026-12-10 (Fase 2)
 
@@ -102,16 +122,8 @@ Hecha. Queda verificar en el simulador que la autodetección de tren (RailDriver
 
 ### Fase 4 — Mantenimiento y docs
 
-- [ ] **F10** `INIT.isConnected` siempre `true` → renombrar o derivar de `gameLinked`.
-- [ ] **F19** `planBrake*` calculado dos veces por tick en `tick.ts`.
-- [ ] **F20** `localhost:8000` repetido → una constante (`VITE_NEXUS_API`).
-- [ ] **F21b** Docs que citan `AUTO_APPLY_RETRY_S` en Python (ya vive en
-      `nexus-agent/src/command/autoCommandDispatch.ts`).
-- [ ] **F22** Límite de tamaño de línea NDJSON en el sidecar.
-- [ ] **F24** `MAX_DURATION_SECS` 240 s (agente) vs 300 s (backend).
 - [ ] Tests React para `useBrakeLearning`, `useAutoCommand`, `useAgent` (no hay entorno de test en
       Dastsc-V4).
-- [ ] Test de integración Python ↔ `backend-sidecar.ts` real.
 
 ### Organización (antes de seguir con funcionalidades)
 

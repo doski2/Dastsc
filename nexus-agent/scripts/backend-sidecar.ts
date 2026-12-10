@@ -138,11 +138,19 @@ function handleTick(body: Record<string, unknown>): void {
   });
 }
 
+/** Tope por línea (F22): un tick normal ocupa unos KB. Debe coincidir con agent_sidecar.py. */
+const MAX_LINE_BYTES = 1024 * 1024;
+
 const rl = readline.createInterface({ input: stdin, crlfDelay: Infinity });
 
 rl.on('line', (line) => {
   const trimmed = line.trim();
   if (!trimmed) return;
+  if (Buffer.byteLength(trimmed, 'utf8') > MAX_LINE_BYTES) {
+    // Una respuesta por línea recibida: el backend espera siempre una para no desincronizarse.
+    reply({ ok: false, error: 'line_too_long' });
+    return;
+  }
 
   try {
     const body = JSON.parse(trimmed) as Record<string, unknown>;

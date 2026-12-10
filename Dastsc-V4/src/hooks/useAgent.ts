@@ -4,7 +4,6 @@ import { isBrakeApplied, tickAgent } from '@nexus/agent';
 import type { AgentAction, AgentTick, PolicyMode, TelemetrySnapshot } from '@nexus/kernel';
 import {
   TelemetryHub,
-  TELEMETRY_WS_URL,
   WS_RECONNECT_MS,
   createMockSnapshot,
   isTelemetryMessage,
@@ -36,6 +35,7 @@ import type { CommandAck } from '../lib/commandTypes';
 import { useAutoCommand } from './useAutoCommand';
 import { useSessionDiagnostic, logDiagnosticAutoFallback } from './useSessionDiagnostic';
 import { sessionDiagnostic } from '../lib/sessionDiagnostic';
+import { NEXUS_WS_URL } from '../lib/backendUrl';
 
 export interface UseAgentResult {
   snapshot: TelemetrySnapshot;
@@ -270,9 +270,6 @@ export function useAgent(): UseAgentResult {
             );
             setProfileAlertVisible(shouldShowCompletenessAlert(completeness));
           }
-          if (message.isConnected !== undefined) {
-            setIsConnected(Boolean(message.isConnected));
-          }
           if (message.backendAutoActive !== undefined) {
             setBackendAutoActive(Boolean(message.backendAutoActive));
           }
@@ -326,7 +323,7 @@ export function useAgent(): UseAgentResult {
 
       if (reconnectRef.current) clearTimeout(reconnectRef.current);
 
-      const ws = new WebSocket(TELEMETRY_WS_URL);
+      const ws = new WebSocket(NEXUS_WS_URL);
       socketRef.current = ws;
 
       ws.onopen = () => {

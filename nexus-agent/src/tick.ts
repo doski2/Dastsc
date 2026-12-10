@@ -110,16 +110,42 @@ function formatBrakeAction(
   };
 }
 
+type PlannedBrake = ReturnType<typeof planBrakeForLimit>;
+
+/** Planes de frenado de un tick, calculados como mucho una vez cada uno (F19). */
+interface BrakePlanCache {
+  limit(): PlannedBrake;
+  station(): PlannedBrake;
+  signal(): PlannedBrake;
+}
+
+function createBrakePlanCache(
+  snapshot: TelemetrySnapshot,
+  brakeCtx: SnapshotBrakeContext,
+): BrakePlanCache {
+  const ctx = buildSnapshotBrakeCtx(brakeCtx);
+  const memo = new Map<keyof BrakePlanCache, PlannedBrake>();
+  const once = (key: keyof BrakePlanCache, compute: () => PlannedBrake): PlannedBrake => {
+    if (!memo.has(key)) memo.set(key, compute());
+    return memo.get(key) as PlannedBrake;
+  };
+  return {
+    limit: () => once('limit', () => planBrakeForLimit(snapshot, ctx)),
+    station: () => once('station', () => planBrakeForStation(snapshot, ctx)),
+    signal: () => once('signal', () => planBrakeForSignal(snapshot, ctx)),
+  };
+}
+
 function resolveActiveBrakePlan(
   snapshot: TelemetrySnapshot,
   brakeCtx: SnapshotBrakeContext,
+  plans: BrakePlanCache,
 ): {
   plan: BrakePlan | null;
   alternates: BrakePlan[];
   brakePlan?: BrakePlanStep[];
   brakeContext?: AgentBrakeContext;
 } {
-  const ctx = buildSnapshotBrakeCtx(brakeCtx);
   const stationHorizonM = resolveStationHorizonM(snapshot, brakeCtx);
 
   const limit = snapshot.limits.next;
@@ -127,12 +153,12 @@ function resolveActiveBrakePlan(
 
   const limitPlan =
     limit && limit.distanceM > 0 && limit.distanceM < LIMIT_PLANNING_HORIZON_M
-      ? planBrakeForLimit(snapshot, ctx)
+      ? plans.limit()
       : null;
 
   const stationPlan =
     stationDist >= 0 && stationDist < stationHorizonM
-      ? planBrakeForStation(snapshot, ctx)
+      ? plans.station()
       : null;
 
   const signalDist = snapshot.signaling.distanceM;
@@ -140,7 +166,7 @@ function resolveActiveBrakePlan(
     signalRequiresFullStop(snapshot.signaling.aspect)
     && signalDist >= 0
     && signalDist < stationHorizonM
-      ? planBrakeForSignal(snapshot, ctx)
+      ? plans.signal()
       : null;
 
   const wrap = (plan: BrakePlan) => ({
@@ -163,6 +189,7 @@ function pickHeadline(
   snapshot: TelemetrySnapshot,
   horizon: ReturnType<typeof buildHorizon>,
   brakeCtx: SnapshotBrakeContext,
+  plans: BrakePlanCache,
 ): {
   headline: string;
   detail: string;
@@ -171,7 +198,6 @@ function pickHeadline(
   brakePlan?: BrakePlanStep[];
   brakeContext?: AgentBrakeContext;
 } {
-  const ctx = buildSnapshotBrakeCtx(brakeCtx);
   const stationHorizonM = resolveStationHorizonM(snapshot, brakeCtx);
 
   const safety = horizon.find(e => e.kind === 'SAFETY');
@@ -200,7 +226,7 @@ function pickHeadline(
   if (preferSignal && signalStop != null) {
     const signal = horizon.find(e => e.kind === 'SIGNAL');
     const marginM = signalStop;
-    const plan = planBrakeForSignal(snapshot, ctx);
+    const plan = plans.signal();
     if (plan?.activeStep) {
       const action = formatBrakeAction(plan, snapshot.speedUnit, snapshot.speedMs);
       return {
@@ -230,7 +256,7 @@ function pickHeadline(
     const chainDetail = chain?.clustered && brakeTarget && brakeTarget.speed < chain.first.speed
       ? ` · cadena ${Math.round(chain.first.speed)}→${Math.round(chain.second.speed)} en +${Math.round(chain.gapM)} m`
       : '';
-    const plan = planBrakeForLimit(snapshot, ctx);
+    const plan = plans.limit();
     if (plan?.activeStep) {
       const action = formatBrakeAction(plan, snapshot.speedUnit, snapshot.speedMs);
       return {
@@ -253,7 +279,7 @@ function pickHeadline(
 
   if (stationStop != null) {
     const marginM = stationStop;
-    const plan = planBrakeForStation(snapshot, ctx);
+    const plan = plans.station();
     if (plan?.activeStep) {
       const action = formatBrakeAction(plan, snapshot.speedUnit, snapshot.speedMs);
       const station = snapshot.station.nameOcr || 'estación';
@@ -292,8 +318,9 @@ export function tickAgent(
   brakeCtx: SnapshotBrakeContext = {},
 ): AgentTick {
   const horizon = buildHorizon(snapshot);
-  const brakePresentation = resolveActiveBrakePlan(snapshot, brakeCtx);
-  const picked = pickHeadline(snapshot, horizon, brakeCtx);
+  const plans = createBrakePlanCache(snapshot, brakeCtx);
+  const brakePresentation = resolveActiveBrakePlan(snapshot, brakeCtx, plans);
+  const picked = pickHeadline(snapshot, horizon, brakeCtx, plans);
   const clusteredDetail = brakePresentation.plan
     ? formatClusteredBrakeDetail(snapshot, brakePresentation.plan)
     : null;

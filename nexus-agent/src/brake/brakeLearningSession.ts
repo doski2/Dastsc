@@ -12,6 +12,7 @@ export const CONFIRM_SECS = 1.5;
 export const RELEASE_SECS = 3.0;
 export const MIN_DURATION_SECS = 5.0;
 export const MIN_DECEL_AVG_MS2 = 0.10;
+/** Al superarlo, la frenada se cierra y se envía (no se descarta). El backend acepta hasta 300 s. */
 export const MAX_DURATION_SECS = 240;
 export const MAX_PHYSICAL_DECEL_MS2 = 3.5;
 export const MIN_STOP_SPEED_MS = 0.5;

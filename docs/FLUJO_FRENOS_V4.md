@@ -144,8 +144,9 @@ aún no había aplicado el freno (`stillBraking == false`).
 **Motivo del reassert 500 ms:** cubrir IPC perdido, lag de `brake_fill_time` y primer tick sin
 confirmación; Lua también deduplica `SetControlValue` si el valor ya está en cabina.
 
-**Archivos:** `nexus-agent/src/command/autoCommandDispatch.ts` (TS + tests Vitest),
-`Dastsc-V3/backend/core/auto_loop.py` (`AUTO_APPLY_RETRY_S = 0.5`),
+**Archivos:** `nexus-agent/src/command/autoCommandDispatch.ts` (`AUTO_APPLY_RETRY_MS = 500`, tests Vitest),
+`Dastsc-V3/backend/core/auto_loop.py` (delega en el sidecar, `op: should_dispatch`; ya no
+tiene constantes de reintento propias),
 `Dastsc-V4/src/hooks/useAutoCommand.ts`.
 
 **Histórico Fase 1:** se eliminó el throttle global de 2 s entre muescas distintas; solo NEU

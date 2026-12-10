@@ -411,7 +411,6 @@ class TelemetryManager:
             "available_profiles": self.profile_manager.get_all_profiles(),
             "active_profile": self.current_profile,
             "active_profile_id": self.current_profile.get("id") if self.current_profile else None,
-            "isConnected": True,
             "policyMode": auto_loop.policy_mode,
             "backendAutoActive": auto_loop.backend_auto_active,
             **self.last_payload,
