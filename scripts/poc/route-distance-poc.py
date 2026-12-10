@@ -8,10 +8,10 @@ Lee TemplateStartDestMapping de ScenarioProperties.xml:
 Combina con GetData.txt (velocidad, NX/NZ, RV) para estimar cadena y distancia restante.
 
 Uso:
-  python route-distance-poc.py
-  python route-distance-poc.py --route cross-city --anchor-miles 6.49
-  python route-distance-poc.py --watch 30 --anchor-miles 6.49
-  python route-distance-poc.py --lat 52.52 --lon -1.86
+  python scripts/poc/route-distance-poc.py
+  python scripts/poc/route-distance-poc.py --route cross-city --anchor-miles 6.49
+  python scripts/poc/route-distance-poc.py --watch 30 --anchor-miles 6.49
+  python scripts/poc/route-distance-poc.py --lat 52.52 --lon -1.86
 """
 from __future__ import annotations
 

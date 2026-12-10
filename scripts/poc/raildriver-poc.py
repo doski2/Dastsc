@@ -6,8 +6,8 @@ Requisitos:
   - RailWorks64.exe en marcha.
 
 Uso:
-  python raildriver-poc.py
-  python raildriver-poc.py --watch 30
+  python scripts/poc/raildriver-poc.py
+  python scripts/poc/raildriver-poc.py --watch 30
 """
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ def get_controllers(dll) -> list[tuple[int, str]]:
 
 
 def try_ocr_miles() -> float | None:
-    backend = Path(__file__).resolve().parent / "Dastsc-V3" / "backend"
+    backend = Path(__file__).resolve().parents[2] / "backend"
     sys.path.insert(0, str(backend))
     try:
         from core import ocr_hud
@@ -173,7 +173,7 @@ def main() -> None:
     if args.watch:
         watch_loop(dll, args.watch)
     else:
-        print("\nTip: .\\.venv\\Scripts\\python.exe raildriver-poc.py --watch 30")
+        print("\nTip: .\\.venv\\Scripts\\python.exe scripts\\poc\\raildriver-poc.py --watch 30")
 
 
 if __name__ == "__main__":

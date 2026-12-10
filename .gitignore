@@ -35,3 +35,12 @@ Desktop.ini
 
 # Large files
 generic etcs drivers handbook_v2.8.0.docx
+
+# Build y artefactos generados (no versionar)
+dist/
+*.tsbuildinfo
+
+# Cachés de IDE / herramientas
+# (.vscode ya ignorado arriba)
+.vs/
+.project_explorer/

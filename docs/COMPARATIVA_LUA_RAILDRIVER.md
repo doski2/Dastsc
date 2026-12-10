@@ -3,7 +3,7 @@
 Referencia para decidir qué canal usa Nexus/Dastsc y cómo plantear **mandos de IA** al tren.
 
 **Última revisión:** julio 2026
-**POC RailDriver:** [`raildriver-poc.py`](../raildriver-poc.py)
+**POC RailDriver:** [`raildriver-poc.py`](../scripts/poc/raildriver-poc.py)
 **Telemetría Lua:** [`METRICAS_TELEMETRIA_V3.md`](METRICAS_TELEMETRIA_V3.md) ·
 [`GUIA_TECNICA_IPC.md`](GUIA_TECNICA_IPC.md)
 
@@ -155,7 +155,7 @@ orden (archivo + plugin global vs API de cabina) y **qué mandos** puedes alcanz
 | --------------- | ------------------------------------------------------------ |
 | **API**         | `SetControllerValue(index, float)` tras mapeo en perfil JSON |
 | **Uso**         | Cabina avanzada cuando SendCommand no alcanza                |
-| **POC lectura** | [`raildriver-poc.py`](../raildriver-poc.py)                  |
+| **POC lectura** | [`raildriver-poc.py`](../scripts/poc/raildriver-poc.py)                  |
 
 ### 6.3 CommandBus (implementado)
 
@@ -204,4 +204,4 @@ orden (archivo + plugin global vs API de cabina) y **qué mandos** puedes alcanz
 | Inventario Lua               | [`METRICAS_TELEMETRIA_V3.md`](METRICAS_TELEMETRIA_V3.md) |
 | IPC GetData / SendCommand    | [`GUIA_TECNICA_IPC.md`](GUIA_TECNICA_IPC.md)             |
 | Arquitectura V4 + CommandBus | [`NEXUS_V4_ARQUITECTURA.md`](NEXUS_V4_ARQUITECTURA.md)   |
-| POC DLL                      | [`raildriver-poc.py`](../raildriver-poc.py)              |
+| POC DLL                      | [`raildriver-poc.py`](../scripts/poc/raildriver-poc.py)              |

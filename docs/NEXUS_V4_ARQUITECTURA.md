@@ -380,7 +380,7 @@ Ver también `docs/COMPARATIVA_LUA_RAILDRIVER.md`, `docs/GUIA_TECNICA_IPC.md`.
 - ETCS DMI skin completo
 - Tracción / aceleración automática (ver §8.4 — después de frenado)
 - Perfiles completos para toda la flota `profiles/*.json`
-- Integración distancia estación vía XML de ruta (POC: `route-distance-poc.py`)
+- Integración distancia estación vía XML de ruta (POC: `scripts/poc/route-distance-poc.py`)
 - Grid dinámico por blueprint JSON
 - Escritura DLL en AUTO v1 (solo Lua `SendCommand`)
 
