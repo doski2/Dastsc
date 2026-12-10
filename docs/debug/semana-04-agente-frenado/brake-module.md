@@ -112,7 +112,7 @@ Constantes en `planBrake.ts`: `targetKindPriority`, `shouldPreferSignalOverLimit
 | AUTO no planifica estación con `anchorM < 200` | `shouldSuppressStationBrakingForDeparture` |
 | Salida dist 0 + tracción                       | Sin `planStationFinalStop`                 |
 
-**Backend acoplado**: `Dastsc-V3/backend/core/station_distance.py` (no está en `brake/` pero
+**Backend acoplado**: `backend/core/station_distance.py` (no está en `brake/` pero
 alimenta
 `snapshot.station`).
 

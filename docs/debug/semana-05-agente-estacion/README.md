@@ -15,8 +15,8 @@
 
 | Archivo                                      | Rol                                                                                   |
 | -------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `Dastsc-V3/backend/core/station_distance.py` | OCR + odómetro, giro cabina, `mid_leg` / `near_correction`, tolerancia deriva al alza |
-| `Dastsc-V3/backend/core/ocr_hud.py`          | Captura HUD próxima parada                                                            |
+| `backend/core/station_distance.py` | OCR + odómetro, giro cabina, `mid_leg` / `near_correction`, tolerancia deriva al alza |
+| `backend/core/ocr_hud.py`          | Captura HUD próxima parada                                                            |
 
 Guía completa plan + escenarios:
 [semana-04/brake-module.md](../semana-04-agente-frenado/brake-module.md).

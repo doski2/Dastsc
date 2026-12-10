@@ -24,7 +24,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-BACKEND_DIR = Path(__file__).resolve().parent / "Dastsc-V3" / "backend"
+BACKEND_DIR = Path(__file__).resolve().parent / "backend"
 sys.path.insert(0, str(BACKEND_DIR))
 
 from core.raildriver import RailDriverClient, get_raildriver_client  # noqa: E402

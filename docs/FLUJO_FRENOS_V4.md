@@ -145,7 +145,7 @@ aún no había aplicado el freno (`stillBraking == false`).
 confirmación; Lua también deduplica `SetControlValue` si el valor ya está en cabina.
 
 **Archivos:** `nexus-agent/src/command/autoCommandDispatch.ts` (`AUTO_APPLY_RETRY_MS = 500`, tests Vitest),
-`Dastsc-V3/backend/core/auto_loop.py` (delega en el sidecar, `op: should_dispatch`; ya no
+`backend/core/auto_loop.py` (delega en el sidecar, `op: should_dispatch`; ya no
 tiene constantes de reintento propias),
 `Dastsc-V4/src/hooks/useAutoCommand.ts`.
 
@@ -218,7 +218,7 @@ Ver [FLUJO_DIRECTO_V4.md](./FLUJO_DIRECTO_V4.md) — Fase 2 en backend (2026-08-
 
 | Bloque    | Rutas                                                                                                                                      |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Lectura   | `lua/Railworks_GetData_Script.lua`, `Dastsc-V3/backend/main.py`, `core/station_distance.py`                                                |
+| Lectura   | `lua/Railworks_GetData_Script.lua`, `backend/main.py`, `core/station_distance.py`                                                |
 | Ciclo     | `nexus-kernel/TelemetryHub.ts`, `DataNormalizer.ts`, `toSnapshot.ts`                                                                       |
 | Agente    | `nexus-agent/tick.ts`, `brake/planBrake.ts`, `command/commandBus.ts`                                                                       |
 | UI        | `Dastsc-V4/hooks/useAgent.ts`, `useAutoCommand.ts`, `BrakePlanPanel.tsx`                                                                   |

@@ -3,7 +3,7 @@
 **Estado:** AUTO frenado en validación (323, 350, Acela) · géneros operativos · UI dos columnas ·
 log sesión V4 · gradiente manual · brakeStats por banda · Lua v12 · agosto 2026
 
-## Relación con V3:** backend en `Dastsc-V3/backend/` (histórico). **V3 PILOT retirado
+## Relación con V3:** backend en `backend/` (histórico). **V3 PILOT retirado
 
 (2026-09-08);
 V4 = único producto UI. Código PILOT (`Dastsc-V3/src`) archivado, no mantener.
@@ -284,7 +284,7 @@ Los comandos ARM funcionan en ruta real. **AUTO v1** envía sin confirmación co
   `shouldDispatchAutoCommand`)
 
 - `nexus-agent/command/autoCommandDispatch.ts` — dedup/reassert compartido (tests Vitest)
-- `Dastsc-V3/backend/core/auto_loop.py` — mismo criterio en AUTO backend
+- `backend/core/auto_loop.py` — mismo criterio en AUTO backend
 - `Dastsc-V4/PolicyModeSelector` — AUTO habilitado en CONFIG
 - Sin DLL escritura en AUTO v1 (solo Lua)
 
@@ -391,7 +391,7 @@ Ver también `docs/COMPARATIVA_LUA_RAILDRIVER.md`, `docs/GUIA_TECNICA_IPC.md`.
 | #   | Decisión            | Valor                                                    |
 | --- | ------------------- | -------------------------------------------------------- |
 | D1  | Monorepo            | npm workspaces en raíz                                   |
-| D2  | Backend             | `Dastsc-V3/backend/` :8000                               |
+| D2  | Backend             | `backend/` :8000                               |
 | D3  | V3 en paralelo      | Sí (`dev:v3` PILOT)                                      |
 | D4  | Puertos             | V4 **5175**, backend **8000** (~~V3 5173~~ retirado)     |
 | D5  | Modo agente default | **SUGGEST**; **ARM** + **AUTO** frenado v1 operativos    |

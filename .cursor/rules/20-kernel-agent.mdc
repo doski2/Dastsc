@@ -1,0 +1,36 @@
+---
+description: Reglas para nexus-kernel y nexus-agent
+globs: nexus-kernel/**/*,nexus-agent/**/*
+alwaysApply: false
+---
+
+# Kernel + Agent
+
+## Kernel
+Responsable de:
+- tipos y contratos,
+- normalización,
+- telemetría estable,
+- datos de límites/señales/estaciones,
+- helpers deterministas.
+
+No toma decisiones de interfaz ni envía comandos.
+
+## Agent
+Responsable de:
+- horizonte,
+- planificación,
+- prioridad de objetivos,
+- plan de frenado,
+- sugerencias y decisiones AUTO,
+- command bus.
+
+## Contratos actuales
+`TelemetrySnapshot`, `HorizonEvent`, `AgentTick`, `planBrake`, `buildHorizon`, `tickAgent`.
+
+Mantener consistencia entre headline, horizon y brakePlan.
+
+## P1
+Para señal/límite/estación respetar la prioridad documentada en `NEXUS_V4_ARQUITECTURA.md`.
+
+No introducir LLM en el loop de telemetría: la lógica V4 actual es determinista.

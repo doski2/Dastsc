@@ -20,7 +20,7 @@ from tkinter import filedialog, messagebox, ttk
 from typing import Any, Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parent
-BACKEND_DIR = ROOT / "Dastsc-V3" / "backend"
+BACKEND_DIR = ROOT / "backend"
 PROFILES_DIR = ROOT / "profiles"
 sys.path.insert(0, str(BACKEND_DIR))
 

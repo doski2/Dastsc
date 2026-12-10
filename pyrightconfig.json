@@ -1,5 +1,5 @@
 {
-  "extraPaths": ["Dastsc-V3/backend"],
+  "extraPaths": ["backend"],
   "pythonVersion": "3.11",
   "typeCheckingMode": "basic",
   "reportMissingImports": "warning"

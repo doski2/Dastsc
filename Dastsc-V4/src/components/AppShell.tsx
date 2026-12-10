@@ -62,14 +62,6 @@ export function AppShell({
         >
           Agent
         </button>
-        <a
-          href="http://localhost:5173"
-          target="_blank"
-          rel="noreferrer"
-          className="text-white/20 hover:text-white/50 transition-colors"
-        >
-          Pilot (V3)
-        </a>
         <button
           type="button"
           onClick={() => onViewChange('config')}

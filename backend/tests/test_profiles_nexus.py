@@ -14,7 +14,7 @@ from core.profiles import ProfileManager
 class TestNexusProfiles(unittest.TestCase):
     def setUp(self):
         self.repo_profiles = os.path.normpath(
-            os.path.join(os.path.dirname(__file__), "..", "..", "..", "profiles"),
+            os.path.join(os.path.dirname(__file__), "..", "..", "profiles"),
         )
         self.manager = ProfileManager(self.repo_profiles)
 

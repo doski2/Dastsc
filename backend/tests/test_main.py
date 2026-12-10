@@ -373,6 +373,7 @@ class TestOriginGuard(unittest.TestCase):
         self.assertTrue(main._origin_allowed("http://localhost:5175"))
         self.assertFalse(main._origin_allowed("https://evil.example"))
         self.assertFalse(main._origin_allowed("http://192.168.1.20:5175"))
+        self.assertFalse(main._origin_allowed("http://localhost:5173"))  # V3 retirado
 
     def test_post_from_foreign_origin_rejected(self):
         with _isolated_client() as client:

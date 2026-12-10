@@ -1,0 +1,30 @@
+---
+description: Física de frenado, brakeStats y AUTO V4
+globs: nexus-agent/src/brake/**/*,nexus-agent/src/command/**/*,backend/core/auto_loop.py,backend/core/agent_sidecar.py
+alwaysApply: false
+---
+
+# Frenado y AUTO
+
+## Fuente de verdad
+El comportamiento de frenado debe residir en `nexus-agent`.
+No crear otro `planBrake` en backend o UI.
+
+## Física
+- distancia de parada depende de velocidad, deceleración, gradiente y objetivo.
+- gradiente: kernel/agente en ‰ según contrato.
+- con brakeStats aprendidos, respetar el modelo documentado y no sumar dos veces el efecto del gradiente.
+- no hardcodear thresholds si ya existen en configuración/agentConfig/perfil.
+
+## Objetivos
+Mantener la prioridad documentada:
+Señal → Límite → Estación, con reglas de cluster.
+
+## AUTO
+- solo controles permitidos,
+- EMG/reverser fuera de la política definida,
+- SAFETY suspende AUTO,
+- ACK fallido produce fallback documentado,
+- APPLY/NEU/OFF respetan deduplicación y tiempos existentes.
+
+Cambios de AUTO requieren tests de regresión y, cuando proceda, replay/campo.

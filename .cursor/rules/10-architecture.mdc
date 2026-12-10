@@ -1,0 +1,31 @@
+---
+description: Arquitectura Nexus V4 y fronteras entre capas
+globs: nexus-*/**/*,Dastsc-V4/**/*,backend/**/*,lua/**/*
+alwaysApply: false
+---
+
+# Arquitectura Nexus V4
+
+## Flujo principal
+```text
+Lua/TSC → Backend/telemetría → nexus-kernel → nexus-agent → command bus → SendCommand
+                                             ↓
+                                            UI V4
+```
+
+## Reglas
+- `nexus-kernel` no depende de React.
+- `nexus-agent` no depende de React.
+- UI consume contratos del kernel/agent; no replica física ni planning.
+- Backend no debe convertirse en segundo agente si el cálculo pertenece a `nexus-agent`.
+- AUTO directo backend/sidecar debe reutilizar el mismo agente y contrato, no implementar una lógica física paralela.
+- `backend/` contiene el backend Python activo de V4 (antes `Dastsc-V3/backend`).
+
+## Fuentes de verdad
+- Telemetría normalizada: `nexus-kernel`.
+- Decisión de frenado: `nexus-agent`.
+- Ejecución: command bus / SendCommand.
+- Presentación: `Dastsc-V4`.
+- Perfiles: `profiles/`.
+
+Antes de crear una función nueva, buscar una existente equivalente.

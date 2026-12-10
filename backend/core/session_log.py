@@ -35,7 +35,7 @@ _MAX_EVENTS_PER_SESSION = 60000
 _SESSION_ID_RE = re.compile(r"^[\w\-]+$")
 
 _BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_DEFAULT_LOG_DIR = os.path.normpath(os.path.join(_BACKEND_DIR, "..", "..", "logs", "nexus-v4"))
+_DEFAULT_LOG_DIR = os.path.normpath(os.path.join(_BACKEND_DIR, "..", "logs", "nexus-v4"))
 
 
 def _session_dir() -> str:

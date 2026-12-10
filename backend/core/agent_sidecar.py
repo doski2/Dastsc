@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 MAX_LINE_BYTES = 1024 * 1024
 
 _REPO_ROOT = os.path.normpath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."),
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."),
 )
 _SIDECAR_SCRIPT = os.path.join(_REPO_ROOT, "nexus-agent", "scripts", "backend-sidecar.ts")
 

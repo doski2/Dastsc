@@ -1,0 +1,24 @@
+---
+description: Perfiles de tren, muescas, tipos de freno y datos aprendidos
+globs: profiles/**/*,nexus-agent/**/profile*,nexus-agent/**/brake/**/*
+alwaysApply: false
+---
+
+# Perfiles
+
+Los perfiles describen el material y sus controles:
+- aliases/fingerprint,
+- mappings,
+- muescas,
+- física,
+- tipo de freno,
+- agent_config cuando corresponda.
+
+## Reglas
+- No mezclar muescas de variantes distintas.
+- No asumir que una muesca numérica significa la misma respuesta entre trenes.
+- Distinguir consist simple/doble cuando la evidencia lo requiera.
+- `brakeStats` debe respetar bandas/velocidad y perfil.
+- Cambios de esquema requieren actualizar guía y tests.
+
+Usar `nexus-profile-wizard.py` y herramientas existentes antes de crear capturadores nuevos.

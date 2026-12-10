@@ -1,9 +1,0 @@
-{
-  "name": "dastsc-nexus-v3-backend",
-  "private": true,
-  "version": "3.0.0",
-  "description": "Nombre histórico. Frontend PILOT retirado; backend activo en backend/.",
-  "scripts": {
-    "backend": "python backend/main.py"
-  }
-}

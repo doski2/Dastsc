@@ -1,5 +1,5 @@
 """
-main.py — Nexus V3 API: WebSocket de telemetría y REST auxiliar.
+main.py — Backend Nexus V4: WebSocket de telemetría y REST auxiliar.
 """
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
@@ -34,7 +34,7 @@ from core.agent_sidecar import get_agent_sidecar
 from core.auto_loop import get_auto_loop
 
 _BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
-_DEFAULT_PROFILES_DIR = os.path.normpath(os.path.join(_BACKEND_DIR, "..", "..", "profiles"))
+_DEFAULT_PROFILES_DIR = os.path.normpath(os.path.join(_BACKEND_DIR, "..", "profiles"))
 
 # Ruta de RailWorks configurable con NEXUS_RAILWORKS_DIR (F17).
 _GETDATA_PLUGIN_PATH = railworks_path("plugins", "GetData.txt")
@@ -59,10 +59,8 @@ def _telemetry_float_from_keys(data: Dict[str, Any], *keys: str, default: float 
     return default
 
 _CORS_ORIGINS = [
-    "http://localhost:5173",
-    "http://localhost:5174",
+    # Solo el frontend V4 (Vite, strictPort 5175). El V3 (5173/5174) está retirado.
     "http://localhost:5175",
-    "http://127.0.0.1:5173",
     "http://127.0.0.1:5175",
 ]
 

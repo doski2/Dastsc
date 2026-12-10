@@ -1,0 +1,33 @@
+---
+description: UI Nexus V4 y filosofía AI-first
+globs: Dastsc-V4/**/*
+alwaysApply: false
+---
+
+# UI V4
+
+## Principio
+La pantalla principal es el Agente:
+- qué hacer ahora,
+- por qué,
+- margen,
+- horizonte,
+- acción sugerida.
+
+No convertir la UI en un dashboard de widgets sin jerarquía.
+
+## Regla de arquitectura
+La UI no debe recalcular:
+- física,
+- prioridades,
+- planificación de frenado,
+- telemetría normalizada.
+
+Consumir `@nexus/kernel` y `@nexus/agent`.
+
+## Modos
+Respetar SUGGEST / ARM / AUTO.
+ARM confirma. AUTO sigue el canal y salvaguardas existentes.
+
+## UI
+Cambios visuales no deben tocar contratos de backend/agent salvo necesidad explícita.

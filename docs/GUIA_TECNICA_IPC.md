@@ -188,7 +188,7 @@ Un refactor del script rompió la estructura que Train Simulator Classic espera:
 
 | Test                                              | Archivo                                       | Qué garantiza                                  |
 | ------------------------------------------------- | --------------------------------------------- | ---------------------------------------------- |
-| `test_dispatch_split_brake_release_neu_zeros_all` | `Dastsc-V3/backend/tests/test_command_bus.py` | Backend escribe las 3 líneas NEU para ICE T    |
+| `test_dispatch_split_brake_release_neu_zeros_all` | `backend/tests/test_command_bus.py` | Backend escribe las 3 líneas NEU para ICE T    |
 | `test_dispatch_split_brake_cuts_throttle`         | idem                                          | Al frenar (S3) corta `SimpleThrottle`          |
 | `maps German split brake S3…` / release ICE T     | `nexus-agent/src/command/commandBus.test.ts`  | Agente mapea S3→0.3 y NEU→`VirtualBrake:0`     |
 | `releases NEU for ICE T at speed limit`           | idem (añadido)                                | AUTO sugiere soltar freno al alcanzar objetivo |

@@ -130,8 +130,8 @@ Mover el loop decisión→mando al **mismo proceso** que ya lee `GetData.txt`:
 | Capa         | Ruta                                                           |
 | ------------ | -------------------------------------------------------------- |
 | Sidecar Node | `nexus-agent/scripts/backend-sidecar.ts`                       |
-| Loop Python  | `Dastsc-V3/backend/core/auto_loop.py`, `core/agent_sidecar.py` |
-| Integración  | `Dastsc-V3/backend/main.py` (`SET_POLICY`, bucle telemetría)   |
+| Loop Python  | `backend/core/auto_loop.py`, `core/agent_sidecar.py` |
+| Integración  | `backend/main.py` (`SET_POLICY`, bucle telemetría)   |
 | V4           | `hooks/useAgent.ts`, `hooks/useAutoCommand.ts`                 |
 
 **Requisito:** `npx` + `tsx` en PATH (arranca al lifecyle del backend).

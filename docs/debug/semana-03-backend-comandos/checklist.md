@@ -2,8 +2,8 @@
 
 ## Pre-vuelo
 
-- [ ] `python -m pytest Dastsc-V3/backend/tests/test_command_bus.py -q`
-- [ ] `python -m pytest Dastsc-V3/backend/tests/test_profiles_nexus.py -q`
+- [ ] `python -m pytest backend/tests/test_command_bus.py -q`
+- [ ] `python -m pytest backend/tests/test_profiles_nexus.py -q`
 
 ## Funcional
 

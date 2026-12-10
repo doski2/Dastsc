@@ -15,7 +15,7 @@ cadena de límites UK, captura perfiles Expert, auditoría duplicación Python/T
 Actualizar este archivo al cerrar ítems (marcar `[x]` y fecha).
 
 **Decisión 2026-09-08:** retirar **V3 PILOT** (`Dastsc-V3/src`, puerto 5173). Mantener backend
-`Dastsc-V3/backend/`, V4, agente y perfiles. Ver
+`backend/`, V4, agente y perfiles. Ver
 [DOCUMENTACION_PROYECTO.md](./DOCUMENTACION_PROYECTO.md)
 § V3 PILOT retirado.
 
@@ -80,7 +80,7 @@ Actualizar este archivo al cerrar ítems (marcar `[x]` y fecha).
   bloque `agent.headline` y `agent.horizon` (log `23-12-34`, 2026-08-16).
 
 **Archivos:** `Dastsc-V4/src/hooks/useSessionDiagnostic.ts`,
-`Dastsc-V3/backend/main.py` (adopt_session), `docs/debug/README.md` (checklist sesión).
+`backend/main.py` (adopt_session), `docs/debug/README.md` (checklist sesión).
 
 **Criterio de éxito:** nuevo log con ≥1 `tick_change` y horizon con límites durante marcha.
 
@@ -118,7 +118,7 @@ abierto o la pestaña está inactiva, no hay mando. Ver [FLUJO_DIRECTO_V4.md](./
 - [x] Broadcast `AGENT_TICK`; V4 no usa `useAutoCommand` si `backendAutoActive`.
 - [ ] Validar AUTO con V4 cerrado; log `agent.headline` desde backend.
 
-**Archivos:** `Dastsc-V3/backend/core/auto_loop.py`, `core/agent_sidecar.py`,
+**Archivos:** `backend/core/auto_loop.py`, `core/agent_sidecar.py`,
 `nexus-agent/scripts/backend-sidecar.ts`, `nexus-agent/src/command/autoCommandDispatch.ts`,
 `main.py`,
 `Dastsc-V4/src/hooks/useAgent.ts`.
@@ -404,7 +404,7 @@ Los reintentos automáticos en ese contexto son ruido de log, no afectan frenada
 - [ ] Firma compacta + dedup explícito cuando V4 no conecta (solo backend).
 - [ ] Opcional: evento `backend_tick_heartbeat` cada N minutos en parada.
 
-**Archivos:** `Dastsc-V3/backend/main.py`.
+**Archivos:** `backend/main.py`.
 
 ---
 

@@ -8,7 +8,7 @@
 
 | Suite | Resultado |
 | --- | --- |
-| `Dastsc-V3/backend` (unittest) | 212 OK con el runner que corrige `json` en memoria |
+| `backend` (unittest) | 212 OK con el runner que corrige `json` en memoria |
 | `nexus-agent` (vitest) | 102 OK |
 | `nexus-kernel` (vitest) | 48 OK |
 | `Dastsc-V4` (vitest + jsdom) | 34 OK (`npm run test:v4`) |
@@ -33,6 +33,21 @@ original. Afecta al `.venv` del proyecto (usa ese Python base) y a cualquier lib
   código). Para verificar se usó un runner que corrige `json.loads` solo en memoria.
 
 ---
+
+## Hecho — 4.ª sesión 2026-12-10 (Organización)
+
+- Backend movido de `Dastsc-V3/backend` a **`backend/`** (rutas relativas internas, `.bat`,
+  `package.json`, `pyrightconfig.json`, scripts, reglas `.cursor`/`.codex` y docs actualizados).
+  Probado arrancándolo: 112 perfiles, sidecar activo, escucha en 127.0.0.1.
+- `Dastsc-V3/` eliminado: sus README/plan/roadmap en `docs/historico/`; fuera el workspace y los
+  scripts `dev:v3`/`build:v3`.
+- Fuera de git (siguen en disco, en `.gitignore`): `Dastsc-V4/dist/`, `.vs/`,
+  `.project_explorer/`.
+- `.codex/` y `.cursor/` versionados.
+- Borrados `Iniciar_Nexus_V3.bat` y `check-addrs-out.txt`; POC en `scripts/poc/`.
+- Quitado el enlace "Pilot (V3)" de la UI y los orígenes 5173/5174 del backend (solo 5175).
+- `scripts/debug/pre-vuelo-tests.bat` arrancaba en `scripts/` en vez de la raíz: corregido.
+- README de la raíz rehecho (tenía los bloques de estructura y desarrollo vacíos).
 
 ## Hecho — 3.ª sesión 2026-12-10 (Fase 4)
 
@@ -128,12 +143,17 @@ Hecha. Queda verificar en el simulador que la autodetección de tren (RailDriver
 
 Hecha.
 
-### Organización (antes de seguir con funcionalidades)
+### Organización
 
-- [ ] El backend sigue en `Dastsc-V3/backend` aunque sirve a V4; el frontend V3 ya está
-      retirado. Decidir la estructura final de carpetas.
-- [ ] Sacar del repo `dist/` compilado (se versionan bundles con hash).
-- [ ] Decidir qué hacer con `.codex/` y `.cursor/` (sin versionar).
+Hecha. Queda en el aire: `backend/ocr_debug*.png` y `backend/data/` están versionados (imágenes
+de depuración OCR y datos de frenadas que cambian al usar Nexus); decidir si salen de git.
+
+### Pruebas en el simulador
+
+- [ ] AUTO → SUGGEST en plena frenada (F7).
+- [ ] Recargar la UI con TSC frenando (F23).
+- [ ] Autodetección de tren igual que antes (F15).
+- [ ] Arrancar con `Iniciar_Nexus_V4.bat` (backend ya en `backend/`).
 
 ## Cómo retomar
 

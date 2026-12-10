@@ -1,0 +1,32 @@
+---
+description: Validación, logs, debugging y documentación
+globs: tests/**/*,docs/**/*,logs/**/*,**/*test*,**/*spec*
+alwaysApply: false
+---
+
+# Validación y documentación
+
+## Validación
+Separar:
+- unit tests,
+- integration,
+- replay/log,
+- validación en TSC.
+
+Tests verdes no equivalen a validación de ruta real.
+
+## Logs
+El objetivo V4 es disponer de:
+- `meta.source: v4_session`,
+- `tick` / `tick_change`,
+- `agent.*`,
+- `limits.upcoming`,
+- eventos puntuales relevantes.
+
+Revisar primero logs antes de adivinar.
+
+## Documentación
+Documentar comportamiento verificado.
+No editar docs para hacer parecer correcto un comportamiento que no se ha demostrado.
+
+Cuando cambia un contrato, actualizar la documentación canónica correspondiente.

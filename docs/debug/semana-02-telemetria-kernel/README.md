@@ -12,8 +12,8 @@
 | `nexus-kernel/src/dataNormalizerUtils.ts`    | `stickyStationDistance`, combined                              |
 | `nexus-kernel/src/toSnapshot.ts`             | `brake.position`, estación                                     |
 | `nexus-kernel/src/tests/normalize.test.ts`   | Tests                                                          |
-| `Dastsc-V3/backend/core/station_distance.py` | OCR tracker + `mid_leg_correction` + tolerancia deriva al alza |
-| `Dastsc-V3/backend/core/cab_inference.py`    | Cabina activa + latch                                          |
+| `backend/core/station_distance.py` | OCR tracker + `mid_leg_correction` + tolerancia deriva al alza |
+| `backend/core/cab_inference.py`    | Cabina activa + latch                                          |
 
 ## Checklist → [checklist.md](./checklist.md)
 

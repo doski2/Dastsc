@@ -1,0 +1,58 @@
+---
+description: Reglas globales para Dastsc / Nexus V4
+alwaysApply: true
+---
+
+# Dastsc — reglas base
+
+## Producto activo
+Nexus V4 es el producto de UI activo:
+- `Dastsc-V4/`
+- `nexus-agent/`
+- `nexus-kernel/`
+- backend compartido `backend/`
+- `lua/`
+- `profiles/`
+
+El frontend V3 (PILOT) está retirado y eliminado del repo: no recrearlo.
+
+## Documentación canónica
+Leer según la tarea:
+- `docs/DOCUMENTACION_PROYECTO.md`
+- `docs/NEXUS_V4_ARQUITECTURA.md`
+- `docs/PENDIENTES_V4.md`
+- `docs/FLUJO_DIRECTO_V4.md`
+- `docs/FLUJO_FRENOS_V4.md`
+- `docs/METRICAS_TELEMETRIA_V3.md`
+- `docs/GUIA_TECNICA_IPC.md`
+- `docs/GUIA_PERFILES_V3.md`
+- `docs/TIPOS_DE_FRENOS.md`
+- `docs/debug/README.md`
+
+## Principios
+- AI-first: el Agente es la capa de decisión visible, no un widget accesorio.
+- Kernel puro → Agent → UI delgada.
+- Telemetría observa; no decide.
+- No duplicar `DataNormalizer`, `planBrake`, métricas ni contratos.
+- No inventar APIs, campos de Lua/TSC ni comportamiento del simulador.
+- Preferir cambios pequeños y verificables.
+- No reactivar V3 PILOT para resolver problemas de V4.
+
+## Evidencia
+Clasificar hallazgos:
+FACT / OBSERVATION / INFERENCE / UNKNOWN.
+
+## AUTO
+AUTO solo debe usar las salvaguardas y canales definidos por V4:
+- command bus,
+- ACK,
+- límites de mando,
+- suspensión por SAFETY,
+- fallback SUGGEST cuando corresponda.
+
+## Cierre
+Un cambio termina con:
+1. implementación coherente con la arquitectura,
+2. tests/validación,
+3. documentación actualizada si cambia un contrato,
+4. diff revisado y sin duplicidades.

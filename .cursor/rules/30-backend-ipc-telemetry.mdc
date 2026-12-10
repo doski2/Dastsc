@@ -1,0 +1,34 @@
+---
+description: Backend FastAPI, Lua, IPC, WebSocket, OCR y telemetría
+globs: backend/**/*,lua/**/*,scripts/**/*,**/*telemetry*
+alwaysApply: false
+---
+
+# Backend / IPC / Telemetría
+
+## Canales
+- Lua → `GetData.txt`
+- comandos → `SendCommand.txt`
+- WebSocket para V4
+- REST solo cuando forma parte de un contrato existente
+- OCR como respaldo/medición documentada, no como fuente universal.
+
+## Reglas
+- validar unidades y signo,
+- diferenciar stale / ausente / cero / inválido,
+- conservar timestamps/secuencias cuando existan,
+- no ocultar fallos de conexión,
+- no duplicar cálculo de agent en Python.
+
+## OCR
+OCR es una medición con ruido.
+No usar heurísticas OCR para cambiar semántica de estación/paso por cuando el diseño ya define anclaje manual o una fuente mejor.
+
+## AUTO directo
+Debe mantener:
+- policy,
+- sidecar,
+- ACK,
+- fallback,
+- salvaguardas.
+Cualquier cambio debe revisar `FLUJO_DIRECTO_V4.md` y `FLUJO_FRENOS_V4.md`.

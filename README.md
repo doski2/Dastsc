@@ -1,21 +1,45 @@
 # Dastsc Monorepo
 
-Nexus V3 (HUD PILOT) + Nexus V4 (AI-first agent).
+Nexus V4: agente de conducción para Train Simulator Classic (frontend React + kernel/agente TS +
+backend Python). El frontend V3 (HUD PILOT) está retirado.
 
 ## Estructura
 
 ```text
+backend/        Backend Python (FastAPI): WebSocket de telemetría, IPC con Lua, AUTO, logs
+Dastsc-V4/      Frontend React (Vite, puerto 5175)
+nexus-kernel/   Normalización de telemetría (TS)
+nexus-agent/    Agente: planes de frenado, mandos AUTO, sidecar Node del backend (TS)
+lua/            Script del plugin de RailWorks (GetData.txt / SendCommand.txt)
+profiles/       Perfiles JSON de trenes
+scripts/        Scripts de depuración y POC (scripts/poc/)
+docs/           Documentación (docs/historico/: material de V3)
 ```
 
 ## Desarrollo
 
+Arranque completo (backend + frontend + navegador): `Iniciar_Nexus_V4.bat`.
+
 ```bash
+npm install
+npm run dev:v4                      # frontend en http://localhost:5175
 ```
 
 Backend (otra terminal):
 
 ```bash
+cd backend
+../.venv/Scripts/python.exe main.py # http://127.0.0.1:8000 (solo este PC)
 ```
+
+Tests:
+
+```bash
+npm run test:kernel && npm run test:agent && npm run test:v4
+npm run test:backend
+```
+
+Si RailWorks no está en la biblioteca de Steam por defecto, definir `NEXUS_RAILWORKS_DIR`.
 
 ## Documentación
 

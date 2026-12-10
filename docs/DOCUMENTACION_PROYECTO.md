@@ -1,7 +1,7 @@
 # Documentación del proyecto — índice
 
 **Producto activo:** Nexus V4 (`Dastsc-V4` + `nexus-agent` + `nexus-kernel`)
-**Backend compartido:** `Dastsc-V3/backend` (FastAPI, OCR, WebSocket, perfiles, AUTO sidecar)
+**Backend compartido:** `backend` (FastAPI, OCR, WebSocket, perfiles, AUTO sidecar)
 **V3 PILOT retirado (2026-09-08; `src/` eliminado del repo 2026-09-17):** puerto 5173 — **no
 arrancar ni mantener**;
 código conservado en repo solo como archivo. Fuente de verdad: V4 + `nexus-agent`.
@@ -52,7 +52,7 @@ Menos pasos entre telemetría y mando en TSC. Documento maestro:
 | Capa         | Ruta principal                                                             |
 | ------------ | -------------------------------------------------------------------------- |
 | Lua TSC      | `lua/Railworks_GetData_Script.lua`                                         |
-| Backend      | `Dastsc-V3/backend/main.py`, `core/station_distance.py`, `core/ocr_hud.py` |
+| Backend      | `backend/main.py`, `core/station_distance.py`, `core/ocr_hud.py` |
 | Kernel       | `nexus-kernel/`                                                            |
 | Agente       | `nexus-agent/`                                                             |
 | UI V4        | `Dastsc-V4/` (puerto **5175**)                                             |
@@ -105,7 +105,7 @@ Decisión: **abandonar el frontend V3 PILOT** (`Dastsc-V3/src`, puerto 5173). Mo
 
 | Sigue                             | No es PILOT                                       |
 | --------------------------------- | ------------------------------------------------- |
-| `Dastsc-V3/backend/`              | Motor FastAPI de V4 (nombre histórico de carpeta) |
+| `backend/`              | Motor FastAPI de V4 (nombre histórico de carpeta) |
 | `profiles/`, `lua/`, herramientas | Compartidos                                       |
 | `Dastsc-V4/` puerto **5175**      | Única UI de producto                              |
 

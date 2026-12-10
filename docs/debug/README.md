@@ -15,7 +15,7 @@ misma sesión.
 | Capa         | Ruta                                                                | Semanas   |
 | ------------ | ------------------------------------------------------------------- | --------- |
 | Lua TSC      | `lua/Railworks_GetData_Script.lua`                                  | 01        |
-| Backend IPC  | `Dastsc-V3/backend/`                                                | 01, 02    |
+| Backend IPC  | `backend/`                                                | 01, 02    |
 | Kernel       | `nexus-kernel/`                                                     | 02, 03    |
 | Agente       | `nexus-agent/`                                                      | 04, 05    |
 | UI V4        | `Dastsc-V4/`                                                        | 06        |

@@ -2,7 +2,7 @@
 title Nexus v4 Runner
 set WORKSPACE_ROOT=%~dp0
 set VENV_PATH=%WORKSPACE_ROOT%.venv\Scripts\python.exe
-set BACKEND_DIR=%WORKSPACE_ROOT%Dastsc-V3\backend
+set BACKEND_DIR=%WORKSPACE_ROOT%backend
 rem Si RailWorks no esta en la biblioteca de Steam por defecto, descomentar y ajustar:
 rem set NEXUS_RAILWORKS_DIR=D:\SteamLibrary\steamapps\common\RailWorks
 

@@ -10,7 +10,7 @@
 
 ## Entorno
 
-- [ ] Backend arrancado (`Dastsc-V3/backend`)
+- [ ] Backend arrancado (`backend`)
 - [ ] V4 abierto
 - [ ] Lua copiado a `RailWorks/plugins/`
 - [ ] `GetData.txt` → `NexusLuaVersion:11`, `SimulationTime` avanza

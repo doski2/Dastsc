@@ -2,14 +2,14 @@
 
 **Fecha:** 2026-10-13
 **Alcance:** `Dastsc-V4/src` (hooks, lib, components), `nexus-kernel/src`, `nexus-agent/src` y
-`scripts/`, `Dastsc-V3/backend` (main.py, core/*.py, tests), `lua/Railworks_GetData_Script.lua`.
+`scripts/`, `backend` (main.py, core/*.py, tests), `lua/Railworks_GetData_Script.lua`.
 **Excluido:** `Dastsc-V3/src` (retirado).
 
 **Estado de tests al cierre del análisis (FACT, ejecutados):**
 
 | Suite                                 | Resultado   |
 | ------------------------------------- | ----------- |
-| `Dastsc-V3/backend` (pytest/unittest) | 181 OK      |
+| `backend` (pytest/unittest) | 181 OK      |
 | `nexus-agent` (vitest)                | 102 OK      |
 | `nexus-kernel` (vitest)               | 48 OK       |
 
@@ -61,7 +61,7 @@ por esos tests**.
 
 ### F1 🟠 `SELECT_PROFILE` no usa resolución enriquecida — FACT
 
-`Dastsc-V3/backend/main.py` ~L406–412:
+`backend/main.py` ~L406–412:
 
 ```python
 ```
@@ -302,7 +302,7 @@ haya TSC enlazado. La UI (`useAgent.ts`) lo usa para estado de conexión, mientr
 ### F24 🔵 Duración máxima de frenado inconsistente — FACT
 
 `nexus-agent/src/brake/brakeLearningSession.ts` usa `MAX_DURATION_SECS = 240`;
-`Dastsc-V3/backend/core/brake_log.py` valida hasta 300 s. Un evento de 250 s se descarta en UI pero
+`backend/core/brake_log.py` valida hasta 300 s. Un evento de 250 s se descarta en UI pero
 el backend lo aceptaría si llegara.
 
 **Recomendación:** una constante compartida o documentar la diferencia intencional.
