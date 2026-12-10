@@ -404,14 +404,16 @@ class TelemetryManager:
 
     def _build_init_payload(self) -> Dict[str, Any]:
         auto_loop = get_auto_loop()
+        # last_payload primero: guarda el "type" (y el perfil) del último mensaje difundido y, si
+        # fuera detrás, el INIT llegaba como TELEMETRY/HEARTBEAT y la UI no lo trataba como INIT.
         return {
+            **self.last_payload,
             "type": "INIT",
             "available_profiles": self.profile_manager.get_all_profiles(),
             "active_profile": self.current_profile,
             "active_profile_id": self.current_profile.get("id") if self.current_profile else None,
             "policyMode": auto_loop.policy_mode,
             "backendAutoActive": auto_loop.backend_auto_active,
-            **self.last_payload,
         }
 
     def disconnect(self, websocket: WebSocket) -> None:
@@ -648,6 +650,9 @@ async def _reject_foreign_origin(request: Request, call_next):
     if request.method not in ("GET", "HEAD", "OPTIONS") and not _origin_allowed(
         request.headers.get("origin"),
     ):
+        # Consumir el cuerpo: si se responde con datos sin leer, uvicorn corta la conexión y el
+        # cliente ve un reset en vez del 403.
+        await request.body()
         return JSONResponse({"error": "origin_not_allowed"}, status_code=403)
     return await call_next(request)
 

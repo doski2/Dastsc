@@ -24,6 +24,18 @@ oficial 3.13.5 de la caché de Windows (firma PSF válida): hubo que borrar el s
 `/repair` porque Windows Installer no sobrescribe archivos modificados. Contenido idéntico al de
 CPython v3.13.5. Origen del stub: desconocido. `npm run test:backend` vuelve a pasar sin parches.
 
+## Dependencias — auditadas (2026-12-10)
+
+- npm: `npm audit` 0 (vite 7.3.8, vitest 5.1.2).
+- Python: `pip-audit` 0 en el `.venv` tras actualizar fastapi 0.167, starlette 1.10, uvicorn 0.56,
+  websockets 17.4, python-multipart 0.0.34, Pillow 13 y otros. Probado con el backend real
+  (WebSocket de la UI, filtro de Origin) y el OCR sobre una captura guardada.
+- Encontrados al probarlo: el `INIT` llegaba con `type` `TELEMETRY`/`HEARTBEAT` (heredado de
+  `last_payload`), así que la UI no aplicaba el perfil ni `backendAutoActive` al conectar; y el
+  403 por Origin ajeno llegaba como reset de conexión. Ambos corregidos.
+- Pendiente menor: `mss.mss` está obsoleto en mss 10.2 (aviso, no error); el test client pide
+  `httpx2` (solo tests).
+
 ---
 
 ## Hecho — 4.ª sesión 2026-12-10 (Organización)

@@ -121,6 +121,15 @@ class TestTelemetryManager(unittest.TestCase):
     def test_init_payload(self):
         payload = self.manager._build_init_payload()
         self.assertEqual(payload["type"], "INIT")
+
+    def test_init_type_survives_previous_broadcasts(self):
+        """El INIT no hereda el "type" del último mensaje difundido (TELEMETRY/HEARTBEAT)."""
+        self.manager.last_payload = {"type": "TELEMETRY", "CurrentSpeed": 12.0,
+                                     "active_profile_id": "viejo"}
+        payload = self.manager._build_init_payload()
+        self.assertEqual(payload["type"], "INIT")
+        self.assertIsNone(payload["active_profile_id"])
+        self.assertEqual(payload["CurrentSpeed"], 12.0)
         self.assertEqual(len(payload["available_profiles"]), 1)
         self.assertIsNone(payload["active_profile_id"])
 

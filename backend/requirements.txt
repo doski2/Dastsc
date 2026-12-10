@@ -1,11 +1,10 @@
-# Mínimos = versiones probadas (2026-12). starlette <0.47.2 tiene CVE de DoS en multipart
-# (CVE-2024-47874, CVE-2025-54121); el antiguo tope <0.39 forzaba esas versiones.
-fastapi>=0.129.0
-starlette>=0.52.1
-uvicorn[standard]>=0.41.0
-websockets>=16.0
-python-multipart>=0.0.22
+# Mínimos = versiones probadas y sin vulnerabilidades conocidas (pip-audit, 2026-12-10).
+fastapi>=0.167.0
+starlette>=1.10.0
+uvicorn[standard]>=0.56.0
+websockets>=17.4
+python-multipart>=0.0.34
 # OCR — captura del display de próxima parada del juego
 mss>=10.2.0
 pytesseract>=0.3.13
-Pillow>=12.2.0
+Pillow>=13.0.0
