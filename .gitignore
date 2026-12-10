@@ -44,3 +44,8 @@ dist/
 # (.vscode ya ignorado arriba)
 .vs/
 .project_explorer/
+
+# Datos locales del backend (cambian al usar Nexus)
+backend/data/
+backend/ocr_debug*.png
+backend/_calib/

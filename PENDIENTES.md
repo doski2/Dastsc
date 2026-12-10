@@ -145,8 +145,9 @@ Hecha.
 
 ### Organización
 
-Hecha. Queda en el aire: `backend/ocr_debug*.png` y `backend/data/` están versionados (imágenes
-de depuración OCR y datos de frenadas que cambian al usar Nexus); decidir si salen de git.
+Hecha. `backend/data/` (frenadas aprendidas, `scenarios.db` sin uso) y `backend/ocr_debug*.png`
+ya no se versionan: siguen en disco y en `.gitignore`. Ojo: las frenadas aprendidas solo viven en
+este PC; si quieres copia, haz backup de `backend/data/brake_events.json`.
 
 ### Pruebas en el simulador
 
