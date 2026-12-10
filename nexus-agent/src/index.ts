@@ -4,6 +4,7 @@ export {
   buildBrakeCommand,
   isBrakeApplied,
   isBrakeReleased,
+  resetSpeedLimitCoastLatch,
   resolveCombinedControlName,
   resolveSuggestedAction,
   usesSplitBrakeLayout,
@@ -12,6 +13,7 @@ export {
   AUTO_APPLY_RETRY_MS,
   AUTO_RELEASE_RETRY_MS,
   shouldDispatchAutoCommand,
+  type AutoCommandDispatchState,
 } from './command/autoCommandDispatch';
 export {
   estimateBrakeNotchForLearning,
@@ -19,6 +21,19 @@ export {
   estimateBrakeNotchFromPosition,
   isBrakeEngagedForLearning,
 } from './brake/brakeLearning';
+export {
+  brakeLearningContext,
+  brakeLearningInput,
+  buildBrakeEventPayload,
+  tickBrakeLearning,
+  type ActiveBrakeEvent,
+  type BrakeEventPayload,
+  type BrakeLearningContext,
+  type BrakeLearningInput,
+  type BrakeLearningRefs,
+  type BrakeLearningTickResult,
+  type BrakeSample,
+} from './brake/brakeLearningSession';
 export {
   resolveLearnedEntry,
   speedBandFromMs,

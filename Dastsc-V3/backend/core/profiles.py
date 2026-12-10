@@ -139,7 +139,7 @@ class ProfileManager:
         controller_names: Optional[List[str]] = None,
         limits_by_name: Optional[Dict[str, Dict[str, float]]] = None,
     ) -> Optional[Profile]:
-        from core.profile_auto import enrich_profile, resolve_auto_profile, resolve_profile_chain
+        from core.profile_auto import resolve_auto_profile
 
         loco_names = loco_names or []
         controller_names = controller_names or []
@@ -151,6 +151,25 @@ class ProfileManager:
             if picked is None:
                 return None
 
+        return self.enrich(picked, limits_by_name=limits_by_name, loco_names=loco_names)
+
+    def load_enriched(self, profile_id: str) -> Optional[Profile]:
+        """Perfil por id con herencia (extends), enriquecimiento y runtime.completeness."""
+        picked = self.get_by_id(profile_id)
+        if picked is None:
+            return None
+        return self.enrich(picked)
+
+    def enrich(
+        self,
+        picked: Profile,
+        limits_by_name: Optional[Dict[str, Dict[str, float]]] = None,
+        loco_names: Optional[List[str]] = None,
+    ) -> Profile:
+        """Pipeline único de perfil activo (WS, REST y sync AUTO)."""
+        from core.profile_auto import enrich_profile, resolve_profile_chain
+
+        loco_names = loco_names or []
         resolved = resolve_profile_chain(picked, self.get_by_id)
         enriched = enrich_profile(
             resolved,

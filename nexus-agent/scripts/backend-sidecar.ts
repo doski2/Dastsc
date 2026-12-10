@@ -6,7 +6,14 @@
  */
 import readline from 'node:readline';
 import { stdin, stdout } from 'node:process';
-import { isBrakeApplied, tickAgent } from '../src/index';
+import {
+  isBrakeApplied,
+  resetSpeedLimitCoastLatch,
+  shouldDispatchAutoCommand,
+  tickAgent,
+  type AutoCommandDispatchState,
+} from '../src/index';
+import type { AgentAction } from '@nexus/kernel';
 import type { BrakePlanProfile, CommandProfile, SnapshotBrakeContext } from '../src/brake/types';
 import type { BrakeStatsByNotch } from '../src/brake/types';
 import { TelemetryHub } from '@nexus/kernel';
@@ -50,12 +57,43 @@ function handleConfig(body: Record<string, unknown>): void {
   hub.setProfile((profile ?? null) as NormalizerProfile | null);
   const gradientSign = body.gradientSign as GradientSignMode | undefined;
   hub.setGradientSign(gradientSign);
+  // Cambio de perfil/gradiente: el latch de coast por límite no debe sobrevivir.
+  resetSpeedLimitCoastLatch();
   reply({ ok: true, op: 'config' });
 }
 
 function handleReset(): void {
   hub.reset();
+  resetSpeedLimitCoastLatch();
   reply({ ok: true, op: 'reset' });
+}
+
+function handleShouldDispatch(body: Record<string, unknown>): void {
+  const action = body.action as AgentAction | undefined;
+  if (!action?.command) {
+    reply({ ok: false, error: 'missing_action' });
+    return;
+  }
+
+  const state: AutoCommandDispatchState = {
+    lastKey: typeof body.lastKey === 'string' ? body.lastKey : null,
+    lastAtMs: typeof body.lastAtMs === 'number' ? body.lastAtMs : 0,
+  };
+  const nowMs = typeof body.nowMs === 'number' ? body.nowMs : Date.now();
+  const result = shouldDispatchAutoCommand(
+    action,
+    body.stillBraking === true,
+    state,
+    nowMs,
+  );
+
+  reply({
+    ok: true,
+    op: 'should_dispatch',
+    dispatch: result.dispatch,
+    lastKey: result.next.lastKey,
+    lastAtMs: result.next.lastAtMs,
+  });
 }
 
 function handleTick(body: Record<string, unknown>): void {
@@ -115,6 +153,8 @@ rl.on('line', (line) => {
       handleReset();
     } else if (op === 'tick') {
       handleTick(body);
+    } else if (op === 'should_dispatch') {
+      handleShouldDispatch(body);
     } else {
       reply({ ok: false, error: 'unknown_op' });
     }

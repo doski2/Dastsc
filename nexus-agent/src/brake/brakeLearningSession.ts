@@ -1,11 +1,10 @@
-import { TelemetryData } from '../core/TelemetryContext';
-import { ProfileSummary } from '../core/TelemetryContext';
+import type { TelemetrySnapshot } from '@nexus/kernel';
+import { speedBandFromMs } from './brakeStats';
+import type { CommandProfile, SpeedBand } from './types';
 import {
-  BrakeNotch,
-  brakeApiUrl,
-  profileId,
-  TrainProfile,
-} from '../components/display/brakingCurveUtils';
+  estimateBrakeNotchForLearning,
+  isBrakeEngagedForLearning,
+} from './brakeLearning';
 
 export const MIN_SPEED_TO_START_MS = 2.0;
 export const DECEL_THRESHOLD_MS2 = 0.05;
@@ -16,8 +15,8 @@ export const MIN_DECEL_AVG_MS2 = 0.10;
 export const MAX_DURATION_SECS = 240;
 export const MAX_PHYSICAL_DECEL_MS2 = 3.5;
 export const MIN_STOP_SPEED_MS = 0.5;
+export const MIN_SPEED_DROP_MS = 5 / 3.6;
 export const MIN_DT_S = 0.016;
-export const NOTCH_TOLERANCE = 0.05;
 
 export interface BrakeSample {
   speed: number;
@@ -42,6 +41,7 @@ export interface BrakeEventPayload {
   avg_decel_ms2: number;
   max_decel_ms2: number;
   notch: string;
+  speed_band: SpeedBand;
   duration_s: number;
   distance_m: number;
   gradient: number;
@@ -52,32 +52,36 @@ export interface BrakeEventPayload {
   timestamp?: number;
 }
 
-export type LearningProfile = (TrainProfile | ProfileSummary) & {
-  specs?: { notches_throttle_brake?: BrakeNotch[] };
-} | null | undefined;
+export interface BrakeLearningInput {
+  speedMs: number;
+  tripDistanceM: number;
+  combined: number;
+  brakePosition: number;
+}
 
-export function estimateBrakeNotch(
-  combinedControl: number,
-  profile?: LearningProfile,
-): string {
-  const val = combinedControl ?? 0;
-  const notches = profile?.specs?.notches_throttle_brake as BrakeNotch[] | undefined;
+export interface BrakeLearningContext {
+  gradient: number;
+  trainMass: number;
+  trainLength: number;
+  loco: string;
+}
 
-  if (notches?.length) {
-    const brakeNotches = notches
-      .filter(n => n.value < 0)
-      .sort((a, b) => a.value - b.value);
+export function brakeLearningInput(snapshot: TelemetrySnapshot): BrakeLearningInput {
+  return {
+    speedMs: snapshot.speedMs,
+    tripDistanceM: snapshot.tripDistanceM,
+    combined: snapshot.brake.combined,
+    brakePosition: snapshot.brake.position,
+  };
+}
 
-    for (const notch of brakeNotches) {
-      if (val <= notch.value + NOTCH_TOLERANCE) return notch.label;
-    }
-    if (brakeNotches.length && val < -NOTCH_TOLERANCE) {
-      return brakeNotches[brakeNotches.length - 1].label;
-    }
-  }
-
-  if (val < -NOTCH_TOLERANCE) return `B${Math.round(Math.abs(val) * 100)}%`;
-  return '?';
+export function brakeLearningContext(snapshot: TelemetrySnapshot): BrakeLearningContext {
+  return {
+    gradient: snapshot.gradient,
+    trainMass: snapshot.train.massT,
+    trainLength: snapshot.train.lengthM,
+    loco: snapshot.train.name,
+  };
 }
 
 export function computeDeceleration(
@@ -110,19 +114,17 @@ export function dominantBrakeNotch(samples: BrakeSample[]): string {
 export function buildBrakeEventPayload(
   event: ActiveBrakeEvent,
   endSpeed: number,
-  profile: LearningProfile,
-  context: {
-    gradient: number;
-    trainMass: number;
-    trainLength: number;
-    loco: string;
-  },
+  profileId: string,
+  context: BrakeLearningContext,
 ): BrakeEventPayload | null {
   const samples = event.samples;
   if (!samples.length) return null;
 
   const duration = (samples[samples.length - 1].t - samples[0].t) / 1000;
   if (duration < MIN_DURATION_SECS) return null;
+
+  const speedDrop = event.startSpeed - endSpeed;
+  if (speedDrop < MIN_SPEED_DROP_MS) return null;
 
   const decels = samples
     .map(s => s.decel)
@@ -145,29 +147,16 @@ export function buildBrakeEventPayload(
     avg_decel_ms2: parseFloat(avgDecel.toFixed(3)),
     max_decel_ms2: parseFloat(Math.max(...decels).toFixed(3)),
     notch,
+    speed_band: speedBandFromMs(event.startSpeed),
     duration_s: parseFloat(duration.toFixed(1)),
     distance_m: parseFloat(distanceCovered.toFixed(0)),
     gradient: parseFloat((context.gradient ?? 0).toFixed(2)),
     train_mass: context.trainMass ?? 0,
     train_length: context.trainLength ?? 0,
-    profile: profileId(profile) || 'unknown',
+    profile: profileId || 'unknown',
     loco: context.loco ?? '',
     timestamp: Date.now() / 1000,
   };
-}
-
-export async function postBrakeEvent(payload: BrakeEventPayload): Promise<boolean> {
-  try {
-    const res = await fetch(brakeApiUrl('/api/brake/event'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json();
-    return res.ok && !!data.ok;
-  } catch {
-    return false;
-  }
 }
 
 export interface BrakeLearningRefs {
@@ -183,22 +172,28 @@ export interface BrakeLearningTickResult {
 
 export function tickBrakeLearning(
   refs: BrakeLearningRefs,
-  raw: Pick<TelemetryData, 'Speed' | 'TripDistance' | 'CombinedControl'>,
-  profile: LearningProfile,
+  input: BrakeLearningInput,
+  commandProfile: CommandProfile | null,
   now: number,
 ): BrakeLearningTickResult {
+  const signals = {
+    combined: input.combined,
+    brakePosition: input.brakePosition,
+  };
+  const brakeEngaged = isBrakeEngagedForLearning(signals, commandProfile);
+
   const { decel, prevSpeed, prevSpeedChangeTime } = computeDeceleration(
-    raw.Speed,
+    input.speedMs,
     refs.prevSpeed,
     refs.prevSpeedChangeTime,
     now,
   );
 
   const sample: BrakeSample = {
-    speed: raw.Speed,
+    speed: input.speedMs,
     decel,
-    trip: raw.TripDistance ?? 0,
-    notch: estimateBrakeNotch(raw.CombinedControl, profile),
+    trip: input.tripDistanceM ?? 0,
+    notch: estimateBrakeNotchForLearning(signals, commandProfile),
     t: now,
   };
 
@@ -206,31 +201,35 @@ export function tickBrakeLearning(
   let submit: { event: ActiveBrakeEvent; endSpeed: number } | null = null;
 
   if (!activeEvent) {
-    if (raw.Speed > MIN_SPEED_TO_START_MS && decel >= DECEL_THRESHOLD_MS2) {
+    if (
+      input.speedMs > MIN_SPEED_TO_START_MS
+      && decel >= DECEL_THRESHOLD_MS2
+      && brakeEngaged
+    ) {
       activeEvent = {
         confirmStartT: now,
         confirmed: false,
-        startSpeed: raw.Speed,
-        startTrip: raw.TripDistance ?? 0,
+        startSpeed: input.speedMs,
+        startTrip: input.tripDistanceM ?? 0,
         samples: [sample],
         lastDecelT: now,
       };
     }
   } else {
-    if (decel > 0) activeEvent.lastDecelT = now;
+    if (decel > 0 && brakeEngaged) activeEvent.lastDecelT = now;
     activeEvent.samples.push(sample);
 
     if (!activeEvent.confirmed && (now - activeEvent.confirmStartT) / 1000 >= CONFIRM_SECS) {
       activeEvent.confirmed = true;
     }
 
-    const stopped = raw.Speed < MIN_STOP_SPEED_MS;
+    const stopped = input.speedMs < MIN_STOP_SPEED_MS;
     const releasedTooLong = (now - activeEvent.lastDecelT) / 1000 > RELEASE_SECS;
     const tooLong = (now - activeEvent.samples[0].t) / 1000 > MAX_DURATION_SECS;
 
     if (stopped || releasedTooLong || tooLong) {
       if (activeEvent.confirmed) {
-        submit = { event: activeEvent, endSpeed: raw.Speed };
+        submit = { event: activeEvent, endSpeed: input.speedMs };
       }
       activeEvent = null;
     }

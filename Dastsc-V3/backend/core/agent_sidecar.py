@@ -31,6 +31,11 @@ class AgentSidecar:
         return self._proc is not None and self._proc.poll() is None
 
     def start(self) -> bool:
+        with self._lock:
+            return self._start_locked()
+
+    def _start_locked(self) -> bool:
+        """Arranca Node; llamar con ``_lock`` tomado (evita dos procesos en carrera)."""
         if self.available:
             return True
         npx = shutil.which("npx")
@@ -52,11 +57,32 @@ class AgentSidecar:
                 bufsize=1,
             )
             logger.info("[AgentSidecar] started pid=%s", self._proc.pid)
+            # Drenar stderr en un hilo: si el pipe se llena, Node se bloquea al escribir
+            # y readline() de stdout queda colgado dentro del lock.
+            threading.Thread(
+                target=self._drain_stderr,
+                args=(self._proc,),
+                name="agent-sidecar-stderr",
+                daemon=True,
+            ).start()
             return True
         except OSError as exc:
             logger.warning("[AgentSidecar] failed to start: %s", exc)
             self._proc = None
             return False
+
+    @staticmethod
+    def _drain_stderr(proc: subprocess.Popen) -> None:
+        stream = proc.stderr
+        if stream is None:
+            return
+        try:
+            for line in stream:
+                line = line.rstrip()
+                if line:
+                    logger.debug("[AgentSidecar][stderr] %s", line[:500])
+        except (OSError, ValueError):
+            pass
 
     def stop(self) -> None:
         proc = self._proc
@@ -73,22 +99,22 @@ class AgentSidecar:
                 pass
 
     def request(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        if not self.available:
-            if not self.start():
-                return {"ok": False, "error": "sidecar_unavailable"}
-        assert self._proc is not None
-        assert self._proc.stdin is not None
-        assert self._proc.stdout is not None
-
         with self._lock:
+            if not self._start_locked():
+                return {"ok": False, "error": "sidecar_unavailable"}
+            proc = self._proc
+            assert proc is not None
+            assert proc.stdin is not None
+            assert proc.stdout is not None
             try:
                 line = json.dumps(payload, ensure_ascii=False) + "\n"
-                self._proc.stdin.write(line)
-                self._proc.stdin.flush()
-                response_line = self._proc.stdout.readline()
+                proc.stdin.write(line)
+                proc.stdin.flush()
+                response_line = proc.stdout.readline()
                 if not response_line:
-                    err = self._proc.stderr.read() if self._proc.stderr else ""
-                    logger.warning("[AgentSidecar] empty response stderr=%s", err[:500])
+                    logger.warning(
+                        "[AgentSidecar] empty response (exit=%s)", proc.poll(),
+                    )
                     self.stop()
                     return {"ok": False, "error": "sidecar_closed"}
                 return json.loads(response_line)

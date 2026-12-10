@@ -14,8 +14,6 @@ from core.agent_sidecar import get_agent_sidecar
 
 logger = logging.getLogger(__name__)
 
-AUTO_RELEASE_RETRY_S = 2.0
-AUTO_APPLY_RETRY_S = 0.5
 BRAKE_STATS_TTL_S = 60.0
 _VALID_POLICY = frozenset({"SUGGEST", "ARM", "AUTO"})
 _VALID_GRADIENT_SIGN = frozenset({"auto", "+", "-"})
@@ -34,7 +32,7 @@ class BackendAutoLoop:
 
     @property
     def backend_auto_active(self) -> bool:
-        return self.policy_mode == "AUTO"
+        return self.policy_mode == "AUTO" and get_agent_sidecar().available
 
     def set_policy(self, mode: str) -> bool:
         if mode not in _VALID_POLICY:
@@ -45,6 +43,19 @@ class BackendAutoLoop:
                 get_agent_sidecar().request({"op": "reset"})
         self.policy_mode = mode
         return True
+
+    def fallback_from_auto(self, *, reason: str = "auto_command_failed") -> Optional[Dict[str, Any]]:
+        """AUTO → SUGGEST tras ACK fallido (FLUJO_DIRECTO_V4)."""
+        if self.policy_mode != "AUTO":
+            return None
+        self.set_policy("SUGGEST")
+        logger.warning("[BackendAuto] fallback to SUGGEST (%s)", reason)
+        return {
+            "type": "POLICY_CHANGED",
+            "policyMode": self.policy_mode,
+            "backendAutoActive": self.backend_auto_active,
+            "fallbackReason": reason,
+        }
 
     def set_gradient_sign(self, sign: str) -> bool:
         if sign not in _VALID_GRADIENT_SIGN:
@@ -80,12 +91,16 @@ class BackendAutoLoop:
         config_key = f"{profile_id}|{self.gradient_sign}"
         if config_key == self._sidecar_config_key:
             return
-        get_agent_sidecar().request({
+        response = get_agent_sidecar().request({
             "op": "config",
             "profile": profile,
             "gradientSign": self.gradient_sign,
         })
-        self._sidecar_config_key = config_key
+        if response.get("ok"):
+            self._sidecar_config_key = config_key
+        else:
+            # Sin marcar la key: se reintenta en el próximo tick.
+            logger.debug("[BackendAuto] sidecar config failed: %s", response.get("error"))
 
     def run_tick(
         self,
@@ -129,25 +144,30 @@ class BackendAutoLoop:
         except (TypeError, ValueError):
             return False
 
-        key = f"{command}:{value:.4f}"
-        now = time.time()
-        is_release = abs(value) < 0.01
-
-        if self._last_sent_key == key:
-            if is_release:
-                if not still_braking:
-                    return False
-                if now - self._last_sent_at < AUTO_RELEASE_RETRY_S:
-                    return False
-            elif still_braking:
-                # Misma muesca y freno ya confirmado en telemetría.
-                return False
-            elif now - self._last_sent_at < AUTO_APPLY_RETRY_S:
-                # IPC one-shot: reassert hasta que el sim responda (fill / lag).
-                return False
-        self._last_sent_key = key
-        self._last_sent_at = now
-        return True
+        response = get_agent_sidecar().request({
+            "op": "should_dispatch",
+            "action": {
+                "command": command,
+                "value": value,
+                "reason": action.get("reason"),
+            },
+            "stillBraking": still_braking,
+            "lastKey": self._last_sent_key,
+            "lastAtMs": int(self._last_sent_at * 1000) if self._last_sent_at else 0,
+            "nowMs": int(time.time() * 1000),
+        })
+        if not response.get("ok"):
+            logger.debug(
+                "[BackendAuto] should_dispatch failed: %s",
+                response.get("error"),
+            )
+            return False
+        if response.get("dispatch"):
+            self._last_sent_key = response.get("lastKey")
+            last_at_ms = response.get("lastAtMs")
+            if isinstance(last_at_ms, (int, float)):
+                self._last_sent_at = last_at_ms / 1000.0
+        return bool(response.get("dispatch"))
 
     def dispatch_action(
         self,
@@ -212,9 +232,12 @@ class BackendAutoLoop:
         agent_msg: Dict[str, Any] = {
             "type": "AGENT_TICK",
             "agent": agent,
-            "backendAutoActive": True,
+            "backendAutoActive": self.backend_auto_active,
             "policyMode": self.policy_mode,
         }
+        snapshot = tick_result.get("snapshot")
+        if isinstance(snapshot, dict):
+            agent_msg["snapshot"] = snapshot
 
         if agent.get("blockedReason"):
             return agent_msg, None

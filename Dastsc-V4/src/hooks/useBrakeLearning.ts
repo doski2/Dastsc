@@ -3,13 +3,16 @@ import type { TelemetrySnapshot } from '@nexus/kernel';
 import {
   brakeLearningContext,
   brakeLearningInput,
-  buildBrakeEventPayload,
+  buildBrakeEventPayloadForProfile,
   postBrakeEvent,
   tickBrakeLearning,
+  toCommandProfile,
   type ActiveBrakeEvent,
   type BrakeLearningRefs,
   type LearningProfile,
 } from '../lib/brakeLearningUtils';
+
+const LEARNING_CLOCK_MS = 250;
 
 export function useBrakeLearning(
   snapshot: TelemetrySnapshot,
@@ -33,7 +36,7 @@ export function useBrakeLearning(
   onEventPostedRef.current = onEventPosted;
 
   const submitEvent = useCallback(async (event: ActiveBrakeEvent, endSpeed: number) => {
-    const payload = buildBrakeEventPayload(
+    const payload = buildBrakeEventPayloadForProfile(
       event,
       endSpeed,
       profileRef.current,
@@ -45,16 +48,15 @@ export function useBrakeLearning(
     if (ok) onEventPostedRef.current?.();
   }, []);
 
-  useEffect(() => {
-    if (!enabled) return;
+  const snapshotRef = useRef(snapshot);
+  snapshotRef.current = snapshot;
 
-    const now = Date.now();
-    const input = brakeLearningInput(snapshot);
+  const runTick = useCallback(() => {
     const result = tickBrakeLearning(
       learningRefs.current,
-      input,
-      profileRef.current,
-      now,
+      brakeLearningInput(snapshotRef.current),
+      toCommandProfile(profileRef.current),
+      Date.now(),
     );
 
     learningRefs.current = result.refs;
@@ -62,12 +64,28 @@ export function useBrakeLearning(
     if (result.submit) {
       void submitEvent(result.submit.event, result.submit.endSpeed);
     }
+  }, [submitEvent]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    runTick();
   }, [
     snapshot.speedMs,
     snapshot.tripDistanceM,
     snapshot.brake.combined,
     snapshot.brake.position,
     enabled,
-    submitEvent,
+    runTick,
   ]);
+
+  // Reloj propio: confirmación (CONFIRM_SECS) y cierre (RELEASE_SECS) dependen del tiempo,
+  // no solo de cambios de snapshot. Sin esto, con velocidad/freno estables el evento
+  // quedaba abierto y no se enviaba (F3).
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const id = setInterval(() => {
+      if (learningRefs.current.activeEvent) runTick();
+    }, LEARNING_CLOCK_MS);
+    return () => clearInterval(id);
+  }, [enabled, runTick]);
 }

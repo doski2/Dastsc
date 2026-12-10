@@ -8,6 +8,7 @@ de frenado con datos reales en lugar de físicas genéricas.
 """
 import json
 import os
+import threading
 from typing import Any, Dict, List, Optional
 
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
@@ -19,6 +20,9 @@ _MAX_DURATION_S = 300.0
 # Plan A (P3.7): bandas alineadas con nexus-agent/src/brake/brakeStats.ts
 SPEED_BAND_HIGH_MS = 35.0   # ~78 mph
 SPEED_BAND_MED_MS = 8.0     # ~18 mph
+
+# Serializa read-modify-write: dos POST /api/brake/event concurrentes perdían eventos.
+_LOCK = threading.RLock()
 
 
 def speed_band_from_ms(speed_ms: float) -> str:
@@ -49,9 +53,13 @@ def _load() -> List[Dict[str, Any]]:
 
 
 def _save(events: List[Dict[str, Any]]) -> None:
+    """Escritura atómica (tmp + os.replace): un corte a mitad no deja JSON corrupto,
+    que _load() leería como [] y el siguiente append borraría todo el historial."""
     os.makedirs(_DATA_DIR, exist_ok=True)
-    with open(_LOG_FILE, "w", encoding="utf-8") as f:
+    tmp_path = f"{_LOG_FILE}.tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
         json.dump(events, f, ensure_ascii=False, indent=2)
+    os.replace(tmp_path, _LOG_FILE)
 
 
 def _is_valid(event: Dict[str, Any]) -> bool:
@@ -84,21 +92,23 @@ def append_event(event: Dict[str, Any]) -> bool:
     start_ms = _as_float(enriched.get("start_speed_ms"))
     if start_ms > 0 and "speed_band" not in enriched:
         enriched["speed_band"] = speed_band_from_ms(start_ms)
-    events = _load()
-    events.append(enriched)
-    if len(events) > _MAX_EVENTS:
-        events = events[-_MAX_EVENTS:]
-    _save(events)
+    with _LOCK:
+        events = _load()
+        events.append(enriched)
+        if len(events) > _MAX_EVENTS:
+            events = events[-_MAX_EVENTS:]
+        _save(events)
     return True
 
 
 def purge_invalid() -> int:
     """Elimina del disco eventos inválidos. Devuelve cuántos se quitaron."""
-    events = _load()
-    clean = [e for e in events if _is_valid(e)]
-    removed = len(events) - len(clean)
-    if removed:
-        _save(clean)
+    with _LOCK:
+        events = _load()
+        clean = [e for e in events if _is_valid(e)]
+        removed = len(events) - len(clean)
+        if removed:
+            _save(clean)
     return removed
 
 

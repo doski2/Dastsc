@@ -2,7 +2,10 @@
 
 **Estado:** AUTO frenado en validación (323, 350, Acela) · géneros operativos · UI dos columnas ·
 log sesión V4 · gradiente manual · brakeStats por banda · Lua v12 · agosto 2026
-**Relación con V3:** backend en `Dastsc-V3/backend/` (histórico). **V3 PILOT retirado** (2026-09-08);
+
+## Relación con V3:** backend en `Dastsc-V3/backend/` (histórico). **V3 PILOT retirado
+
+(2026-09-08);
 V4 = único producto UI. Código PILOT (`Dastsc-V3/src`) archivado, no mantener.
 AI-first con agente protagonista.
 
@@ -60,17 +63,17 @@ Salida estable del kernel (`TelemetryHub` + `toTelemetrySnapshot`).
 
 Campos clave:
 
-| Bloque | Campos | Notas | | |
-| --- | --- | --- | --- | --- |
-| Velocidad | `speedMs`, `speedDisplay`, `speedUnit` | Interno m/s; display según perfil / `SpeedoType` | | |
-| Límites | `effective`, `frontal`, `next`, `upcoming[]` | Cadena UK en `upcoming`; frontal = cola del tren | | |
-| Señal | `aspect`, `distanceM` | | | |
-| Estación | `distanceM`, `nameOcr`, `source`, `driftM`, … | `source`: `lua` \ | `ocr_tracker` \ | `none` |
-| Freno | `position`, `combined`, `cylinder`, `effortKn`, `tractiveKn` | `tractiveKn` = esfuerzo neto sim (kN); Acela vía alias `Effort` | | |
-| Cola / seguridad | `tail.*`, `safety.*` | | | |
-| Tren | `massT`, `lengthM`, `consistType`, `profileId`, `name` | | | |
-| Gradiente | `gradient`, `rawGradient` | **‰** (+ = subida en convención plan); ver §4.5 | | |
-| Cabina | `activeCab`, `reverser` | Solo referencia; signo gradiente V4 = botón manual §4.5 | | |
+| Bloque           | Campos                                                       | Notas                                                           |                 |        |
+| ---------------- | ------------------------------------------------------------ | --------------------------------------------------------------- | --------------- | ------ |
+| Velocidad        | `speedMs`, `speedDisplay`, `speedUnit`                       | Interno m/s; display según perfil / `SpeedoType`                |                 |        |
+| Límites          | `effective`, `frontal`, `next`, `upcoming[]`                 | Cadena UK en `upcoming`; frontal = cola del tren                |                 |        |
+| Señal            | `aspect`, `distanceM`                                        |                                                                 |                 |        |
+| Estación         | `distanceM`, `nameOcr`, `source`, `driftM`, …                | `source`: `lua` \                                               | `ocr_tracker` \ | `none` |
+| Freno            | `position`, `combined`, `cylinder`, `effortKn`, `tractiveKn` | `tractiveKn` = esfuerzo neto sim (kN); Acela vía alias `Effort` |                 |        |
+| Cola / seguridad | `tail.*`, `safety.*`                                         |                                                                 |                 |        |
+| Tren             | `massT`, `lengthM`, `consistType`, `profileId`, `name`       |                                                                 |                 |        |
+| Gradiente        | `gradient`, `rawGradient`                                    | **‰** (+ = subida en convención plan); ver §4.5                 |                 |        |
+| Cabina           | `activeCab`, `reverser`                                      | Solo referencia; signo gradiente V4 = botón manual §4.5         |                 |        |
 
 Unidades: **gradiente en ‰** en kernel/agente; **% = ‰ / 10** en UI y log (`gradientPct`).
 
@@ -124,10 +127,10 @@ Persistencia: `localStorage` clave `nexus-v4-gradient-sign`. Cambio de modo → 
 ```text
 ```
 
-| Pendiente | Decel efectiva | Distancia de parada | Conducción |
-| --------- | -------------- | ------------------- | ---------- |
-| Subida (+‰) | Mayor | Menor | Frenar **menos** / **más tarde** (gravedad ayuda) |
-| Bajada (−‰) | Menor | Mayor | Frenar **más** / **antes** (gravedad empuja) |
+| Pendiente   | Decel efectiva | Distancia de parada | Conducción                                        |
+| ----------- | -------------- | ------------------- | ------------------------------------------------- |
+| Subida (+‰) | Mayor          | Menor               | Frenar **menos** / **más tarde** (gravedad ayuda) |
+| Bajada (−‰) | Menor          | Mayor               | Frenar **más** / **antes** (gravedad empuja)      |
 
 Con **`brakeStats` aprendidos** (≥ 3 muestras en la banda de velocidad actual), la decel viene del
 learning y **no** se re-suma `g × gradiente` — el evento ya incluyó la pendiente real.
@@ -143,13 +146,13 @@ Objetivo: `meta.source: v4_session` con eventos `tick` / `tick_change` (ver
 
 **Por tick (`tick_change`):** campos mínimos para post-mortem:
 
-| Campo | Contenido |
-| ----- | --------- |
-| `gradient` | ‰ usado por el agente |
-| `gradientPct` | % legible (‰ / 10) — **suficiente** para analizar pendiente; no se guarda `rawGradient` |
-| `limits.upcoming` | Cadena de cartéles (P0.2) |
-| `brake.effortKn`, `brake.tractiveKn`, `brake.cylinder` | Respuesta freno (P3.5 Acela) |
-| `agent.headline`, `agent.horizon`, `agent.activeStep` | Plan urgente resumido (sin `brakePlan` completo) |
+| Campo                                                  | Contenido                                                                               |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `gradient`                                             | ‰ usado por el agente                                                                   |
+| `gradientPct`                                          | % legible (‰ / 10) — **suficiente** para analizar pendiente; no se guarda `rawGradient` |
+| `limits.upcoming`                                      | Cadena de cartéles (P0.2)                                                               |
+| `brake.effortKn`, `brake.tractiveKn`, `brake.cylinder` | Respuesta freno (P3.5 Acela)                                                            |
+| `agent.headline`, `agent.horizon`, `agent.activeStep`  | Plan urgente resumido (sin `brakePlan` completo)                                        |
 
 **Eventos puntuales:** `gradient_sign`, `policy`, `profile`, `command`, `ack`, `ocr_capture`,
 `manual_anchor`, `auto_fallback`.
@@ -261,14 +264,14 @@ Bloques que todo perfil futuro debería tener (ver `docs/GUIA_PERFILES_V3.md`):
 
 Los comandos ARM funcionan en ruta real. **AUTO v1** envía sin confirmación con salvaguardas:
 
-| Regla | Descripción                                         | Estado                         |
-| ----- | --------------------------------------------------- | ------------------------------ |
-| R1    | Solo mandos permitidos (sin EMG, sin reverser)      | ✅                             |
+| Regla | Descripción                                                                                                             | Estado                                                     |
+| ----- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| R1    | Solo mandos permitidos (sin EMG, sin reverser)                                                                          | ✅                                                         |
 | R2    | NEU retry 2 s si `stillBraking`; dedup apply con feedback (`isBrakeApplied`, reassert 500 ms); escalado B3→B2 inmediato | ✅ `autoCommandDispatch.ts`, `auto_loop`, `useAutoCommand` |
-| R3    | Sin mandos si `horizon` tiene `SAFETY`              | ✅                             |
-| R4    | Vuelve a SUGGEST si `COMMAND_ACK` falla             | ✅                             |
-| R5    | Solo frenado B1–B3 + OFF; sin tracción              | ✅                             |
-| R6    | Log backend de comandos                             | ✅ `logging.info` en `main.py` |
+| R3    | Sin mandos si `horizon` tiene `SAFETY`                                                                                  | ✅                                                         |
+| R4    | Vuelve a SUGGEST si `COMMAND_ACK` falla                                                                                 | ✅                                                         |
+| R5    | Solo frenado B1–B3 + OFF; sin tracción                                                                                  | ✅                                                         |
+| R6    | Log backend de comandos                                                                                                 | ✅ `logging.info` en `main.py`                             |
 
 **Código:**
 
@@ -276,7 +279,10 @@ Los comandos ARM funcionan en ruta real. **AUTO v1** envía sin confirmación co
 
   `resolveReleaseAction`
 
-- `Dastsc-V4/hooks/useAutoCommand.ts` — dispatch automático (fallback; usa `shouldDispatchAutoCommand`)
+- `Dastsc-V4/hooks/useAutoCommand.ts` — dispatch automático (fallback; usa
+
+  `shouldDispatchAutoCommand`)
+
 - `nexus-agent/command/autoCommandDispatch.ts` — dedup/reassert compartido (tests Vitest)
 - `Dastsc-V3/backend/core/auto_loop.py` — mismo criterio en AUTO backend
 - `Dastsc-V4/PolicyModeSelector` — AUTO habilitado en CONFIG

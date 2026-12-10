@@ -5,9 +5,13 @@ Formato: `NombreControl:valor` (una línea). Ver docs/GUIA_TECNICA_IPC.md.
 """
 from __future__ import annotations
 
+import logging
 import os
 import tempfile
 from typing import Any, Dict, Optional
+
+
+logger = logging.getLogger(__name__)
 
 _MIN_COMBINED = -1.0
 _MAX_COMBINED = 1.0
@@ -65,8 +69,9 @@ def purge_lua_commands(send_command_path: Optional[str]) -> bool:
             try:
                 os.remove(path)
                 removed = True
-            except OSError:
-                pass
+            except OSError as exc:
+                # Si el flag sobrevive, Lua sigue aplicando comandos Nexus: no silenciar.
+                logger.warning("[command_bus] no se pudo purgar %s: %s", path, exc)
     return removed
 
 

@@ -2,7 +2,8 @@
 
 **Producto activo:** Nexus V4 (`Dastsc-V4` + `nexus-agent` + `nexus-kernel`)
 **Backend compartido:** `Dastsc-V3/backend` (FastAPI, OCR, WebSocket, perfiles, AUTO sidecar)
-**V3 PILOT retirado (2026-09-08):** `Dastsc-V3/src` puerto 5173 — **no arrancar ni mantener**;
+**V3 PILOT retirado (2026-09-08; `src/` eliminado del repo 2026-09-17):** puerto 5173 — **no
+arrancar ni mantener**;
 código conservado en repo solo como archivo. Fuente de verdad: V4 + `nexus-agent`.
 
 **Última revisión:** 2026-09-08
@@ -13,11 +14,11 @@ código conservado en repo solo como archivo. Fuente de verdad: V4 + `nexus-agen
 
 Menos pasos entre telemetría y mando en TSC. Documento maestro:
 
-| Documento | Contenido |
-| --- | --- |
-| [FLUJO_DIRECTO_V4.md](./FLUJO_DIRECTO_V4.md) | Objetivo 4 pasos, fases, criterios de éxito |
-| [flujo_directo_v4.svg](./flujo_directo_v4.svg) | Diagrama corto (loop caliente AUTO) |
-| [FLUJO_FRENOS_V4.md](./FLUJO_FRENOS_V4.md) | Árbol completo actual (15 pasos, análisis) |
+| Documento                                      | Contenido                                   |
+| ---------------------------------------------- | ------------------------------------------- |
+| [FLUJO_DIRECTO_V4.md](./FLUJO_DIRECTO_V4.md)   | Objetivo 4 pasos, fases, criterios de éxito |
+| [flujo_directo_v4.svg](./flujo_directo_v4.svg) | Diagrama corto (loop caliente AUTO)         |
+| [FLUJO_FRENOS_V4.md](./FLUJO_FRENOS_V4.md)     | Árbol completo actual (15 pasos, análisis)  |
 
 **Fase 1 (2026-08-25):** muescas APPLY sin espera 2 s — escalado B3→B2 inmediato; reintento NEU 2 s.
 
@@ -102,15 +103,16 @@ Decisión: **abandonar el frontend V3 PILOT** (`Dastsc-V3/src`, puerto 5173). Mo
 
 **Qué sigue activo** (no confundir con “V3”):
 
-| Sigue | No es PILOT |
-| --- | --- |
-| `Dastsc-V3/backend/` | Motor FastAPI de V4 (nombre histórico de carpeta) |
-| `profiles/`, `lua/`, herramientas | Compartidos |
-| `Dastsc-V4/` puerto **5175** | Única UI de producto |
+| Sigue                             | No es PILOT                                       |
+| --------------------------------- | ------------------------------------------------- |
+| `Dastsc-V3/backend/`              | Motor FastAPI de V4 (nombre histórico de carpeta) |
+| `profiles/`, `lua/`, herramientas | Compartidos                                       |
+| `Dastsc-V4/` puerto **5175**      | Única UI de producto                              |
 
 **Arranque recomendado:** backend `:8000` + Nexus V4 `:5175`. No levantar `:5173`.
 
-Pendientes P2.4 / P2.5 cerrados como *N/A — PILOT retirado* en [PENDIENTES_V4.md](./PENDIENTES_V4.md).
+Pendientes P2.4 / P2.5 cerrados como *N/A — PILOT retirado* en
+[PENDIENTES_V4.md](./PENDIENTES_V4.md).
 
 ---
 
@@ -130,8 +132,8 @@ Pendientes P2.4 / P2.5 cerrados como *N/A — PILOT retirado* en [PENDIENTES_V4.
 
 ## Puertos
 
-| Servicio                 | Puerto | Notas                          |
-| ------------------------ | ------ | ------------------------------ |
-| Backend FastAPI          | 8000   | Obligatorio                    |
-| Nexus V4                 | 5175   | UI producto (SUGGEST/ARM/AUTO) |
-| ~~V3 PILOT~~ (retirado)  | ~~5173~~ | No usar — código archivado   |
+| Servicio                 | Puerto   | Notas                          |
+| ------------------------ | -------- | ------------------------------ |
+| Backend FastAPI          | 8000     | Obligatorio                    |
+| Nexus V4                 | 5175     | UI producto (SUGGEST/ARM/AUTO) |
+| ~~V3 PILOT~~ (retirado)  | ~~5173~~ | No usar — código archivado     |

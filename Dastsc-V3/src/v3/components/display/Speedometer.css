@@ -1,8 +1,0 @@
-/* Speedometer.css — estilos del HUD central */
-
-.speedometer-tail-bar {
-  height: 100%;
-  width: var(--tail-progress, 0%);
-  background-color: rgb(245 158 11);
-  transition: width 300ms ease;
-}

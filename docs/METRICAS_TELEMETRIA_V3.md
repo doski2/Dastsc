@@ -1,6 +1,7 @@
 # Métricas de telemetría — Nexus V3
 
-> **Nota:** V4 y el agente consumen **`nexus-kernel`**. V3 PILOT retirado (2026-09-08). Este documento
+> **Nota:** V4 y el agente consumen **`nexus-kernel`**. V3 PILOT retirado (2026-09-08). Este
+> documento
 > sigue siendo referencia válida para campos GetData y OCR. Contratos V4 →
 > [NEXUS_V4_ARQUITECTURA.md](./NEXUS_V4_ARQUITECTURA.md).
 

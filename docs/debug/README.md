@@ -79,13 +79,13 @@ Cada vez que abres Nexus V4 con el backend activo se guarda un log en `logs/nexu
 
 ### Campos clave en `tick_change` (log sano)
 
-| Campo | Uso |
-| ----- | --- |
-| `gradient` | ‰ que usa el agente (`TelemetrySnapshot.gradient`) |
-| `gradientPct` | % legible (‰ / 10) — suficiente para analizar pendiente en sesión |
-| `limits.upcoming` | Cadena UK 90→75→25 post-mortem |
-| `brake.tractiveKn`, `brake.effortKn`, `brake.cylinder` | Respuesta freno (Acela / UK) |
-| `agent.headline`, `agent.horizon`, `agent.activeStep` | Plan urgente (sin duplicar `brakePlan` completo) |
+| Campo                                                  | Uso                                                               |
+| ------------------------------------------------------ | ----------------------------------------------------------------- |
+| `gradient`                                             | ‰ que usa el agente (`TelemetrySnapshot.gradient`)                |
+| `gradientPct`                                          | % legible (‰ / 10) — suficiente para analizar pendiente en sesión |
+| `limits.upcoming`                                      | Cadena UK 90→75→25 post-mortem                                    |
+| `brake.tractiveKn`, `brake.effortKn`, `brake.cylinder` | Respuesta freno (Acela / UK)                                      |
+| `agent.headline`, `agent.horizon`, `agent.activeStep`  | Plan urgente (sin duplicar `brakePlan` completo)                  |
 
 Evento **`gradient_sign`**: solo al pulsar **+ directo** / **− invertir** en `BrakePlanPanel`
 (campo `from` / `to`). No se registra `rawGradient` ni ratio UK por tick.

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { AgentAction, AgentTick, PolicyMode } from '@nexus/kernel';
 import { shouldDispatchAutoCommand } from '@nexus/agent';
-import type { CommandAck } from '../lib/commandTypes';
+import { isControlCommandFailure, type CommandAck } from '../lib/commandTypes';
 import { logDiagnosticCommand } from './useSessionDiagnostic';
 
 export function useAutoCommand({
@@ -38,8 +38,15 @@ export function useAutoCommand({
     dispatchStateRef.current = { lastKey: null, lastAtMs: 0 };
   }, [policyMode, backendAutoActive]);
 
+  // Un ACK fallido anterior (p. ej. mando manual en SUGGEST) no debe tumbar AUTO al activarlo.
+  const handledAckRef = useRef<CommandAck | null>(lastAck);
+
   useEffect(() => {
-    if (policyMode !== 'AUTO' || !lastAck || lastAck.ok) return;
+    if (handledAckRef.current === lastAck) return;
+    handledAckRef.current = lastAck;
+    // Solo fallos de mando de control enviados por la UI. Los AUTO_COMMAND_ACK fallidos
+    // ya hacen fallback en backend (POLICY_CHANGED); otros ACK (perfil, gradiente…) no aplican.
+    if (policyMode !== 'AUTO' || !isControlCommandFailure(lastAck)) return;
     onFallback();
   }, [lastAck, onFallback, policyMode]);
 

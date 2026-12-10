@@ -10,8 +10,6 @@ export interface ProfileCompleteness {
   brake_samples: number;
 }
 
-const GOLD_BASE_IDS = new Set(['passenger', 'class323', 'icet']);
-const DEFAULT_DECEL = 0.8;
 const MIN_CALIBRATED_SAMPLES = 9;
 
 function totalBrakeSamples(byNotch: Record<string, { samples?: number }> | undefined): number {
@@ -19,50 +17,20 @@ function totalBrakeSamples(byNotch: Record<string, { samples?: number }> | undef
   return Object.values(byNotch).reduce((sum, entry) => sum + (entry.samples ?? 0), 0);
 }
 
-function isSelfContainedGold(profile: {
-  physics_config?: { station_reaction_time_s?: number };
-  brakes?: unknown;
-  fingerprint?: { required_controls?: string[] };
-  mappings?: Record<string, string>;
-}): boolean {
-  const physics = profile.physics_config ?? {};
-  const fingerprint = profile.fingerprint?.required_controls ?? [];
-  const mappings = profile.mappings ?? {};
-  return (
-    physics.station_reaction_time_s != null
-    && Boolean(profile.brakes)
-    && fingerprint.length >= 3
-    && Object.keys(mappings).length >= 5
-  );
-}
-
 function scoreLevel(
   level: ProfileCompletenessLevel,
-  profile: { physics_config?: { max_braking_decel?: number }; brakes?: unknown; mappings?: Record<string, string> },
   calibrated: boolean,
 ): number {
   if (level === 'broken') return 10;
   if (level === 'gold') return calibrated ? 98 : 92;
   if (level === 'inherited') return calibrated ? 88 : 76;
-  const physics = profile.physics_config ?? {};
-  const mappings = profile.mappings ?? {};
-  const customPhysics = (physics.max_braking_decel ?? DEFAULT_DECEL) !== DEFAULT_DECEL;
-  let score = 30;
-  score += Math.min(20, Object.keys(mappings).length * 4);
-  if (customPhysics) score += 12;
-  if (profile.brakes) score += 8;
-  if (calibrated) score += 15;
-  return Math.min(65, score);
+  return calibrated ? 45 : 30;
 }
 
+/** Usa runtime.profile_completeness del backend; no recalcula nivel en cliente. */
 export function deriveProfileCompleteness(
   profile: {
     id?: string;
-    extends?: string;
-    physics_config?: { max_braking_decel?: number; station_reaction_time_s?: number };
-    brakes?: unknown;
-    fingerprint?: { required_controls?: string[] };
-    mappings?: Record<string, string>;
     runtime?: { profile_completeness?: ProfileCompleteness };
   } | null | undefined,
   brakeStatsByNotch?: Record<string, { samples?: number }>,
@@ -70,71 +38,19 @@ export function deriveProfileCompleteness(
   if (!profile?.id) return null;
 
   const backend = profile.runtime?.profile_completeness;
-  if (backend) {
-    const samples = totalBrakeSamples(brakeStatsByNotch);
-    if (samples > 0 && samples !== backend.brake_samples) {
-      const calibrated = samples >= MIN_CALIBRATED_SAMPLES;
-      return {
-        ...backend,
-        brake_samples: samples,
-        calibrated,
-        score: scoreLevel(backend.level, profile, calibrated),
-      };
-    }
-    return backend;
-  }
+  if (!backend) return null;
 
-  const warnings: string[] = [];
-  const pickedId = profile.id;
-  const extendsId = profile.extends ?? null;
-  const brakeSamples = totalBrakeSamples(brakeStatsByNotch);
-  const calibrated = brakeSamples >= MIN_CALIBRATED_SAMPLES;
-
-  if (extendsId) {
+  const samples = totalBrakeSamples(brakeStatsByNotch);
+  if (samples > 0 && samples !== backend.brake_samples) {
+    const calibrated = samples >= MIN_CALIBRATED_SAMPLES;
     return {
-      level: 'inherited',
-      score: scoreLevel('inherited', profile, calibrated),
-      warnings: GOLD_BASE_IDS.has(extendsId)
-        ? [`Variante de '${extendsId}' — hereda muescas y física calibrada`]
-        : [`Hereda de '${extendsId}' — verifica que el perfil base esté completo`],
-      picked_id: pickedId,
-      extends: extendsId,
+      ...backend,
+      brake_samples: samples,
       calibrated,
-      brake_samples: brakeSamples,
+      score: scoreLevel(backend.level, calibrated),
     };
   }
-
-  let level: ProfileCompletenessLevel = isSelfContainedGold(profile) ? 'gold' : 'stub';
-
-  if (level === 'stub') {
-    const physics = profile.physics_config ?? {};
-    if ((physics.max_braking_decel ?? DEFAULT_DECEL) === DEFAULT_DECEL) {
-      warnings.push('Física genérica — el plan de frenado puede ser conservador o impreciso');
-    }
-    if (!profile.brakes) {
-      warnings.push('Sin bloque brakes — tipo de freno no definido');
-    }
-    if (Object.keys(profile.mappings ?? {}).length < 4) {
-      warnings.push('Mappings mínimos — mandos extra (AWS, DSD…) pueden no enviarse');
-    }
-    if ((profile.fingerprint?.required_controls?.length ?? 0) <= 1) {
-      warnings.push('Fingerprint débil — riesgo de detectar el tren equivocado');
-    }
-  }
-
-  if (!calibrated) {
-    warnings.push('Sin calibración de frenado (pocas muestras) — el plan usa deceleración teórica');
-  }
-
-  return {
-    level,
-    score: scoreLevel(level, profile, calibrated),
-    warnings,
-    picked_id: pickedId,
-    extends: null,
-    calibrated,
-    brake_samples: brakeSamples,
-  };
+  return backend;
 }
 
 export function completenessLabel(level: ProfileCompletenessLevel): string {

@@ -7,6 +7,7 @@ import math
 import shutil
 import tempfile
 import unittest
+from contextlib import ExitStack, contextmanager
 from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
@@ -135,6 +136,26 @@ class TestTelemetryManager(unittest.TestCase):
         import asyncio
         asyncio.run(self._test_select_profile())
 
+    def test_select_auto_keeps_current_profile(self):
+        """F1: pasar a AUTO sin telemetría no difunde null como perfil activo."""
+        import asyncio
+
+        async def run():
+            await self.manager.handle_command({"type": "SELECT_PROFILE", "profile_id": "test"})
+            ack = await self.manager.handle_command({"type": "SELECT_PROFILE", "profile_id": "AUTO"})
+            self.assertTrue(ack.get("ok"))
+            self.assertIsNotNone(self.manager.current_profile)
+
+        asyncio.run(run())
+
+    def test_select_profile_is_enriched(self):
+        """F1: SELECT_PROFILE usa el pipeline enriquecido (runtime.profile_completeness)."""
+        import asyncio
+        asyncio.run(self.manager.handle_command({"type": "SELECT_PROFILE", "profile_id": "test"}))
+        profile = self.manager.current_profile
+        assert profile is not None
+        self.assertIn("profile_completeness", profile.get("runtime", {}))
+
     def test_handle_invalid_profile(self):
         import asyncio
         asyncio.run(self.manager.handle_command({"type": "SELECT_PROFILE", "profile_id": "missing"}))
@@ -162,10 +183,25 @@ class TestTelemetryManager(unittest.TestCase):
         asyncio.run(run())
 
 
-def _suppress_create_task(coro):
-    if hasattr(coro, "close"):
-        coro.close()
-    return MagicMock()
+async def _noop_telemetry_reader():
+    return None
+
+
+@contextmanager
+def _isolated_client():
+    """TestClient sin efectos externos del lifespan.
+
+    No parchear ``asyncio.create_task`` (es global y bloquea el portal de anyio):
+    se aíslan el lector de GetData, el sidecar Node y la purga del SendCommand real.
+    """
+    sidecar = MagicMock()
+    sidecar.start.return_value = False
+    sidecar.available = False
+    with ExitStack() as stack:
+        stack.enter_context(patch("main.telemetry_reader", _noop_telemetry_reader))
+        stack.enter_context(patch("main.get_agent_sidecar", return_value=sidecar))
+        stack.enter_context(patch("main._purge_send_command_file", return_value=False))
+        yield stack.enter_context(TestClient(main.app))
 
 
 class TestBrakeApi(unittest.TestCase):
@@ -181,9 +217,8 @@ class TestBrakeApi(unittest.TestCase):
         main.brake_log._DATA_DIR = self.original_data_dir
         shutil.rmtree(self.test_dir)
 
-    @patch("main.asyncio.create_task", side_effect=_suppress_create_task)
-    def test_brake_event_endpoint(self, _mock_task):
-        with TestClient(main.app) as client:
+    def test_brake_event_endpoint(self):
+        with _isolated_client() as client:
             res = client.post("/api/brake/event", json={
                 "profile": "class323",
                 "notch": "B2",
@@ -195,9 +230,8 @@ class TestBrakeApi(unittest.TestCase):
         self.assertTrue(body["ok"])
         self.assertFalse(body["rejected"])
 
-    @patch("main.asyncio.create_task", side_effect=_suppress_create_task)
-    def test_brake_rejects_invalid(self, _mock_task):
-        with TestClient(main.app) as client:
+    def test_brake_rejects_invalid(self):
+        with _isolated_client() as client:
             res = client.post("/api/brake/event", json={
                 "profile": "class323",
                 "notch": "?",
@@ -210,11 +244,31 @@ class TestBrakeApi(unittest.TestCase):
         self.assertTrue(body["rejected"])
 
 
+class TestProfileApi(unittest.TestCase):
+    def test_get_profile_not_found_is_404(self):
+        """F2: un id inexistente devuelve 404 (antes 200 con {error}, que la UI tomaba por perfil)."""
+        with _isolated_client() as client:
+            res = client.get("/api/profiles/__no_existe__")
+        self.assertEqual(res.status_code, 404)
+
+    def test_get_profile_is_enriched(self):
+        """F2: el endpoint REST devuelve el perfil resuelto con runtime."""
+        pm = main.manager.profile_manager
+        if not pm.profiles:
+            self.skipTest("sin perfiles en disco")
+        profile_id = pm.profiles[0]["id"]
+        with _isolated_client() as client:
+            res = client.get(f"/api/profiles/{profile_id}")
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertEqual(str(body["id"]).lower(), str(profile_id).lower())
+        self.assertIn("profile_completeness", body.get("runtime", {}))
+
+
 class TestOcrCaptureApi(unittest.TestCase):
-    @patch("main.asyncio.create_task", side_effect=_suppress_create_task)
     @patch("main.ocr_hud.is_available", return_value=True)
     @patch("main.ocr_hud.capture_next_stop")
-    def test_manual_ocr_capture_endpoint(self, mock_capture, _available, _mock_task):
+    def test_manual_ocr_capture_endpoint(self, mock_capture, _available):
         tracker = StationDistanceTracker()
         main._active_station_tracker = tracker
         main._last_telemetry_data = {"Speed": 40.0, "SpeedoType": 1}
@@ -224,7 +278,7 @@ class TestOcrCaptureApi(unittest.TestCase):
             "eta": "14:30",
         }
         try:
-            with TestClient(main.app) as client:
+            with _isolated_client() as client:
                 res = client.post("/api/ocr/capture")
             self.assertEqual(res.status_code, 200)
             body = res.json()

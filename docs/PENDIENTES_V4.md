@@ -15,7 +15,8 @@ cadena de límites UK, captura perfiles Expert, auditoría duplicación Python/T
 Actualizar este archivo al cerrar ítems (marcar `[x]` y fecha).
 
 **Decisión 2026-09-08:** retirar **V3 PILOT** (`Dastsc-V3/src`, puerto 5173). Mantener backend
-`Dastsc-V3/backend/`, V4, agente y perfiles. Ver [DOCUMENTACION_PROYECTO.md](./DOCUMENTACION_PROYECTO.md)
+`Dastsc-V3/backend/`, V4, agente y perfiles. Ver
+[DOCUMENTACION_PROYECTO.md](./DOCUMENTACION_PROYECTO.md)
 § V3 PILOT retirado.
 
 ---
@@ -62,11 +63,11 @@ Actualizar este archivo al cerrar ítems (marcar `[x]` y fecha).
 
 **Histórico (sesiones anteriores):**
 
-| Log | Resultado |
-| --- | --------- |
-| `17-05-31` | Fallido — solo `backend_tick`, `meta.backend_telemetry` |
-| `17-48-02`, `18-14-24` | Parcial — meta v4, sin ticks V4 (REST fallaba) |
-| `23-12-34` | **OK P0.1** — ticks V4 + WS; tamaño excesivo → P2.7 |
+| Log                    | Resultado                                               |
+| ---------------------- | ------------------------------------------------------- |
+| `17-05-31`             | Fallido — solo `backend_tick`, `meta.backend_telemetry` |
+| `17-48-02`, `18-14-24` | Parcial — meta v4, sin ticks V4 (REST fallaba)          |
+| `23-12-34`             | **OK P0.1** — ticks V4 + WS; tamaño excesivo → P2.7     |
 
 **Acción:**
 
@@ -109,14 +110,17 @@ abierto o la pestaña está inactiva, no hay mando. Ver [FLUJO_DIRECTO_V4.md](./
 
 - [x] **Fase 1** — `useAutoCommand`: muescas B1–B3 inmediatas; solo NEU reintenta cada 2 s.
 - [x] **Dedup apply** — reassert 500 ms hasta `isBrakeApplied`; misma regla en `auto_loop` +
+
   `autoCommandDispatch.ts` (2026-08-25).
+
 - [x] **Fase 2** — sidecar Node + `auto_loop.py` + WS `SET_POLICY` / `AGENT_TICK` (2026-08-25).
 - [x] V4 envía `SET_POLICY` / `SET_GRADIENT_SIGN`; backend manda AUTO si sidecar OK.
 - [x] Broadcast `AGENT_TICK`; V4 no usa `useAutoCommand` si `backendAutoActive`.
 - [ ] Validar AUTO con V4 cerrado; log `agent.headline` desde backend.
 
 **Archivos:** `Dastsc-V3/backend/core/auto_loop.py`, `core/agent_sidecar.py`,
-`nexus-agent/scripts/backend-sidecar.ts`, `nexus-agent/src/command/autoCommandDispatch.ts`, `main.py`,
+`nexus-agent/scripts/backend-sidecar.ts`, `nexus-agent/src/command/autoCommandDispatch.ts`,
+`main.py`,
 `Dastsc-V4/src/hooks/useAgent.ts`.
 
 **Criterio de éxito:** primera muesca &lt; 200 ms tras umbral del plan; AUTO estable sin pestaña V4.
@@ -253,12 +257,12 @@ estación; tracción plena.
 **Estado (2026-08-17):** revisado en código — comportamiento **aceptable en juego**; hardening
 backend **opcional** (baja prioridad).
 
-| Capa | Qué hace con dist=0 | Archivo |
-| ---- | ------------------- | ------- |
-| **Backend OCR** | `near_correction` **acepta** OCR ≤ odómetro (`0 ≤ ~25 m`) — corrige deriva a la baja | `station_distance.py` → `should_accept_ocr_distance` |
-| **Agente frenada** | `planBrakeForStation`: si `distanceM <= 0` → **sin plan** de aproximación | `planBrake.ts` L819 |
-| **Parada final** | `planStationFinalStop` solo en **0–20 m** con velocidad > 0,2 m/s — parado en andén no dispara | `planBrake.ts` L769–799 |
-| **Andén** | `isAtStationPlatform`: 0 m parado mantiene freno, no manda frenar de nuevo | `commandBus.ts` |
+| Capa               | Qué hace con dist=0                                                                            | Archivo                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| **Backend OCR**    | `near_correction` **acepta** OCR ≤ odómetro (`0 ≤ ~25 m`) — corrige deriva a la baja           | `station_distance.py` → `should_accept_ocr_distance` |
+| **Agente frenada** | `planBrakeForStation`: si `distanceM <= 0` → **sin plan** de aproximación                      | `planBrake.ts` L819                                  |
+| **Parada final**   | `planStationFinalStop` solo en **0–20 m** con velocidad > 0,2 m/s — parado en andén no dispara | `planBrake.ts` L769–799                              |
+| **Andén**          | `isAtStationPlatform`: 0 m parado mantiene freno, no manda frenar de nuevo                     | `commandBus.ts`                                      |
 
 El frenado a BWI usó el **odómetro integrado** desde el ancla (contando hacia abajo), no el OCR
 dist=0. El salto a 0 m es **ruido de telemetría/HUD** tras la parada; el agente lo ignora para
@@ -448,7 +452,9 @@ payload con `brakePlan` completo repetido.
 **Resolución:** V3 PILOT abandonado; V4 consume `@nexus/kernel` exclusivamente. No migrar el fork.
 
 - [x] N/A — frontend V3 no se mantiene.
-- [ ] Opcional futuro: borrar `Dastsc-V3/src/` del repo tras periodo de gracia.
+- [x] Borrado `Dastsc-V3/src/` del repo (2026-09-17); golden tests con fixtures congelados en
+
+  `nexus-agent`.
 
 ---
 
@@ -459,7 +465,7 @@ payload con `brakePlan` completo repetido.
 **Resolución:** única fuente de verdad = `nexus-agent/planBrake.ts` + `BrakePlanPanel` V4.
 
 - [x] Documentado en [DOCUMENTACION_PROYECTO.md](./DOCUMENTACION_PROYECTO.md) § V3 PILOT retirado.
-- [ ] Opcional futuro: eliminar `brakingCurveUtils.ts` con el resto de `Dastsc-V3/src/`.
+- [x] Eliminado con `Dastsc-V3/src/` (2026-09-17); regresión en `planBrake.goldenFixtures.json`.
 
 ---
 
@@ -557,12 +563,12 @@ no el dinámico.
 
   que usa el PowerCar:
 
-| Campo GetData | Control que lee Lua hoy | Control real Acela (dump) |
-| ------------- | ----------------------- | ------------------------- |
-| `TractiveEffort` | `TractiveEffort` | **`Effort`** |
-| `BC` | `BrakeCylinderPressurePSI` | **`TrainBrakeCylinderPressurePSI`** |
-| `BP` | `BrakePipePressurePSI` | **`AirBrakePipePressurePSI`** |
-| `MR` | `MainResPressurePSI` | **`MainReservoirPressurePSI`** ✓ (nombre distinto pero MR en dump 138 PSI) |
+| Campo GetData    | Control que lee Lua hoy    | Control real Acela (dump)                                                   |
+| ---------------- | -------------------------- | --------------------------------------------------------------------------- |
+| `TractiveEffort` | `TractiveEffort`           | **`Effort`**                                                                |
+| `BC`             | `BrakeCylinderPressurePSI` | **`TrainBrakeCylinderPressurePSI`**                                         |
+| `BP`             | `BrakePipePressurePSI`     | **`AirBrakePipePressurePSI`**                                               |
+| `MR`             | `MainResPressurePSI`       | **`MainReservoirPressurePSI`** ✓ (nombre distinto pero MR en dump 138 PSI) |
 
 Ejemplo vivo (`GetData.txt` con 40 % freno): `VirtualBrake:0.4000` pero `TractiveEffort:0.00`,
 `BC:0.00`, `BP:0.00` — palanca sí, esfuerzo/presión **no**.
@@ -578,12 +584,12 @@ Con tren **parado**, el valor puede ser bajo (p. ej. −28 kN con ~40 % freno) �
 
 **Para qué serviría `Effort` (feedback, no planificar mezcla dinámico/aire):**
 
-| Uso | Prioridad | | |
-| --- | --- | --- | --- |
-| Confirmar respuesta tras mando AUTO (`\ | Effort\ | ` sube tras `VirtualBrake`) | Alta |
-| No soltar OFF si `\ | Effort\ | ` sigue alto aunque la velocidad baje | Media |
-| Decel real ≈ `\ | Effort\ | / masa` (complemento a `brakeStats`) | Media (futuro) |
-| Planificar % dinámico vs aire por velocidad | **No** — lo hace el sim | | |
+| Uso                                         | Prioridad               |                                       |                |
+| ------------------------------------------- | ----------------------- | ------------------------------------- | -------------- |
+| Confirmar respuesta tras mando AUTO (`\     | Effort\                 | ` sube tras `VirtualBrake`)           | Alta           |
+| No soltar OFF si `\                         | Effort\                 | ` sigue alto aunque la velocidad baje | Media          |
+| Decel real ≈ `\                             | Effort\                 | / masa` (complemento a `brakeStats`)  | Media (futuro) |
+| Planificar % dinámico vs aire por velocidad | **No** — lo hace el sim |                                       |                |
 
 **Acción:**
 
@@ -629,11 +635,11 @@ andén (~20 mph, aire). El plan elige muesca igual; la **decel estimada** era in
 
 **Solución (2026-08-17):** agregar stats por banda según `start_speed_ms` del evento de learning.
 
-| Banda | Velocidad inicial | Uso típico |
-| ----- | ----------------- | ---------- |
-| `high` | ≥ 35 m/s (~78 mph) | Dinámico dominante (Acela alta v) |
-| `med` | 8–35 m/s (~18–78 mph) | Transición / UK interurbano |
-| `low` | < 8 m/s (~18 mph) | Andén, aproximación final |
+| Banda  | Velocidad inicial     | Uso típico                        |
+| ------ | --------------------- | --------------------------------- |
+| `high` | ≥ 35 m/s (~78 mph)    | Dinámico dominante (Acela alta v) |
+| `med`  | 8–35 m/s (~18–78 mph) | Transición / UK interurbano       |
+| `low`  | < 8 m/s (~18 mph)     | Andén, aproximación final         |
 
 **Resolución al planificar** (`decelForNotch`):
 
@@ -661,17 +667,19 @@ acumulándose en paralelo. Conducción normal en live — capturar cada muesca e
 
 ### P3.6 Frenos neumáticos — guards BC/BP (apply / release)
 
-##### Contexto (2026-08-17):** el agente planifica con **`brake_fill_time_s` fijo** + **`brakeStats`
+##### Contexto (2026-08-17)
+
+**Contexto (2026-08-17):** el agente planifica con **`brake_fill_time_s` fijo** + **`brakeStats`
 
 (learning por muesca). **No** cierra el bucle con presión de cilindro ni tubo principal.
 
 **Prioridad por tipo de tren:**
 
-| Tipo | Presión crítica para AUTO | Notas |
-| ---- | ------------------------- | ----- |
-| Acela / SPLIT % | Baja | Sim mezcla dinámico+aire vía `VirtualBrake`; P3.5 basta como feedback |
-| EMU UK aire (323, 350) | Media | `release_pressure` en perfil; confirmar BC al soltar OFF |
-| Mercancías / consist largo | **Alta** (futuro) | Propagación BP; no confiar solo en fill time |
+| Tipo                       | Presión crítica para AUTO | Notas                                                                 |
+| -------------------------- | ------------------------- | --------------------------------------------------------------------- |
+| Acela / SPLIT %            | Baja                      | Sim mezcla dinámico+aire vía `VirtualBrake`; P3.5 basta como feedback |
+| EMU UK aire (323, 350)     | Media                     | `release_pressure` en perfil; confirmar BC al soltar OFF              |
+| Mercancías / consist largo | **Alta** (futuro)         | Propagación BP; no confiar solo en fill time                          |
 
 **Guards propuestos (incrementales, sin simular tubo completo):**
 

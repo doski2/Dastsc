@@ -1,0 +1,55 @@
+{
+  "stationFlat": [
+    {
+      "notch": "B3",
+      "distNeeded": 193.40149460330048,
+      "distStart": 586.9985053966996
+    },
+    {
+      "notch": "B2",
+      "distNeeded": 288.8765525531838,
+      "distStart": 491.52344744681625
+    },
+    {
+      "notch": "B1",
+      "distNeeded": 570.5216990317704,
+      "distStart": 209.8783009682296
+    }
+  ],
+  "limitUphill": [
+    {
+      "notch": "B3",
+      "distNeeded": 121.14543013548848,
+      "distStart": 409.2545698645115
+    },
+    {
+      "notch": "B2",
+      "distNeeded": 178.75958980522435,
+      "distStart": 351.64041019477565
+    },
+    {
+      "notch": "B1",
+      "distNeeded": 340.87005090621136,
+      "distStart": 189.52994909378867
+    }
+  ],
+  "stationLearned": [
+    {
+      "notch": "B3",
+      "distNeeded": 470.53157894736836,
+      "distStart": 509.8684210526317
+    },
+    {
+      "notch": "B2",
+      "distNeeded": 657.360294117647,
+      "distStart": 323.039705882353
+    },
+    {
+      "notch": "B1",
+      "distNeeded": 570.5216990317704,
+      "distStart": 409.8783009682296
+    }
+  ],
+  "downhillB2DistNeeded": 312.6540350823746,
+  "uphillB2DistNeeded": 274.93715487375664
+}

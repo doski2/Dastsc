@@ -4,6 +4,7 @@ main.py — Nexus V3 API: WebSocket de telemetría y REST auxiliar.
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from typing import Any, Dict, List, Optional
 import asyncio
 import json
@@ -366,6 +367,7 @@ class TelemetryManager:
         self.last_payload: Dict[str, Any] = {}
         self._profile_sync_key: str = ""
         self._last_profile_sync_at: float = 0.0
+        self._last_profile_context: Dict[str, Any] = {}
 
     async def connect(self, websocket: WebSocket) -> None:
         await websocket.accept()
@@ -407,9 +409,16 @@ class TelemetryManager:
             profile_id = cmd.get("profile_id")
             if not self.profile_manager.select_manual_profile(profile_id):
                 return {"type": "COMMAND_ACK", "ok": False, "error": "profile_not_found"}
-            self.current_profile = self.profile_manager.manual_profile
-            get_auto_loop()._sidecar_config_key = None
-            await self._broadcast_profile_change()
+            # Forzar re-sync y resolver por el mismo pipeline que AUTO (herencia + completeness).
+            self._profile_sync_key = ""
+            self._last_profile_sync_at = 0.0
+            resolved = self.profile_manager.resolve_active_profile(**self._last_profile_context)
+            if resolved is not None:
+                self.current_profile = resolved
+                get_auto_loop()._sidecar_config_key = None
+                await self._broadcast_profile_change()
+            # AUTO sin telemetría: se conserva el perfil actual hasta el próximo sync
+            # (nunca se difunde null como perfil activo).
             return {"type": "COMMAND_ACK", "ok": True, "action": "profile_changed"}
 
         if cmd_type == "SET_POLICY":
@@ -417,8 +426,9 @@ class TelemetryManager:
             auto_loop = get_auto_loop()
             if not auto_loop.set_policy(mode):
                 return {"type": "COMMAND_ACK", "ok": False, "error": "invalid_policy_mode"}
-            sidecar_ok = get_agent_sidecar().start() if mode == "AUTO" else True
-            backend_auto = mode == "AUTO" and sidecar_ok
+            if mode == "AUTO":
+                get_agent_sidecar().start()
+            backend_auto = auto_loop.backend_auto_active
             if mode == "SUGGEST":
                 _purge_send_command_file()
             await self.broadcast({
@@ -548,11 +558,12 @@ class TelemetryManager:
         if sync_key == self._profile_sync_key and self.current_profile is not None:
             return
 
-        resolved = self.profile_manager.resolve_active_profile(
-            loco_names=loco_names,
-            controller_names=controller_names,
-            limits_by_name=limits,
-        )
+        self._last_profile_context = {
+            "loco_names": loco_names,
+            "controller_names": controller_names,
+            "limits_by_name": limits,
+        }
+        resolved = self.profile_manager.resolve_active_profile(**self._last_profile_context)
         if resolved is None:
             return
 
@@ -745,6 +756,11 @@ async def telemetry_reader() -> None:
                                 await manager.broadcast(agent_msg)
                             if ack_msg:
                                 await manager.broadcast(ack_msg)
+                                if not ack_msg.get("ok"):
+                                    fallback = get_auto_loop().fallback_from_auto()
+                                    if fallback:
+                                        _purge_send_command_file()
+                                        await manager.broadcast(fallback)
                     sync_counter += 1
                 elif sync_counter % _HEARTBEAT_EVERY_N == 0:
                     game_linked = (now - last_game_telemetry_at) <= _GAME_LINK_STALE_S
@@ -851,10 +867,10 @@ async def post_brake_event(request: Request):
 
 @app.get("/api/profiles/{profile_id}")
 async def get_profile(profile_id: str):
-    profile = manager.profile_manager.get_by_id(profile_id)
+    profile = manager.profile_manager.load_enriched(profile_id)
     if profile is None:
-        return {"error": "not_found"}
-    return profile
+        return JSONResponse(status_code=404, content={"error": "not_found"})
+    return _sanitize(profile)
 
 
 @app.get("/api/brake/events")
@@ -949,6 +965,9 @@ async def websocket_endpoint(websocket: WebSocket):
                 cmd = await websocket.receive_json()
                 ack = await manager.handle_command(cmd)
                 if ack:
+                    # La UI necesita saber a qué petición responde (fallback AUTO solo en COMMAND).
+                    if isinstance(cmd, dict):
+                        ack.setdefault("requestType", cmd.get("type"))
                     await websocket.send_json(_sanitize(ack))
             except WebSocketDisconnect:
                 break

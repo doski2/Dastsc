@@ -90,6 +90,8 @@ function parseCommandAck(message: WsMessage): CommandAck {
     value: typeof message.value === 'number' ? message.value : undefined,
     error: typeof message.error === 'string' ? message.error : undefined,
     line: typeof message.line === 'string' ? message.line : undefined,
+    ackType: message.type === 'AUTO_COMMAND_ACK' ? 'AUTO_COMMAND_ACK' : 'COMMAND_ACK',
+    requestType: typeof message.requestType === 'string' ? message.requestType : undefined,
   };
 }
 
@@ -109,13 +111,13 @@ export function useAgent(): UseAgentResult {
   const [profileAlertVisible, setProfileAlertVisible] = useState(false);
   const [backendAutoActive, setBackendAutoActive] = useState(false);
   const [backendAgent, setBackendAgent] = useState<AgentTick | null>(null);
+  const [backendSnapshot, setBackendSnapshot] = useState<TelemetrySnapshot | null>(null);
 
   const trainProfile = useTrainProfile(activeProfile);
   const { brakeStats, refreshBrakeStats } = useBrakeStats(trainProfile);
 
   const brakeLearningEnabled =
     useLive && isConnected && isFullTrainProfile(trainProfile);
-  useBrakeLearning(snapshot, trainProfile, brakeLearningEnabled, refreshBrakeStats);
 
   const profileCompleteness = useMemo(
     () => deriveProfileCompleteness(trainProfile, brakeStats),
@@ -171,6 +173,7 @@ export function useAgent(): UseAgentResult {
     sendPolicyCommand(socketRef.current, mode);
     if (mode !== 'AUTO') {
       setBackendAgent(null);
+      setBackendSnapshot(null);
     }
     if (mode === 'SUGGEST' && socketRef.current?.readyState === WebSocket.OPEN) {
       socketRef.current.send(JSON.stringify({ type: 'PURGE_SEND_COMMAND' }));
@@ -186,7 +189,12 @@ export function useAgent(): UseAgentResult {
 
   const sendCommand = useCallback((action: AgentAction) => {
     if (socketRef.current?.readyState !== WebSocket.OPEN) {
-      setLastCommandAck({ ok: false, error: 'websocket_closed' });
+      setLastCommandAck({
+        ok: false,
+        error: 'websocket_closed',
+        ackType: 'COMMAND_ACK',
+        requestType: 'COMMAND',
+      });
       return;
     }
     socketRef.current.send(JSON.stringify({
@@ -217,6 +225,18 @@ export function useAgent(): UseAgentResult {
         }
 
         if (message.type === 'POLICY_CHANGED') {
+          if (
+            message.policyMode === 'SUGGEST'
+            || message.policyMode === 'ARM'
+            || message.policyMode === 'AUTO'
+          ) {
+            setPolicyModeState(message.policyMode);
+            savePolicyMode(message.policyMode);
+            if (message.policyMode !== 'AUTO') {
+              setBackendAgent(null);
+              setBackendSnapshot(null);
+            }
+          }
           setBackendAutoActive(Boolean(message.backendAutoActive));
           return;
         }
@@ -224,6 +244,9 @@ export function useAgent(): UseAgentResult {
         if (message.type === 'AGENT_TICK') {
           if (message.agent && typeof message.agent === 'object') {
             setBackendAgent(message.agent as AgentTick);
+          }
+          if (message.snapshot && typeof message.snapshot === 'object') {
+            setBackendSnapshot(message.snapshot as TelemetrySnapshot);
           }
           if (message.backendAutoActive !== undefined) {
             setBackendAutoActive(Boolean(message.backendAutoActive));
@@ -267,6 +290,10 @@ export function useAgent(): UseAgentResult {
         if (message.type === 'HEARTBEAT') {
           const gameLinked = message.gameLinked !== false;
           setSnapshot(prev => ({ ...prev, connected: gameLinked }));
+          if (!gameLinked) {
+            setBackendAgent(null);
+            setBackendSnapshot(null);
+          }
           return;
         }
 
@@ -328,6 +355,8 @@ export function useAgent(): UseAgentResult {
         if (!isMounted.current) return;
         setIsConnected(false);
         setUseLive(false);
+        setBackendAgent(null);
+        setBackendSnapshot(null);
         setSnapshot(prev => ({ ...prev, connected: false }));
         reconnectRef.current = setTimeout(connect, WS_RECONNECT_MS);
       };
@@ -352,11 +381,20 @@ export function useAgent(): UseAgentResult {
     [trainProfile],
   );
 
+  const isGameLinked = useLive && snapshot.connected;
+
+  const effectiveSnapshot = useMemo(() => {
+    if (policyMode === 'AUTO' && backendAutoActive && backendSnapshot && isGameLinked) {
+      return { ...backendSnapshot, connected: true };
+    }
+    return snapshot;
+  }, [policyMode, backendAutoActive, backendSnapshot, isGameLinked, snapshot]);
+
   const agent = useMemo(() => {
-    if (policyMode === 'AUTO' && backendAutoActive && backendAgent) {
+    if (policyMode === 'AUTO' && backendAutoActive && backendAgent && isGameLinked) {
       return backendAgent;
     }
-    return tickAgent(snapshot, policyMode, {
+    return tickAgent(effectiveSnapshot, policyMode, {
       profile: toBrakePlanProfile(trainProfile),
       commandProfile,
       brakeStats,
@@ -365,28 +403,30 @@ export function useAgent(): UseAgentResult {
     policyMode,
     backendAutoActive,
     backendAgent,
-    snapshot,
+    isGameLinked,
+    effectiveSnapshot,
     trainProfile,
     commandProfile,
     brakeStats,
   ]);
 
   const stillBraking = useMemo(
-    () => isBrakeApplied(snapshot, commandProfile),
-    [snapshot, commandProfile],
+    () => isBrakeApplied(effectiveSnapshot, commandProfile),
+    [effectiveSnapshot, commandProfile],
   );
+
+  useBrakeLearning(effectiveSnapshot, trainProfile, brakeLearningEnabled, refreshBrakeStats);
 
   const fallbackFromAuto = useCallback(() => {
     logDiagnosticAutoFallback();
-    setPolicyModeState('SUGGEST');
-    savePolicyMode('SUGGEST');
-  }, []);
+    setPolicyMode('SUGGEST');
+  }, [setPolicyMode]);
 
   useAutoCommand({
     policyMode,
     backendAutoActive,
     backendConnected: isConnected,
-    gameLinked: useLive && snapshot.connected,
+    gameLinked: isGameLinked,
     agent,
     stillBraking,
     sendCommand,
@@ -394,10 +434,8 @@ export function useAgent(): UseAgentResult {
     onFallback: fallbackFromAuto,
   });
 
-  const isGameLinked = useLive && snapshot.connected;
-
   useSessionDiagnostic({
-    snapshot,
+    snapshot: effectiveSnapshot,
     agent,
     policyMode,
     profileSelection,
@@ -413,7 +451,7 @@ export function useAgent(): UseAgentResult {
   });
 
   return {
-    snapshot,
+    snapshot: effectiveSnapshot,
     agent,
     backendAutoActive,
     isBackendConnected: isConnected,
