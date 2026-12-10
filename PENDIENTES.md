@@ -8,7 +8,7 @@
 
 | Suite | Resultado |
 | --- | --- |
-| `backend` (unittest) | 212 OK con el runner que corrige `json` en memoria |
+| `backend` (unittest) | 212 OK (`npm run test:backend`) |
 | `nexus-agent` (vitest) | 102 OK |
 | `nexus-kernel` (vitest) | 48 OK |
 | `Dastsc-V4` (vitest + jsdom) | 34 OK (`npm run test:v4`) |
@@ -16,21 +16,13 @@
 
 ---
 
-## ⚠️ Urgente (fuera del repo)
+## Python 3.13 del sistema — reparado (2026-12-10)
 
-### Python 3.13 del sistema con `json` roto
-
-`C:\Users\doski\AppData\Local\Programs\Python\Python313\Lib\json\__init__.py` fue sustituido
-(10-mar-2026) por un stub de 17 líneas. `json.loads(b'{}')` falla con
-`TypeError: cannot use a string pattern on a bytes-like object` y faltan funciones del módulo
-original. Afecta al `.venv` del proyecto (usa ese Python base) y a cualquier librería que pase
-`bytes` a `json.loads` (httpx, requests, `TestClient(...).json()`).
-
-- **Acción:** reparar o reinstalar Python 3.13 (instalador → *Repair*) y volver a ejecutar
-  `npm run test:backend`.
-- Averiguar qué lo modificó en marzo.
-- Mientras tanto, 3 tests de `test_main.py` fallan con `res.json()` por este motivo (no por el
-  código). Para verificar se usó un runner que corrige `json.loads` solo en memoria.
+`Lib\json\__init__.py` había sido sustituido el 10-mar-2026 00:32 por un stub de 17 líneas
+(`json.loads(bytes)` fallaba). Era el único archivo alterado. Restaurado con el instalador
+oficial 3.13.5 de la caché de Windows (firma PSF válida): hubo que borrar el stub antes del
+`/repair` porque Windows Installer no sobrescribe archivos modificados. Contenido idéntico al de
+CPython v3.13.5. Origen del stub: desconocido. `npm run test:backend` vuelve a pasar sin parches.
 
 ---
 
@@ -160,6 +152,6 @@ este PC; si quieres copia, haz backup de `backend/data/brake_events.json`.
 
 ```bash
 npm run test:agent && npm run test:kernel && npm run test:v4
-npm run test:backend          # requiere el Python reparado
+npm run test:backend
 cd Dastsc-V4 && npx tsc --noEmit
 ```
