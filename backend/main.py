@@ -870,7 +870,7 @@ async def ocr_debug():
         from core.ocr_hud import get_ocr_region
 
         region = get_ocr_region()
-        with _mss.mss() as sct:
+        with _mss.MSS() as sct:
             shot = sct.grab(region)
             img = Image.frombytes("RGB", shot.size, shot.bgra, "raw", "BGRX")
 

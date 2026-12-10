@@ -88,7 +88,7 @@ def _detect_region() -> Dict[str, int]:
     if not MSS_OK:
         return dict(_DEFAULT_REGION)
     try:
-        with _mss.mss() as sct:
+        with _mss.MSS() as sct:
             physical = sct.monitors[1:]
             if not physical:
                 raise RuntimeError("No se detectaron monitores")
@@ -281,7 +281,7 @@ def capture_next_stop() -> Optional[Dict]:
         return None
     try:
         region = get_ocr_region()
-        with _mss.mss() as sct:
+        with _mss.MSS() as sct:
             shot = sct.grab(region)
             img = Image.frombytes("RGB", shot.size, shot.bgra, "raw", "BGRX")
         return _parse(_run_ocr_pipeline(img))

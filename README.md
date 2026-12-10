@@ -32,7 +32,7 @@ cd backend
 ../.venv/Scripts/python.exe main.py # http://127.0.0.1:8000 (solo este PC)
 ```
 
-Tests:
+Tests (dependencias de test del backend: `pip install -r backend/requirements-dev.txt`):
 
 ```bash
 npm run test:kernel && npm run test:agent && npm run test:v4

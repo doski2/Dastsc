@@ -1,0 +1,6 @@
+# Dependencias de desarrollo y tests del backend (además de las de ejecución).
+-r requirements.txt
+# TestClient de starlette/fastapi (sustituye a httpx, que starlette marca como obsoleto).
+httpx2>=2.18.1
+# Usado por scripts/debug/pre-vuelo-tests.bat.
+pytest>=9.2.0
