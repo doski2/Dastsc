@@ -11,6 +11,7 @@
 | `Dastsc-V3/backend` (unittest) | 212 OK con el runner que corrige `json` en memoria |
 | `nexus-agent` (vitest) | 102 OK |
 | `nexus-kernel` (vitest) | 48 OK |
+| `Dastsc-V4` (vitest + jsdom) | 34 OK (`npm run test:v4`) |
 | `tsc` Dastsc-V4 y nexus-agent | sin errores |
 
 ---
@@ -52,6 +53,9 @@ original. Afecta al `.venv` del proyecto (usa ese Python base) y a cualquier lib
   bajar a 240 los perdería. Documentado en ambos sitios.
 - Test de integración Python ↔ `backend-sidecar.ts` real (`tests/test_agent_sidecar.py`:
   reset/config/tick/should_dispatch y línea gigante).
+- Entorno de tests en Dastsc-V4 (vitest + jsdom + @testing-library/react; `npm run test:v4`) y
+  tests de `useAutoCommand` (17), `useBrakeLearning` (7) y `useAgent` (10, con WebSocket falso).
+  Comprobado que detectan una regla F18 rota a propósito.
 
 ## Hecho — 2.ª sesión 2026-12-10 (Fase 2)
 
@@ -122,8 +126,7 @@ Hecha. Queda verificar en el simulador que la autodetección de tren (RailDriver
 
 ### Fase 4 — Mantenimiento y docs
 
-- [ ] Tests React para `useBrakeLearning`, `useAutoCommand`, `useAgent` (no hay entorno de test en
-      Dastsc-V4).
+Hecha.
 
 ### Organización (antes de seguir con funcionalidades)
 
@@ -135,7 +138,7 @@ Hecha. Queda verificar en el simulador que la autodetección de tren (RailDriver
 ## Cómo retomar
 
 ```bash
-npm run test:agent && npm run test:kernel
+npm run test:agent && npm run test:kernel && npm run test:v4
 npm run test:backend          # requiere el Python reparado
 cd Dastsc-V4 && npx tsc --noEmit
 ```
