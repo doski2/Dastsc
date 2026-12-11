@@ -57,7 +57,8 @@ function Clear-OrdenesV4 {
 }
 
 function Clear-Lab {
-    Get-ChildItem $Plugins -Filter 'NexusLab_*' -ErrorAction SilentlyContinue | ForEach-Object {
+    Get-ChildItem $Plugins -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -like 'NexusLab_*' -or $_.Name -like 'NexusSonda_*' } | ForEach-Object {
         Remove-Item $_.FullName -Force
         Write-Output "Borrado $($_.Name)"
     }
@@ -72,7 +73,7 @@ function Show-Estado {
     Write-Output "Railworks_GetData_Script.lua: $quien"
     if (Test-Path $Aparte) { Write-Output 'plugins\NexusLab.lua: presente (modo aparte)' }
     Get-ChildItem $Plugins -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -like 'NexusLab_*' -or $_.Name -in 'SendCommand.txt', 'NexusApplyCommands.flag', 'GetData.txt', 'GetData_Error.txt' } |
+        Where-Object { $_.Name -like 'NexusLab_*' -or $_.Name -like 'NexusSonda_*' -or $_.Name -in 'SendCommand.txt', 'NexusApplyCommands.flag', 'GetData.txt', 'GetData_Error.txt' } |
         ForEach-Object { Write-Output ("  {0,-28} {1:yyyy-MM-dd HH:mm:ss}" -f $_.Name, $_.LastWriteTime) }
     if (Get-Process -Name 'RailWorks*' -ErrorAction SilentlyContinue) {
         Write-Output 'El juego está abierto: los cambios valen al cargar un escenario nuevo.'
