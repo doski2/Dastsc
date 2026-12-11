@@ -103,7 +103,7 @@ class Plugin:
 
     def frames(self, n: int) -> None:
         for _ in range(n):
-            self.lua.globals().Update(0.016)
+            self.lua.globals().getdata()
         error = self.carpeta / "plugins" / rutas.ERROR
         assert not error.exists(), error.read_text(encoding="utf-8")
 
@@ -146,11 +146,16 @@ def test_escribe_un_ciclo_cada_5_frames(plugin: Plugin) -> None:
     assert set(mandos) == set(plugin.juego.mandos)
 
 
-def test_fuera_de_cabina_solo_cabecera(plugin: Plugin) -> None:
+def test_vehiculo_sin_llave_no_escribe(plugin: Plugin) -> None:
+    # El juego corre el plugin una vez por vehículo; solo el del jugador (llave) escribe.
     plugin.juego.llave = 0
+    plugin.frames(20)
+    assert not (plugin.carpeta / "plugins" / rutas.CICLO).exists()
+    assert not (plugin.carpeta / "plugins" / rutas.SALUDO).exists()
+    plugin.juego.llave = 1
     plugin.frames(5)
     c = plugin.ciclo()
-    assert not c.llave and "v" not in c.valores
+    assert c.llave and c.seq == 1 and "v" in c.valores
 
 
 def test_config_y_rename(plugin: Plugin) -> None:

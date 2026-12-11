@@ -6,30 +6,38 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Primera sesión de lab **con juego** (Fase L). Todo se ejecuta desde `V5/`; las órdenes, solo con el
-tren parado.
+NexusLab ya funciona en el juego (build `20261212b`). Todo se ejecuta desde `V5/` (`cd V5`: si no,
+`uv run` no encuentra `nexus5`); las órdenes, solo con el tren parado.
 
-1. `powershell -ExecutionPolicy Bypass -File herramientas\lab_instalar.ps1 -Modo lab`. Sustituye
-   el Lua de V4 por NexusLab y guarda una copia en `datos/plugin_respaldo/`. Para la prueba de R-02
-   «¿carga el juego cualquier `.lua`?», usar antes `-Modo aparte`: si aparece
-   `plugins\NexusLab_ciclo.txt` con V4 instalado, sí lo carga.
-2. Abrir un escenario de la 323 en Cross City (por ejemplo «2. [323] Morning Rush Hour», que ya
-   está analizado: empieza a 60 m de Four Oaks Platform 3).
-3. En dos terminales: `uv run python -m nexus5.lab.captura --nota "323 Four Oaks"` y
-   `uv run python -m nexus5.lab.panel` (abrir <http://127.0.0.1:8766>).
-4. Parado: `uv run python -m nexus5.lab.dll --posicion` (catálogo, R-03) y
-   `uv run python -m nexus5.lab.orden ThrottleAndBrake=-0.5` (eco y latencia, R-02). Repetir la
-   captura con `--escritura rename` y con `--cada 1`.
-5. Conducir a mano hasta 2 o 3 paradas, anotando la distancia del HUD a 1 000, 500, 200 y 50 m
-   (R-01). Pasar una cadena de carteles (R-06) y hacer un tramo en deriva en subida y bajada (R-04).
-6. Con el juego abierto: buscar `CurrentSave*` en la carpeta del escenario y en `Content\` (R-01,
-   vía A).
-7. `uv run python -m nexus5.lab.resumen datos\lab\<fichero>.jsonl` y apuntar las cifras en R-01,
-   R-02, R-04 y R-06.
-8. Volver a V4: `herramientas\lab_instalar.ps1 -Modo v4` (y `-Modo estado` para comprobarlo).
+1. `herramientas\lab_instalar.ps1 -Modo estado`. Si pone V4, `-Modo lab`, y cargar el escenario.
+2. `uv run python -m nexus5.lab.captura --nota "..."` y `uv run python -m nexus5.lab.panel`.
+3. Pendiente de R-02: captura con `--escritura rename`, captura con `--sin-raildriver` (¿hace falta
+   la DLL conectada?), muescas (mandar un valor entre B1 y B2 parado) y el modo `aparte`.
+4. Conducir a mano 2 o 3 paradas anotando la distancia del HUD (R-01), una cadena de carteles
+   (R-06) y deriva en subida y bajada (R-04). Después, `resumen` sobre la captura.
+5. Con el juego abierto: buscar `CurrentSave*` (R-01, vía A).
+6. Volver a V4: `-Modo v4`.
 
-Sin juego queda: R-03 con el Acela y el ICE T (`blueprint --muescas`; ¿están sueltos o dentro de
-un `.ap`?) y comparar con lo que saca `dll`.
+---
+
+## 2026-12-12 (3) — Primera sesión de lab con juego
+
+Se instaló NexusLab en la 323 de «Morning Rush Hour» y no escribía nada. Con una sonda mínima
+(`plugin/lab/NexusSonda.lua`) se encontró la causa y salieron cuatro hechos nuevos (J4 corregido,
+J23–J26):
+
+- El juego llama a **`getdata()`**, no a `Update` (el `Update` de V4 es código muerto).
+- Corre **una copia del plugin por vehículo** (41); solo debe escribir la que tiene la llave.
+- Los números del Lua son **float32**: el `seq` de las órdenes tiene que ser < 2²⁴.
+- El juego no se pausa al perder el foco.
+
+Además, con NexusLab funcionando: 10 ciclos por segundo de juego a 1 ms por ciclo, órdenes con
+eco en 52–79 ms, `getFarPosition` y `GetNextStation` dan `nil`, 5 carteles y 4 señales por ciclo, y
+la DLL ve 96 mandos más la latitud y longitud. Cambios en el código: entrada `getdata`, escribir
+solo con llave, `seq` pequeño, y la captura conecta `RailDriver64.dll` como V4.
+
+**No hecho:** conducir entre paradas (R-01, R-04, R-06), `rename`, muescas, modo `aparte` y la
+prueba sin la DLL conectada.
 
 ---
 

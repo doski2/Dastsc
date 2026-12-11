@@ -56,6 +56,20 @@
   convivir con V4 sin sustituirlo.
 - Punto 6: la vía elegida es Lua 5.1 (lupa) con shims de 5.0, más `luac -p` del juego.
 
+## Resultados con juego (2026-12-12, 323 en «Morning Rush Hour»)
+
+| Pregunta | Resultado |
+|---|---|
+| ¿Qué función llama el juego? | **`getdata()`**, más o menos una vez por frame (≈ 50 por segundo de juego). Nunca `Update` (J4). NexusLab no hacía nada hasta cambiar su entrada a `getdata` (build `20261212a`). |
+| ¿Cuántas copias del plugin corren? | **Una por vehículo** (41). Solo escribe la que tiene la llave (J23, build `20261212b`). |
+| Frecuencia con `cada:5` | 10,1 ciclos por segundo de juego, sin huecos de `seq`. |
+| Coste del ciclo | 1 ms de mediana y 2 como máximo, con 5 carteles, 4 señales y 25 mandos. `os.clock` tiene poca resolución (J24). |
+| Lectura «a medias» en modo `directo` | 22 de 1 006 lecturas vacías mientras corrían las 41 copias; 0 de 289 con una sola. Queda medir `rename` con carga real. |
+| Órdenes | Eco en **52–79 ms** (3 de 3, con `cada:5`). Los números son float32: el `seq` tiene que ser < 2²⁴ y ahora es el último aplicado más uno (J24). Las órdenes viejas del fichero se rechazan por sesión al recargar, como se diseñó. |
+| ¿Carga el juego cualquier `.lua`? | Sin probar (modo `aparte`). |
+| ¿Hace falta `SetRailDriverConnected`? | Sin aclarar: en todas las pruebas buenas estaba conectado (la captura lo hace al arrancar, como V4). Probar con `captura --sin-raildriver`. |
+| Prueba de muescas (punto 4) | Pendiente: mandar un valor entre muescas con el tren parado. |
+
 ## Salida
 
 `docs/contrato-plugin.md` versión 5.0 (Fase 1) con estas cifras.

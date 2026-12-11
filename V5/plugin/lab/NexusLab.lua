@@ -1,7 +1,7 @@
 -- NexusLab — plugin de laboratorio de Nexus V5 (Fase L). Train Simulator Classic, Lua 5.0.2.
 --
 -- Mide lo que no sabemos (V5/plan/investigaciones R-01, R-02, R-03, R-04, R-06, R-07):
---   * escribe un ciclo por cada `cada` frames en plugins/NexusLab_ciclo.txt (una línea
+--   * escribe un ciclo cada `cada` llamadas a getdata() en plugins/NexusLab_ciclo.txt (una línea
 --     clave:valor separada por |, como GetData.txt de V4);
 --   * lee plugins/NexusLab_config.txt (frecuencia, modo de escritura, cuántos carteles y señales);
 --   * aplica plugins/NexusLab_orden.txt solo si es de esta sesión, no ha caducado y es nueva, y
@@ -11,7 +11,7 @@
 -- Todo con pcall: un fallo se escribe en plugins/NexusLab_error.txt y no para el juego.
 -- Funciones globales con prefijo Lab_ (por si el juego carga varios plugins en el mismo estado).
 
-LAB_BUILD = "20261211a"
+LAB_BUILD = "20261212b"
 LAB_CONTRATO = "lab-1"
 
 LAB_F_CICLO = "plugins/NexusLab_ciclo.txt"
@@ -200,6 +200,11 @@ function Lab_senales()
 end
 
 function Lab_ciclo()
+	-- El juego ejecuta el plugin en un estado de Lua por vehículo del escenario (41 en «Morning
+	-- Rush Hour», 2026-12-12), todos con el mismo fichero. Solo escribe el que lleva la llave (el
+	-- tren del jugador); los demás no hacen nada, como el Lua de V4.
+	local okk, llave = pcall(Call, "GetIsEngineWithKey")
+	if not okk or llave ~= 1 then return end
 	local t0 = Lab_reloj()
 	local simt = tonumber(Call("GetSimulationTime", 0)) or 0
 	if gLab.sesion == nil then
@@ -214,9 +219,8 @@ function Lab_ciclo()
 		"|ms_prev:" .. Lab_num(gLab.ms, "%.2f") .. "|escritura:" .. gLab.escritura ..
 		"|rename_ok:" .. gLab.renameOk
 
-	local okk, llave = pcall(Call, "GetIsEngineWithKey")
-	d = d .. "|llave:" .. Lab_num(llave, "%d")
-	if okk and llave == 1 then
+	d = d .. "|llave:1"
+	do
 		local rv = Call("GetRVNumber")
 		if gLab.existentes == nil or rv ~= gLab.rvSaludo then Lab_saludo(rv) end
 		Lab_aplicarOrden(simt)
@@ -284,9 +288,12 @@ function Lab_escribir(d)
 	end
 end
 
-function Update(frameDeltaTime)
+-- Punto de entrada. El juego llama a la función global `getdata()` del plugin unas 26 veces por
+-- segundo y NUNCA a `Update` (sonda del 2026-12-12; el Update del Lua de V4 es código muerto).
+-- Por eso `cada` cuenta llamadas a getdata, no frames.
+function getdata()
 	local ok, err = pcall(Lab_update)
-	if not ok then Lab_error("Update", err) end
+	if not ok then Lab_error("getdata", err) end
 end
 
 function Lab_update()

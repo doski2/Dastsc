@@ -134,6 +134,7 @@ def test_mandar_espera_el_eco(tmp_path: Path) -> None:
     assert eco.mandos == {"TrainBrakeControl": 0.25}
     pares = leer_pares((tmp_path / rutas.ORDEN).read_text(encoding="utf-8"))
     assert pares["sesion"] == "s1" and float(pares["caduca"]) == 53.0
+    assert pares["seq"] == "1"  # el primero de la sesión: entero pequeño, exacto en float32
 
 
 def test_mandar_sin_cabina(tmp_path: Path) -> None:

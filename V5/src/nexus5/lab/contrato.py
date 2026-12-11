@@ -156,6 +156,11 @@ def linea_config(config: Config) -> str:
     )
 
 
+ENTERO_EXACTO_LUA = 2**24
+"""El Lua del juego guarda los números en float de 32 bits (2026-12-12: una orden con seq
+1031966337 volvió como 1031966336). Los enteros solo son exactos por debajo de 2**24."""
+
+
 def linea_orden(seq: int, sesion: str, caduca: float, mandos: Mapping[str, float]) -> str:
     """La línea de `NexusLab_orden.txt`.
 
@@ -165,6 +170,8 @@ def linea_orden(seq: int, sesion: str, caduca: float, mandos: Mapping[str, float
         raise ValueError("hace falta la sesión del plugin (sale en cada ciclo)")
     if not mandos:
         raise ValueError("una orden necesita al menos un mando")
+    if not 0 < seq < ENTERO_EXACTO_LUA:
+        raise ValueError(f"seq fuera de rango (1..{ENTERO_EXACTO_LUA - 1}): {seq}")
     for nombre in mandos:
         if not nombre or any(c in nombre for c in "|:\n"):
             raise ValueError(f"nombre de mando no válido: {nombre!r}")

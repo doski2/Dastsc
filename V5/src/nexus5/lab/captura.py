@@ -142,6 +142,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--senales", type=int, default=4)
     parser.add_argument("--sin-mandos", action="store_true", help="no leer mandos cada ciclo")
     parser.add_argument("--nota", default="", help="qué se está probando (va al fichero)")
+    parser.add_argument(
+        "--sin-raildriver",
+        action="store_true",
+        help="no conectar RailDriver64.dll (sin conexión, el juego no llama al Update del plugin)",
+    )
     args = parser.parse_args(argv)
 
     config = Config(
@@ -156,6 +161,18 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(f"No existe {carpeta} (¿NEXUS_RAILWORKS_DIR?)")
     escribir_config(config, carpeta)
 
+    # TSC solo ejecuta el Update del plugin con un RailDriver «conectado» (como hace V4 en
+    # backend/core/raildriver.py). El objeto se guarda hasta el final para no soltar la DLL.
+    conexion = None
+    if not args.sin_raildriver:
+        from nexus5.lab.dll import RailDriver
+
+        try:
+            conexion = RailDriver()
+            print("RailDriver64.dll conectado (SetRailDriverConnected)")
+        except (OSError, FileNotFoundError) as fallo:
+            print(f"AVISO: no se pudo conectar RailDriver64.dll ({fallo}); el plugin no correrá")
+
     destino = rutas.datos() / "lab"
     destino.mkdir(parents=True, exist_ok=True)
     ruta = destino / f"{datetime.now():%Y%m%dT%H%M%S}.jsonl"
@@ -167,6 +184,7 @@ def main(argv: list[str] | None = None) -> None:
         except KeyboardInterrupt:
             cuentas = None
     print(f"Guardado {ruta}" + (f": {cuentas}" if cuentas else ""))
+    del conexion
     print(f"Resumen: python -m nexus5.lab.resumen {ruta}")
 
 

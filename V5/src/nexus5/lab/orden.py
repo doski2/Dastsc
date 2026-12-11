@@ -58,7 +58,11 @@ def mandar(
     ciclo = leer_ultimo_ciclo(carpeta)
     if ciclo is None or not ciclo.llave:
         raise RuntimeError("No hay un ciclo válido en cabina: ¿juego abierto y plugin instalado?")
-    seq = int(time.time() * 1000) % 2_000_000_000
+    # El Lua del juego usa float de 32 bits: el seq tiene que ser un entero pequeño (< 2**24).
+    # El siguiente al último APLICADO en esta sesión, así siempre crece. Los rechazos no cuentan:
+    # al cargar el escenario, la orden vieja del fichero se rechaza por sesión y su seq es ajeno.
+    ultimo = ciclo.numero("orden_seq") or 0
+    seq = max(int(ultimo), 0) + 1
     linea = linea_orden(seq, ciclo.sesion, ciclo.simt + caduca_s, mandos)
     (carpeta / rutas.ORDEN).write_text(linea, encoding="utf-8")
     inicio = time.monotonic()

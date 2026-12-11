@@ -77,6 +77,8 @@ def test_linea_orden() -> None:
         linea_orden(5, "s1", 10.0, {})
     with pytest.raises(ValueError):
         linea_orden(5, "s1", 10.0, {"A|B": 1.0})
+    with pytest.raises(ValueError):  # no cabe exacto en el float32 del Lua del juego
+        linea_orden(1031966337, "s1", 10.0, {"A": 1.0})
 
 
 def test_numero_nan_explicito() -> None:
