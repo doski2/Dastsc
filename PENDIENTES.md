@@ -34,11 +34,13 @@ simulador.
 
 ### Decisiones
 
-- [ ] ¿Se levanta la regla de "solo depurar"? Propuesta (2026-12-11): **no**; V4 queda congelado
-      como oráculo y lo nuevo va a **Nexus V5** (plan en [V5/plan/](V5/plan/README.md), empezar por
-      `LO_QUE_SABEMOS.md` y `PREGUNTAS.md`).
-- [ ] V5 PREGUNTAS § C.3: excepción para no perder datos (rotación de logs, tests fuera de
-      `brake_events.json`).
+- [x] ¿Se levanta la regla de "solo depurar"? **No** (2026-12-11, aceptado): V4 queda congelado
+      como oráculo y lo nuevo va a **Nexus V5** (Fase L en curso; empezar por
+      [V5/plan/SESIONES.md](V5/plan/SESIONES.md)).
+- [x] V5 PREGUNTAS § C.3: rotación de logs a 200 (la UI lista 20) y 106 frenadas de prueba
+      apartadas de `brake_events.json` (quedan 285; copia en `backend/data/`).
+- [x] C.3, resto: los tests no escriben en `brake_events.json` (comprobado: 285 antes y después
+      de los 213 tests).
 
 ### Hallazgos del log del 2026-12-11 (Washington–Baltimore, AUTO, `f7_expert`) — sin tocar código
 
@@ -48,7 +50,8 @@ simulador.
       `initial_anchor` de 32 m en el andén.
 - [ ] **Log:** el primer `tick_change` trae datos de prueba (Class 323, «Ashford», 67 mph);
       `session_start` y `session_end` duplicados.
-- [ ] **`NexusApplyCommands.flag`** seguía en `RailWorks\plugins\` tras cerrar (comprobar F7).
+- [ ] **`NexusApplyCommands.flag`** seguía en `RailWorks\plugins\` tras cerrar (comprobar F7). Ya
+      no está (2026-12-11), pero falta saber por qué se quedó.
 - [ ] **`brake_events.json` no guarda nada desde el 2026-08-17.** El aprendizaje solo se activa
       con `isFullTrainProfile` (`useAgent.ts:119`); ver si es eso u otra cosa.
 

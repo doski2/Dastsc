@@ -75,6 +75,17 @@ Recomendación de partida: **A + B si B existe; D como comprobación**.
 6. **`scenarios.db`**: recuperar `scenario_index.py` del historial, ver cómo saca la posición de los
    andenes de la ruta y decidir si se reescribe como herramienta de V5.
 
+## Resultados sin juego (2026-12-11)
+
+- `nexus5.lab.escenario` lee `Scenario.bin` con serz. En «2. [323] Morning Rush Hour» el tren
+  empieza en (−130 099,7; 139 218,4), tile (−128, 135), **a 60 m** del marcador «Four Oaks
+  Platform 3» de `scenarios.db`. Escenario y ruta comparten coordenadas, así que la vía 2 (tile
+  más `NX/NZ`) puede empezar desde la posición inicial del escenario en vez de adivinar el tile
+  (V3 lo adivinaba por la entidad más cercana).
+- `nexus5.lab.posicion.SeguidorTile`: un salto de más de 512 m en `NX/NZ` cuenta como cambio de
+  tile. Falta comprobarlo en el juego (el `resumen` cuenta los saltos).
+- Con el juego cerrado no hay ningún `CurrentSave` en disco; vía A pendiente con el juego abierto.
+
 ## Salida
 
 Una tabla por vía con error medio y máximo a cada distancia y la decisión en un ADR: de dónde sale

@@ -27,7 +27,10 @@ def _merge_session_meta(existing: Dict[str, Any], patch: Dict[str, Any]) -> Dict
     merged.update(patch)
     return merged
 
-_MAX_SESSION_FILES = 5
+# V5 PREGUNTAS § C.3 (2026-12-11): los logs son el oráculo de V5; se guardan 200 (antes 5).
+_MAX_SESSION_FILES = 200
+# La UI solo lista las más recientes (cada fichero se abre entero para resumirlo).
+_MAX_LISTED_SESSIONS = 20
 # Topes de eventos (F13). A ~3 eventos/s, 60k ≈ 5,5 h de sesión. Al superarlos se descartan los
 # más antiguos y se cuenta en `events_dropped` (rechazar el lote haría que la UI lo reencolase).
 _MAX_EVENTS_PER_BATCH = 2000
@@ -306,7 +309,7 @@ class SessionLogStore:
 
     def list_sessions(self) -> List[Dict[str, Any]]:
         result: List[Dict[str, Any]] = []
-        for path in self._list_session_files()[: self.max_files]:
+        for path in self._list_session_files()[: min(self.max_files, _MAX_LISTED_SESSIONS)]:
             try:
                 with open(path, encoding="utf-8") as f:
                     data = json.load(f)

@@ -6,6 +6,9 @@ sé» (eso abre una investigación).
 
 Para la Fase L hacen falta **A, B y C**. D–G pueden esperar a la Fase 1.
 
+> ✅ **Respondidas (2026-12-11):** «ok a todas». Se aceptan todas las recomendaciones; resumen en
+> [0003](decisiones/0003-cierre-de-la-fase-0.md). Solo G.1 sigue sin respuesta (no bloquea).
+
 ---
 
 ## A. Producto

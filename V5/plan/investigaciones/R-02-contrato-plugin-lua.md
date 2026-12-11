@@ -43,6 +43,19 @@
    del plugin con un `Call` falso en Lua 5.1 evitando lo que 5.0 no tiene, y `luac -p` del juego
    como filtro de sintaxis).
 
+## Preparado sin juego (2026-12-11)
+
+- `plugin/lab/NexusLab.lua` (contrato `lab-1`) mide `frames`, `ms_prev`, `escritura`
+  (`directo`/`rename`) y `rename_ok`. Se configura en caliente con `NexusLab_config.txt` (`cada`,
+  `escritura`, carteles, señales, mandos).
+- Las órdenes llevan `seq`, `sesion` y `caduca` (tiempo del juego). El eco sale en `orden_seq` y el
+  rechazo con motivo en `orden_rech_seq`. Los tests con lupa cubren orden repetida, de otra sesión,
+  caducada y con un mando que no existe.
+- Pregunta abierta: ¿el juego carga cualquier `.lua` de `plugins\` o solo
+  `Railworks_GetData_Script.lua`? Se prueba con `lab_instalar.ps1 -Modo aparte`. Si sí, V5 puede
+  convivir con V4 sin sustituirlo.
+- Punto 6: la vía elegida es Lua 5.1 (lupa) con shims de 5.0, más `luac -p` del juego.
+
 ## Salida
 
 `docs/contrato-plugin.md` versión 5.0 (Fase 1) con estas cifras.

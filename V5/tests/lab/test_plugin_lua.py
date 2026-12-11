@@ -1,0 +1,204 @@
+"""El plugin NexusLab ejecutado de verdad (con lupa) frente a un juego falso.
+
+Lupa trae un Lua más moderno que el 5.0.2 del juego: se añaden las funciones de 5.0 que usa el
+plugin (`string.gfind`, `table.getn`, `math.mod`). La sintaxis de 5.0 la comprueba aparte
+`luac.exe -p` del juego, si está instalado.
+"""
+
+from __future__ import annotations
+
+import subprocess
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from nexus5.lab import rutas
+from nexus5.lab.contrato import Ciclo, Config, leer_ciclo, leer_saludo, linea_config, linea_orden
+
+lupa = pytest.importorskip("lupa")
+
+PLUGIN = rutas.V5 / "plugin" / "lab" / "NexusLab.lua"
+
+
+class JuegoFalso:
+    """Responde a `Call(...)` como lo haría TSC con una 323 en cabina."""
+
+    def __init__(self) -> None:
+        self.simt = 100.0
+        self.llave = 1
+        self.mandos: dict[str, float] = {
+            "ThrottleAndBrake": 0.0,
+            "TrainBrakeCylinderPressureBAR": 0.0,
+            "Reverser": 1.0,
+        }
+        self.escritos: list[tuple[str, float]] = []
+
+    def call(self, nombre: str, *args: Any) -> Any:
+        respuestas: dict[str, Callable[[], Any]] = {
+            "GetSimulationTime": lambda: self.simt,
+            "GetIsEngineWithKey": lambda: self.llave,
+            "GetRVNumber": lambda: "323210_64010",
+            "GetSpeed": lambda: 12.5,
+            "GetAcceleration": lambda: -0.1,
+            "GetGradient": lambda: 0.4,
+            "GetCurvature": lambda: 0.0,
+            "GetConsistTotalMass": lambda: 132.0,
+            "GetConsistLength": lambda: 72.0,
+            "GetConsistType": lambda: 3,
+        }
+        if nombre in respuestas:
+            return respuestas[nombre]()
+        if nombre == "getNearPosition":
+            return (972.25, 12.0, 978.5)
+        if nombre == "getFarPosition":
+            return (0, 0, 0, 0, 0, 0)
+        if nombre == "GetNextStation":
+            raise RuntimeError("no disponible en el plugin global")
+        if nombre == "GetCurrentSpeedLimit":
+            return (17.88, 17.88)
+        if nombre == "GetNextSpeedLimit":
+            direccion, desde = args[0], float(args[1])
+            if direccion == 1:
+                return (1, 17.88, 120.0)
+            carteles = [(1, 22.35, 400.0), (1, 13.4, 900.0)]
+            for c in carteles:
+                if c[2] >= desde:
+                    return c
+            return (-1, 0, 0)
+        if nombre == "GetNextRestrictiveSignal":
+            desde = float(args[1])
+            return (1, 0, 650.0, 3) if desde <= 650 else (0, 0, 0, -1)
+        if nombre == "ControlExists":
+            return 1 if args[0] in self.mandos else 0
+        if nombre == "GetControlValue":
+            return self.mandos[args[0]]
+        if nombre == "GetControlMinimum":
+            return -1.0
+        if nombre == "GetControlMaximum":
+            return 1.0
+        if nombre == "SetControlValue":
+            self.mandos[args[0]] = float(args[2])
+            self.escritos.append((args[0], float(args[2])))
+            return None
+        raise AssertionError(f"llamada inesperada: {nombre}{args}")
+
+
+class Plugin:
+    def __init__(self, carpeta: Path, juego: JuegoFalso) -> None:
+        self.carpeta = carpeta
+        self.juego = juego
+        lua = lupa.LuaRuntime(unpack_returned_tuples=True)
+        lua.execute(
+            "string.gfind = string.gmatch\n"
+            "table.getn = function(t) return #t end\n"
+            "math.mod = math.fmod\n"
+        )
+        g = lua.globals()
+        g.Call = juego.call
+        g.SysCall = lambda nombre: 30000.0  # type: ignore[misc]
+        lua.execute(PLUGIN.read_text(encoding="utf-8"))
+        self.lua = lua
+
+    def frames(self, n: int) -> None:
+        for _ in range(n):
+            self.lua.globals().Update(0.016)
+        error = self.carpeta / "plugins" / rutas.ERROR
+        assert not error.exists(), error.read_text(encoding="utf-8")
+
+    def ciclo(self) -> Ciclo:
+        return leer_ciclo((self.carpeta / "plugins" / rutas.CICLO).read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def plugin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Plugin:
+    (tmp_path / "plugins").mkdir()
+    monkeypatch.chdir(tmp_path)  # el plugin abre «plugins/...» relativo, como en el juego
+    return Plugin(tmp_path, JuegoFalso())
+
+
+def test_luac_del_juego_acepta_el_plugin() -> None:
+    luac = rutas.railworks() / "luac.exe"
+    if not luac.is_file():
+        pytest.skip("RailWorks no instalado")
+    resultado = subprocess.run([str(luac), "-p", str(PLUGIN)], capture_output=True, text=True)
+    assert resultado.returncode == 0, resultado.stdout + resultado.stderr
+
+
+def test_escribe_un_ciclo_cada_5_frames(plugin: Plugin) -> None:
+    plugin.frames(4)
+    assert not (plugin.carpeta / "plugins" / rutas.CICLO).exists()
+    plugin.frames(1)
+    c = plugin.ciclo()
+    assert c.seq == 1 and c.llave and c.simt == 100.0
+    assert c.numero("nx") == 972.25 and c.numero("nz") == 978.5
+    assert c.valores["far"] == "0.0000/0.0000/0.0000/0.0000/0.0000/0.0000"
+    assert c.valores["est_ok"] == 0.0  # GetNextStation falla: se anota, no rompe
+    assert c.numero("l1_v") == 22.35 and c.numero("l2_d") == 900.0 and "l3_d" not in c.valores
+    assert c.numero("latras_d") == 120.0
+    assert c.numero("s1_d") == 650.0 and c.numero("s2_r") == 0.0
+    assert c.mandos()["Reverser"] == 1.0
+    cabecera, mandos = leer_saludo(
+        (plugin.carpeta / "plugins" / rutas.SALUDO).read_text(encoding="utf-8")
+    )
+    assert cabecera["rv"] == "323210_64010"
+    assert set(mandos) == set(plugin.juego.mandos)
+
+
+def test_fuera_de_cabina_solo_cabecera(plugin: Plugin) -> None:
+    plugin.juego.llave = 0
+    plugin.frames(5)
+    c = plugin.ciclo()
+    assert not c.llave and "v" not in c.valores
+
+
+def test_config_y_rename(plugin: Plugin) -> None:
+    config = linea_config(Config(cada=1, escritura="rename", carteles=1, senales=0))
+    (plugin.carpeta / "plugins" / rutas.CONFIG).write_text(config, encoding="utf-8")
+    plugin.frames(5)  # primer ciclo: lee la config
+    plugin.frames(1)
+    c = plugin.ciclo()
+    assert c.seq == 2 and c.valores["escritura"] == "rename"
+    assert "l2_d" not in c.valores and "s1_d" not in c.valores
+    plugin.frames(1)
+    assert plugin.ciclo().numero("rename_ok") == 1
+
+
+def _orden(plugin: Plugin, seq: int, sesion: str, caduca: float, **mandos: float) -> None:
+    linea = linea_orden(seq, sesion, caduca, mandos)
+    (plugin.carpeta / "plugins" / rutas.ORDEN).write_text(linea, encoding="utf-8")
+
+
+def test_orden_con_eco_y_sin_repetir(plugin: Plugin) -> None:
+    plugin.frames(5)
+    sesion = plugin.ciclo().sesion
+    _orden(plugin, 10, sesion, 103.0, ThrottleAndBrake=-0.5)
+    plugin.frames(5)
+    c = plugin.ciclo()
+    assert c.numero("orden_seq") == 10 and c.numero("orden_t") == 100.0
+    assert c.mandos()["ThrottleAndBrake"] == -0.5
+    plugin.frames(20)  # el fichero sigue ahí: no se vuelve a aplicar
+    assert plugin.juego.escritos == [("ThrottleAndBrake", -0.5)]
+
+
+def test_orden_de_otra_sesion_o_caducada_no_hace_nada(plugin: Plugin) -> None:
+    plugin.frames(5)
+    sesion = plugin.ciclo().sesion
+    _orden(plugin, 11, "sesion-vieja", 999.0, ThrottleAndBrake=-1.0)
+    plugin.frames(5)
+    c = plugin.ciclo()
+    assert c.valores["orden_rechazo"] == "sesion" and c.numero("orden_rech_seq") == 11
+    _orden(plugin, 12, sesion, 99.0, ThrottleAndBrake=-1.0)
+    plugin.frames(5)
+    c = plugin.ciclo()
+    assert c.valores["orden_rechazo"] == "caducada" and c.numero("orden_rech_seq") == 12
+    assert plugin.juego.escritos == []
+
+
+def test_mando_que_no_existe_no_se_escribe(plugin: Plugin) -> None:
+    plugin.frames(5)
+    _orden(plugin, 13, plugin.ciclo().sesion, 103.0, NoExiste=1.0)
+    plugin.frames(5)
+    assert plugin.ciclo().numero("orden_n") == 0
+    assert plugin.juego.escritos == []

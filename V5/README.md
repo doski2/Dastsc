@@ -1,14 +1,46 @@
 # Nexus V5 — base nueva desde cero (Train Simulator Classic)
 
-Aquí vivirá la versión nueva del proyecto, empezada desde cero con lo aprendido en Nexus V4 y en
-TSW6 V3. Estado: **planificación** (borrador del 2026-12-11). Todavía no hay código.
+Versión nueva del proyecto, empezada desde cero con lo aprendido en Nexus V4 y en TSW6 V3.
+Estado: **Fase L (laboratorio)**. La Fase 0 se cerró el 2026-12-11 ([decisión 0003](plan/decisiones/0003-cierre-de-la-fase-0.md)).
+Las herramientas del lab ya están hechas; ahora faltan las sesiones con el juego.
 
-- [plan/](plan/README.md): planificación. Se empieza por [plan/LO_QUE_SABEMOS.md](plan/LO_QUE_SABEMOS.md)
-  y [plan/PREGUNTAS.md](plan/PREGUNTAS.md).
+- [plan/](plan/README.md): planificación. Para retomar, empezar por [plan/SESIONES.md](plan/SESIONES.md).
 - V4 (`Dastsc-V4/`, `backend/`, `nexus-agent/`, `nexus-kernel/`, `lua/`) es el **oráculo**: V5 tiene
   que igualar o mejorar sus resultados en las mismas situaciones antes de sustituirlo
-  ([decisión 0001](plan/decisiones/0001-desde-cero-con-v4-como-oraculo.md), propuesta).
+  ([decisión 0001](plan/decisiones/0001-desde-cero-con-v4-como-oraculo.md)).
 - V4 sigue en la regla de «solo depurar»: queda congelado mientras V5 no lo alcance.
 
-No importar nada de V4 desde el código de V5 (ni de TSW6 en tiempo de ejecución: lo que se reutilice
-se copia y se adapta, ver [PREGUNTAS § D.2](plan/PREGUNTAS.md#d2-qué-se-reutiliza-de-tsw6-v3)).
+El código de V5 no importa nada de V4. Tampoco de TSW6 en tiempo de ejecución: lo que se reutilice
+se copia y se adapta (ver [PREGUNTAS § D.2](plan/PREGUNTAS.md#d2-qué-se-reutiliza-de-tsw6-v3)).
+
+## Puesta en marcha
+
+Hace falta [uv](https://docs.astral.sh/uv/). Todo se ejecuta desde `V5/`:
+
+```powershell
+uv sync --extra dev
+uv run pytest -q
+uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject.toml
+```
+
+## Laboratorio (Fase L)
+
+| Pieza | Qué hace |
+|---|---|
+| [plugin/lab/NexusLab.lua](plugin/lab/NexusLab.lua) | Plugin de lab (Lua 5.0, contrato `lab-1`). Escribe `plugins\NexusLab_ciclo.txt` cada N frames y aplica órdenes con `seq`, sesión y caducidad, con eco. |
+| [herramientas/lab_instalar.ps1](herramientas/lab_instalar.ps1) | Instala o quita el plugin. Modos: `estado`, `lab` (sustituye al de V4 y guarda copia), `v4` (vuelve a V4), `aparte` (prueba si el juego carga otro `.lua`) y `quitar`. |
+| `python -m nexus5.lab.captura` | Guarda cada ciclo (y saludo, errores, config) en `datos/lab/<fecha>.jsonl`. |
+| `python -m nexus5.lab.panel` | Panel de solo lectura en <http://127.0.0.1:8766>, con tablas y series de 120 s. |
+| `python -m nexus5.lab.resumen <captura>` | Métricas para R-01, R-02, R-04 y R-06. |
+| `python -m nexus5.lab.orden <mando>=<valor>` | Manda una orden y espera el eco (solo con el tren **parado**). |
+| `python -m nexus5.lab.dll [--posicion]` | Catálogo de la `RailDriver64.dll`: loco, mandos, mínimos y máximos (R-03). |
+| `python -m nexus5.lab.escenario <escenario>` | Servicio del jugador, paradas y posición inicial con `serz.exe`. Con `--db`, añade las distancias a los andenes (R-01). |
+| `python -m nexus5.lab.blueprint <bin> [--muescas] [--seguir]` | Valores de un blueprint, y mandos con sus muescas (R-03). |
+| `python -m nexus5.lab.frenadas_v4` | Resumen de `backend/data/brake_events.json` sin las frenadas de prueba (R-05, R-07). |
+
+Las salidas van a `V5/datos/`, que no entra en git. Ninguna herramienta escribe dentro de
+`RailWorks`, salvo el instalador y los ficheros `NexusLab_*` de `plugins\`.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File herramientas\lab_instalar.ps1 -Modo estado
+```

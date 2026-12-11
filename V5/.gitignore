@@ -1,0 +1,9 @@
+# Entorno y cachés
+.venv/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+.coverage
+
+# Datos locales: capturas del lab, logs, conversiones de serz (F.1: fuera de git, con copia)
+datos/

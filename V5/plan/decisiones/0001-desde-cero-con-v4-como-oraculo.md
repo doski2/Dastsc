@@ -1,6 +1,6 @@
 # 0001 — Base nueva desde cero usando V4 como oráculo
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada (2026-12-11, usuario: «ok a todas las preguntas»; [0003](0003-cierre-de-la-fase-0.md))
 - **Fecha:** 2026-12-11
 - **Pregunta de origen:** PREGUNTAS § A.1
 - **Investigaciones relacionadas:** R-05
@@ -32,7 +32,7 @@ FACT (2026-12-11, detalle en [LO_QUE_SABEMOS](../LO_QUE_SABEMOS.md)):
 
 ## Decisión
 
-Pendiente del usuario. Propuesta: opción 3.
+**Aceptada (2026-12-11): opción 3.**
 
 ## Consecuencias
 

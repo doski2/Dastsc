@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nexus5"
+description = "Nexus V5 para Train Simulator Classic (la v1 solo frena)"
+readme = "README.md"
+requires-python = ">=3.12"
+dynamic = ["version"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.6",
+    "pyright>=1.1.380",
+    # Ejecuta el plugin Lua en los tests con un `Call` falso (plugin/lab, R-02).
+    "lupa>=2.2",
+]
+
+[tool.hatch.version]
+path = "src/nexus5/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nexus5"]
+
+# ---------------------------------------------------------------- pruebas
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib", "--strict-markers"]
+
+# ---------------------------------------------------------------- estilo (como TSW6 V3)
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "RUF"]
+# RUF001–003: caracteres «ambiguos» normales en español. N818: nombres en español (D.5).
+ignore = ["RUF001", "RUF002", "RUF003", "N818"]
+
+[tool.ruff.lint.per-file-ignores]
+# XML de escenario copiado del juego: líneas largas a propósito.
+"tests/lab/test_herramientas.py" = ["E501"]
+
+# ---------------------------------------------------------------- tipos
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+
+# ---------------------------------------------------------------- capas
+# import-linter entra con el núcleo (Fase 2), con los contratos de TSW6 V3 adaptados.

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>NexusLab · panel</title>
+<style>
+  :root { color-scheme: dark; --fondo: #111418; --caja: #1b2027; --linea: #2c333d; --texto: #d8dee6; --tenue: #8a94a3; --acento: #5fb3f9; --aviso: #f2b84b; --mal: #f06a6a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px; background: var(--fondo); color: var(--texto); font: 13px/1.35 "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 15px; margin: 0 0 8px; font-weight: 600; }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 10px; background: var(--caja); border: 1px solid var(--linea); color: var(--tenue); margin-right: 6px; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; margin-top: 10px; }
+  .caja { background: var(--caja); border: 1px solid var(--linea); border-radius: 6px; padding: 8px 10px; }
+  .caja h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue); margin: 0 0 6px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td { padding: 1px 4px; border-bottom: 1px solid var(--linea); }
+  td:first-child { color: var(--tenue); width: 45%; }
+  canvas { width: 100%; height: 70px; display: block; }
+  .serie { margin-bottom: 6px; }
+  .serie span { color: var(--tenue); }
+  #aviso { color: var(--aviso); min-height: 1.3em; }
+  #error { color: var(--mal); white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>NexusLab · laboratorio de Nexus V5 <span class="chip" id="build">—</span><span class="chip" id="ritmo">—</span><span class="chip" id="sesion">—</span></h1>
+<div id="aviso"></div>
+<div id="error"></div>
+<div class="rejilla">
+  <div class="caja"><h2>Tren</h2><table id="t-tren"></table></div>
+  <div class="caja"><h2>Posición (R-01)</h2><table id="t-pos"></table></div>
+  <div class="caja"><h2>Carteles (R-06)</h2><table id="t-carteles"></table></div>
+  <div class="caja"><h2>Señales (R-06)</h2><table id="t-senales"></table></div>
+  <div class="caja"><h2>Contrato y órdenes (R-02)</h2><table id="t-contrato"></table></div>
+  <div class="caja"><h2>Mandos (R-03)</h2><table id="t-mandos"></table></div>
+  <div class="caja" style="grid-column: 1 / -1"><h2>Series (últimos 120 s de juego)</h2><div id="series"></div></div>
+</div>
+<script>
+// Solo lee /estado. Las series viven en la página: al recargar empiezan de cero.
+const SERIES = [["v", "velocidad (m/s)"], ["grad", "GetGradient"], ["acel", "GetAcceleration"], ["nx", "NX"], ["nz", "NZ"], ["l1_d", "1.er cartel (m)"], ["s1_d", "1.ª señal (m)"]];
+const VENTANA_S = 120;
+const historia = {};
+let ultimoSeq = null, ultimaSesion = null, marcas = [];
+
+function fila(t, k, v) { t.insertAdjacentHTML("beforeend", `<tr><td>${k}</td><td>${v ?? "—"}</td></tr>`); }
+function num(x, d = 2) { return typeof x === "number" && isFinite(x) ? x.toFixed(d) : (x ?? "—"); }
+function tabla(id, filas) { const t = document.getElementById(id); t.innerHTML = ""; for (const [k, v] of filas) fila(t, k, v); }
+
+function dibujar() {
+  const cont = document.getElementById("series");
+  for (const [clave, nombre] of SERIES) {
+    let div = document.getElementById("s-" + clave);
+    if (!div) {
+      cont.insertAdjacentHTML("beforeend", `<div class="serie" id="s-${clave}"><span>${nombre}: <b></b></span><canvas></canvas></div>`);
+      div = document.getElementById("s-" + clave);
+    }
+    const datos = historia[clave] || [];
+    const lienzo = div.querySelector("canvas");
+    const w = lienzo.width = lienzo.clientWidth * devicePixelRatio, h = lienzo.height = lienzo.clientHeight * devicePixelRatio;
+    const g = lienzo.getContext("2d");
+    g.clearRect(0, 0, w, h);
+    div.querySelector("b").textContent = datos.length ? num(datos[datos.length - 1][1]) : "—";
+    if (datos.length < 2) continue;
+    const t1 = datos[datos.length - 1][0], t0 = t1 - VENTANA_S;
+    const ys = datos.map(d => d[1]); let lo = Math.min(...ys), hi = Math.max(...ys); if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
+    g.strokeStyle = "#5fb3f9"; g.lineWidth = 1.5 * devicePixelRatio; g.beginPath();
+    datos.forEach(([t, y], i) => { const x = (t - t0) / VENTANA_S * w, yy = h - (y - lo) / (hi - lo) * (h - 4) - 2; i ? g.lineTo(x, yy) : g.moveTo(x, yy); });
+    g.stroke();
+  }
+}
+
+async function actualizar() {
+  let e;
+  try { e = await (await fetch("/estado", { cache: "no-store" })).json(); }
+  catch { document.getElementById("aviso").textContent = "Sin conexión con el panel (¿python -m nexus5.lab.panel?)"; return; }
+  document.getElementById("aviso").textContent = e.aviso || "";
+  document.getElementById("error").textContent = e.error ? "Error del plugin: " + e.error : "";
+  const c = e.ciclo; if (!c) return;
+  if (c.sesion !== ultimaSesion) { for (const k in historia) delete historia[k]; marcas = []; ultimaSesion = c.sesion; }
+  if (c.seq !== ultimoSeq) {
+    ultimoSeq = c.seq; marcas.push(c.simt); marcas = marcas.filter(t => t > c.simt - 5);
+    for (const [k] of SERIES) if (typeof c[k] === "number" && isFinite(c[k])) {
+      (historia[k] ||= []).push([c.simt, c[k]]);
+      historia[k] = historia[k].filter(d => d[0] > c.simt - VENTANA_S);
+    }
+  }
+  document.getElementById("build").textContent = `build ${c.build}`;
+  document.getElementById("sesion").textContent = `sesión ${c.sesion} · seq ${c.seq}`;
+  const ritmo = marcas.length > 1 ? (marcas.length - 1) / (marcas[marcas.length - 1] - marcas[0]) : 0;
+  document.getElementById("ritmo").textContent = `${ritmo.toFixed(1)} ciclos/s de juego`;
+  tabla("t-tren", [["en cabina", c.llave === 1 ? "sí" : "no"], ["RV", c.rv], ["v (m/s)", num(c.v)], ["acel", num(c.acel)], ["grad (GetGradient)", num(c.grad, 3)], ["masa (t)", num(c.masa, 0)], ["longitud (m)", num(c.long, 0)], ["tipo de formación", c.tipo], ["hora del juego (s)", num(c.hora, 0)], ["simt", num(c.simt, 2)]]);
+  tabla("t-pos", [["NX / NY / NZ", `${num(c.nx, 1)} / ${num(c.ny, 1)} / ${num(c.nz, 1)}`], ["getFarPosition", c.far], ["GetNextStation", c.est_ok === 1 ? `${c.est_n} · ${num(c.est_d, 0)} m · andén ${num(c.est_l, 0)} m` : "no responde"]]);
+  const carteles = []; for (let i = 1; `l${i}_d` in c; i++) carteles.push([`${i}. tipo ${c[`l${i}_t`]}`, `${num(c[`l${i}_v`] * 2.23694, 0)} mph · ${num(c[`l${i}_d`], 0)} m`]);
+  if ("lim_via" in c) carteles.unshift(["actual vía / señal", `${num(c.lim_via * 2.23694, 0)} / ${num(c.lim_senal * 2.23694, 0)} mph`]);
+  if ("latras_d" in c) carteles.push(["detrás", `${num(c.latras_v * 2.23694, 0)} mph · ${num(c.latras_d, 0)} m`]);
+  tabla("t-carteles", carteles);
+  const senales = []; for (let i = 1; `s${i}_d` in c; i++) senales.push([`${i}. r ${c[`s${i}_r`]}`, `estado ${c[`s${i}_e`]} · pro ${c[`s${i}_p`]} · ${num(c[`s${i}_d`], 0)} m`]);
+  tabla("t-senales", senales);
+  tabla("t-contrato", [["escritura", `${c.escritura} (rename_ok ${c.rename_ok})`], ["frames por ciclo", c.cada], ["ms ciclo anterior", num(c.ms_prev)], ["ms leyendo mandos", num(c.ms_mandos)], ["orden aplicada", `${c.orden_seq} en simt ${num(c.orden_t)} (${c.orden_n} mandos)`], ["último rechazo", c.orden_rechazo ? `${c.orden_rechazo} (orden ${c.orden_rech_seq})` : "—"]]);
+  const rangos = (e.saludo && e.saludo.mandos) || {};
+  tabla("t-mandos", Object.keys(c).filter(k => k.startsWith("c_")).map(k => { const n = k.slice(2), r = rangos[n]; return [n, `${num(c[k], 3)}${r ? `  [${num(r[0], 2)} … ${num(r[1], 2)}]` : ""}`]; }));
+  dibujar();
+}
+setInterval(actualizar, 200);
+actualizar();
+</script>
+</body>
+</html>

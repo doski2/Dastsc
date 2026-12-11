@@ -62,6 +62,16 @@ Con lo que salga se revisan las preguntas C y D.
 - **Salida:** R-01, R-02, R-03 y R-04 cerradas con datos; se sabe de dónde sale la distancia a la
   parada y cómo será el contrato.
 
+**Estado (2026-12-11):** los puntos 1, 2 y 3 están hechos y probados sin juego (ver
+[SESIONES](SESIONES.md) y [V5/README](../README.md#laboratorio-fase-l)). Hay dos cambios sobre lo
+escrito arriba:
+
+- El ciclo no es JSON. Son líneas `clave:valor|…` (contrato `lab-1`) que terminan en `simt:`, así
+  Python sabe si la línea está completa. La captura sí guarda JSONL.
+- `catalogo_dll` se llama `dll`, y el panel también sirve `/estado` en JSON.
+
+Falta el punto 4, las sesiones con juego.
+
 ## Fase 1 — Arquitectura escrita
 
 Tres documentos, como en TSW6, que el usuario aprueba antes de escribir código:

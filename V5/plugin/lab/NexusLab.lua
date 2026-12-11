@@ -1,0 +1,303 @@
+-- NexusLab — plugin de laboratorio de Nexus V5 (Fase L). Train Simulator Classic, Lua 5.0.2.
+--
+-- Mide lo que no sabemos (V5/plan/investigaciones R-01, R-02, R-03, R-04, R-06, R-07):
+--   * escribe un ciclo por cada `cada` frames en plugins/NexusLab_ciclo.txt (una línea
+--     clave:valor separada por |, como GetData.txt de V4);
+--   * lee plugins/NexusLab_config.txt (frecuencia, modo de escritura, cuántos carteles y señales);
+--   * aplica plugins/NexusLab_orden.txt solo si es de esta sesión, no ha caducado y es nueva, y
+--     devuelve el eco en el ciclo. Nunca hace falta borrarla: una orden vieja no hace nada.
+--
+-- Reglas de Lua 5.0 (luac -p de RailWorks): sin % ni #; string.gfind, table.getn, math.mod.
+-- Todo con pcall: un fallo se escribe en plugins/NexusLab_error.txt y no para el juego.
+-- Funciones globales con prefijo Lab_ (por si el juego carga varios plugins en el mismo estado).
+
+LAB_BUILD = "20261211a"
+LAB_CONTRATO = "lab-1"
+
+LAB_F_CICLO = "plugins/NexusLab_ciclo.txt"
+LAB_F_TMP = "plugins/NexusLab_ciclo.tmp"
+LAB_F_CONFIG = "plugins/NexusLab_config.txt"
+LAB_F_ORDEN = "plugins/NexusLab_orden.txt"
+LAB_F_ERROR = "plugins/NexusLab_error.txt"
+LAB_F_SALUDO = "plugins/NexusLab_saludo.txt"
+
+-- Mandos que se buscan en cada tren (los de V4 y algunos más). Los que existen salen en el
+-- saludo con su mínimo y máximo, y su valor en cada ciclo (prefijo c_).
+LAB_MANDOS = {
+	"ThrottleAndBrake", "Regulator", "Throttle", "SimpleThrottle", "VirtualThrottle",
+	"TrainBrakeControl", "VirtualBrake", "EngineBrakeControl", "DynamicBrake", "VirtualDynamicBrake",
+	"EmergencyBrake", "VirtualEmergencyBrake", "Reverser", "UserVirtualReverser",
+	"TrainBrakeCylinderPressureBAR", "TrainBrakeCylinderPressurePSI", "BrakeCylinderPressureBAR",
+	"BrakeCylinderPressurePSI", "BrakePipePressureBAR", "BrakePipePressurePSI",
+	"AirBrakePipePressurePSI", "MainReservoirPressureBAR", "MainReservoirPressurePSI",
+	"MainResPressurePSI", "EqualisingReservoirPressureBAR", "EqReservoirPressurePSI",
+	"EqualisingReservoirPressurePSI", "Ammeter", "TractiveEffort", "Effort",
+	"SpeedometerMPH", "SpeedometerKPH", "AWS", "AWSWarnCount", "AWSReset", "AWSResetButton",
+	"DVDAlarm", "VigilAlarm", "DSD", "DRA", "Sander", "DoorsOpenCloseLeft", "DoorsOpenCloseRight",
+	"DoorInterlock", "Startup", "PantographControl", "Headlights", "Horn", "Wipers",
+	"ActiveCab", "CabEnd", "CabEndWithKey", "DriverCab", "LeadingCab",
+}
+
+gLab = {
+	frames = 0, seq = 0, sesion = nil,
+	cada = 5, escritura = "directo", carteles = 5, senales = 4, mandos = 1,
+	ultimaConfig = -1000, ultimaSimt = 0, ms = 0, renameOk = -1,
+	ordenSeq = -1, ordenT = -1, ordenN = 0, ordenRechazo = "", rechazoSeq = -1,
+	existentes = nil, rvSaludo = nil, inicio = 1,
+}
+
+-- os.clock puede no existir en el Lua del juego: entonces los tiempos salen a 0.
+function Lab_reloj()
+	if os and os.clock then return os.clock() end
+	return 0
+end
+
+function Lab_num(x, fmt)
+	local n = tonumber(x)
+	if n == nil then return "nil" end
+	if n ~= n then return "nan" end
+	return string.format(fmt or "%.4f", n)
+end
+
+function Lab_txt(x)
+	if x == nil then return "nil" end
+	local s = tostring(x)
+	s = string.gsub(s, "|", "/")
+	s = string.gsub(s, "\n", " ")
+	return s
+end
+
+function Lab_error(donde, err)
+	local f = io.open(LAB_F_ERROR, "w")
+	if f then
+		f:write("build:" .. LAB_BUILD .. "|seq:" .. gLab.seq .. "|donde:" .. donde .. "|error:" .. Lab_txt(err))
+		f:close()
+	end
+end
+
+-- Lee clave:valor por línea. Devuelve una tabla (o nil si no existe el fichero).
+function Lab_leerPares(ruta)
+	local f = io.open(ruta, "r")
+	if not f then return nil end
+	local texto = f:read("*a")
+	f:close()
+	local t = {}
+	for parte in string.gfind(texto or "", "[^|\n\r]+") do
+		local _, _, k, v = string.find(parte, "^([^:]+):(.*)$")
+		if k then t[k] = v end
+	end
+	return t
+end
+
+function Lab_leerConfig(simt)
+	if simt - gLab.ultimaConfig < 2 and simt >= gLab.ultimaConfig then return end
+	gLab.ultimaConfig = simt
+	local c = Lab_leerPares(LAB_F_CONFIG)
+	if not c then return end
+	local n = tonumber(c.cada)
+	if n and n >= 1 and n <= 60 then gLab.cada = math.floor(n) end
+	if c.escritura == "directo" or c.escritura == "rename" then gLab.escritura = c.escritura end
+	n = tonumber(c.carteles)
+	if n and n >= 0 and n <= 10 then gLab.carteles = math.floor(n) end
+	n = tonumber(c.senales)
+	if n and n >= 0 and n <= 10 then gLab.senales = math.floor(n) end
+	n = tonumber(c.mandos)
+	if n then gLab.mandos = n end
+end
+
+function Lab_existe(nombre)
+	local ok, r = pcall(Call, "ControlExists", nombre, 0)
+	return ok and r == 1
+end
+
+-- Una vez por tren (o si cambia el RV): qué mandos existen, con mínimo y máximo, al saludo.
+function Lab_saludo(rv)
+	gLab.existentes = {}
+	local linea = "lab:NexusLab|contrato:" .. LAB_CONTRATO .. "|build:" .. LAB_BUILD ..
+		"|sesion:" .. gLab.sesion .. "|rv:" .. Lab_txt(rv)
+	for i = 1, table.getn(LAB_MANDOS) do
+		local nombre = LAB_MANDOS[i]
+		if Lab_existe(nombre) then
+			table.insert(gLab.existentes, nombre)
+			local ok1, mn = pcall(Call, "GetControlMinimum", nombre, 0)
+			local ok2, mx = pcall(Call, "GetControlMaximum", nombre, 0)
+			if not ok1 then mn = nil end
+			if not ok2 then mx = nil end
+			linea = linea .. "|m_" .. nombre .. ":" .. Lab_num(mn) .. "/" .. Lab_num(mx)
+		end
+	end
+	local f = io.open(LAB_F_SALUDO, "w")
+	if f then f:write(linea) f:close() end
+	gLab.rvSaludo = rv
+end
+
+-- Una orden rechazada se dice con su número, para no confundirla con otra (R-02).
+function Lab_rechazar(seq, motivo)
+	gLab.ordenRechazo = motivo
+	gLab.rechazoSeq = seq
+end
+
+function Lab_aplicarOrden(simt)
+	local o = Lab_leerPares(LAB_F_ORDEN)
+	if not o then return end
+	local seq = tonumber(o.seq)
+	if seq == nil or seq == gLab.ordenSeq then return end
+	if o.sesion ~= gLab.sesion then Lab_rechazar(seq, "sesion") return end
+	local caduca = tonumber(o.caduca)
+	if caduca == nil or simt > caduca then Lab_rechazar(seq, "caducada") return end
+	if seq < gLab.ordenSeq then Lab_rechazar(seq, "vieja") return end
+	local n = 0
+	for k, v in pairs(o) do
+		if k ~= "seq" and k ~= "sesion" and k ~= "caduca" then
+			local valor = tonumber(v)
+			if valor ~= nil and Lab_existe(k) then
+				Call("SetControlValue", k, 0, valor)
+				n = n + 1
+			end
+		end
+	end
+	gLab.ordenSeq = seq
+	gLab.ordenT = simt
+	gLab.ordenN = n
+	gLab.ordenRechazo = ""
+end
+
+function Lab_carteles()
+	local s = ""
+	local okc, via, senal = pcall(Call, "GetCurrentSpeedLimit", 1)
+	if okc then s = s .. "|lim_via:" .. Lab_num(via) .. "|lim_senal:" .. Lab_num(senal) end
+	local desde = 0.01
+	for i = 1, gLab.carteles do
+		local ok, t, v, d = pcall(Call, "GetNextSpeedLimit", 0, desde)
+		if not ok or t == nil or tonumber(t) == -1 then break end
+		s = s .. "|l" .. i .. "_t:" .. Lab_num(t, "%d") .. "|l" .. i .. "_v:" .. Lab_num(v) ..
+			"|l" .. i .. "_d:" .. Lab_num(d, "%.1f")
+		local dn = tonumber(d)
+		if dn == nil then break end
+		desde = dn + 0.1
+	end
+	-- El cartel de detrás (para la cola del tren, R-06).
+	local okb, tb, vb, db = pcall(Call, "GetNextSpeedLimit", 1, 0.01)
+	if okb and tb ~= nil then
+		s = s .. "|latras_t:" .. Lab_num(tb, "%d") .. "|latras_v:" .. Lab_num(vb) .. "|latras_d:" .. Lab_num(db, "%.1f")
+	end
+	return s
+end
+
+function Lab_senales()
+	local s = ""
+	local desde = 0
+	for i = 1, gLab.senales do
+		local ok, r, e, d, p = pcall(Call, "GetNextRestrictiveSignal", 0, desde, 10000)
+		if not ok then s = s .. "|s" .. i .. "_error:1" break end
+		s = s .. "|s" .. i .. "_r:" .. Lab_num(r, "%d") .. "|s" .. i .. "_e:" .. Lab_num(e, "%d") ..
+			"|s" .. i .. "_d:" .. Lab_num(d, "%.1f") .. "|s" .. i .. "_p:" .. Lab_num(p, "%d")
+		local dn = tonumber(d)
+		if r == nil or tonumber(r) == nil or tonumber(r) <= 0 or dn == nil then break end
+		desde = dn + 1
+	end
+	return s
+end
+
+function Lab_ciclo()
+	local t0 = Lab_reloj()
+	local simt = tonumber(Call("GetSimulationTime", 0)) or 0
+	if gLab.sesion == nil then
+		gLab.sesion = tostring(os.time()) .. "-" .. string.format("%d", math.floor(math.mod(t0 * 1000, 100000)))
+	end
+	gLab.seq = gLab.seq + 1
+	Lab_leerConfig(simt)
+
+	local d = "lab:NexusLab|contrato:" .. LAB_CONTRATO .. "|build:" .. LAB_BUILD ..
+		"|sesion:" .. gLab.sesion .. "|seq:" .. gLab.seq ..
+		"|cada:" .. gLab.cada .. "|frames:" .. gLab.frames ..
+		"|ms_prev:" .. Lab_num(gLab.ms, "%.2f") .. "|escritura:" .. gLab.escritura ..
+		"|rename_ok:" .. gLab.renameOk
+
+	local okk, llave = pcall(Call, "GetIsEngineWithKey")
+	d = d .. "|llave:" .. Lab_num(llave, "%d")
+	if okk and llave == 1 then
+		local rv = Call("GetRVNumber")
+		if gLab.existentes == nil or rv ~= gLab.rvSaludo then Lab_saludo(rv) end
+		Lab_aplicarOrden(simt)
+
+		local nx, ny, nz = Call("getNearPosition")
+		local okf, f1, f2, f3, f4, f5, f6 = pcall(Call, "getFarPosition")
+		local okh, hora = pcall(SysCall, "ScenarioManager:GetTimeOfDay")
+		d = d .. "|rv:" .. Lab_txt(rv) ..
+			"|v:" .. Lab_num(Call("GetSpeed")) ..
+			"|acel:" .. Lab_num(Call("GetAcceleration")) ..
+			"|grad:" .. Lab_num(Call("GetGradient")) ..
+			"|curv:" .. Lab_num(Call("GetCurvature"), "%.6f") ..
+			"|masa:" .. Lab_num(Call("GetConsistTotalMass"), "%.1f") ..
+			"|long:" .. Lab_num(Call("GetConsistLength"), "%.1f") ..
+			"|tipo:" .. Lab_num(Call("GetConsistType"), "%d") ..
+			"|nx:" .. Lab_num(nx, "%.3f") .. "|ny:" .. Lab_num(ny, "%.3f") .. "|nz:" .. Lab_num(nz, "%.3f")
+		if okh then d = d .. "|hora:" .. Lab_num(hora, "%.2f") end
+		if okf then
+			d = d .. "|far:" .. Lab_num(f1) .. "/" .. Lab_num(f2) .. "/" .. Lab_num(f3) .. "/" ..
+				Lab_num(f4) .. "/" .. Lab_num(f5) .. "/" .. Lab_num(f6)
+		else
+			d = d .. "|far:error"
+		end
+		local oke, en, ed, el = pcall(Call, "GetNextStation", 0)
+		d = d .. "|est_ok:" .. (oke and "1" or "0") .. "|est_n:" .. Lab_txt(en) ..
+			"|est_d:" .. Lab_num(ed, "%.1f") .. "|est_l:" .. Lab_num(el, "%.1f")
+
+		d = d .. Lab_carteles() .. Lab_senales()
+
+		if gLab.mandos == 1 then
+			local tm = Lab_reloj()
+			for i = 1, table.getn(gLab.existentes) do
+				local nombre = gLab.existentes[i]
+				local okv, val = pcall(Call, "GetControlValue", nombre, 0)
+				if okv then d = d .. "|c_" .. nombre .. ":" .. Lab_num(val) end
+			end
+			d = d .. "|ms_mandos:" .. Lab_num((Lab_reloj() - tm) * 1000, "%.2f")
+		end
+		d = d .. "|orden_seq:" .. string.format("%d", gLab.ordenSeq) .. "|orden_t:" .. Lab_num(gLab.ordenT, "%.2f") ..
+			"|orden_n:" .. gLab.ordenN .. "|orden_rechazo:" .. gLab.ordenRechazo ..
+			"|orden_rech_seq:" .. string.format("%d", gLab.rechazoSeq)
+	end
+	d = d .. "|simt:" .. string.format("%.3f", simt)
+
+	Lab_escribir(d)
+	gLab.ms = (Lab_reloj() - t0) * 1000
+	gLab.ultimaSimt = simt
+end
+
+function Lab_escribir(d)
+	if gLab.escritura == "rename" then
+		local f = io.open(LAB_F_TMP, "w")
+		if not f then return end
+		f:write(d)
+		f:close()
+		os.remove(LAB_F_CICLO)
+		local ok = os.rename(LAB_F_TMP, LAB_F_CICLO)
+		if ok then gLab.renameOk = 1 else gLab.renameOk = 0 end
+	else
+		local f = io.open(LAB_F_CICLO, "w")
+		if f then
+			f:write(d)
+			f:close()
+		end
+	end
+end
+
+function Update(frameDeltaTime)
+	local ok, err = pcall(Lab_update)
+	if not ok then Lab_error("Update", err) end
+end
+
+function Lab_update()
+	if gLab.inicio == 1 then
+		-- Al arrancar: nada de la sesión anterior puede aplicarse (la orden lleva sesión).
+		os.remove(LAB_F_ERROR)
+		gLab.inicio = 0
+	end
+	gLab.frames = gLab.frames + 1
+	if gLab.frames >= gLab.cada then
+		Lab_ciclo()
+		gLab.frames = 0
+	end
+end

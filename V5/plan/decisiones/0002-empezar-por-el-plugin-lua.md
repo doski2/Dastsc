@@ -1,6 +1,6 @@
 # 0002 — Empezar por el plugin Lua (laboratorio) y su contrato
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada (2026-12-11, usuario: «ok a todas las preguntas»; [0003](0003-cierre-de-la-fase-0.md))
 - **Fecha:** 2026-12-11
 - **Pregunta de origen:** PREGUNTAS § C.1
 - **Investigaciones relacionadas:** R-01, R-02, R-03, R-04, R-06
@@ -25,7 +25,7 @@
 
 ## Decisión
 
-Pendiente del usuario. Propuesta: opción 2.
+**Aceptada (2026-12-11): opción 2.**
 
 ## Consecuencias
 

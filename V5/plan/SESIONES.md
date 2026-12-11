@@ -6,16 +6,61 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-1. **Leer** [LO_QUE_SABEMOS.md](LO_QUE_SABEMOS.md) (10 min) y contestar [PREGUNTAS.md](PREGUNTAS.md)
-   § A, B y C. Vale «ok a todas» o «ok salvo…».
-2. Con A.1 y C.1 contestadas, pasar 0001 y 0002 a `Aceptada`.
-3. **Sin juego** (se puede empezar ya): R-05 (limpiar `brake_events.json` y ver qué logs hay), R-03
-   (`serz.exe` sobre el blueprint de la 323) y R-01 punto 4 (de dónde sale `scenarios.db`).
-4. **Con juego**, cuando esté el plugin de lab: la primera sesión de la Fase L en Cross City.
+Primera sesión de lab **con juego** (Fase L). Todo se ejecuta desde `V5/`; las órdenes, solo con el
+tren parado.
 
-Ojo: en `RailWorks\plugins\` sigue `NexusApplyCommands.flag` de la sesión de V4 del 2026-12-11. Si
-los mandos no responden al jugador sin Nexus abierto, borrarlo (el Lua lo purga al cargar un
-escenario nuevo).
+1. `powershell -ExecutionPolicy Bypass -File herramientas\lab_instalar.ps1 -Modo lab`. Sustituye
+   el Lua de V4 por NexusLab y guarda una copia en `datos/plugin_respaldo/`. Para la prueba de R-02
+   «¿carga el juego cualquier `.lua`?», usar antes `-Modo aparte`: si aparece
+   `plugins\NexusLab_ciclo.txt` con V4 instalado, sí lo carga.
+2. Abrir un escenario de la 323 en Cross City (por ejemplo «2. [323] Morning Rush Hour», que ya
+   está analizado: empieza a 60 m de Four Oaks Platform 3).
+3. En dos terminales: `uv run python -m nexus5.lab.captura --nota "323 Four Oaks"` y
+   `uv run python -m nexus5.lab.panel` (abrir <http://127.0.0.1:8766>).
+4. Parado: `uv run python -m nexus5.lab.dll --posicion` (catálogo, R-03) y
+   `uv run python -m nexus5.lab.orden ThrottleAndBrake=-0.5` (eco y latencia, R-02). Repetir la
+   captura con `--escritura rename` y con `--cada 1`.
+5. Conducir a mano hasta 2 o 3 paradas, anotando la distancia del HUD a 1 000, 500, 200 y 50 m
+   (R-01). Pasar una cadena de carteles (R-06) y hacer un tramo en deriva en subida y bajada (R-04).
+6. Con el juego abierto: buscar `CurrentSave*` en la carpeta del escenario y en `Content\` (R-01,
+   vía A).
+7. `uv run python -m nexus5.lab.resumen datos\lab\<fichero>.jsonl` y apuntar las cifras en R-01,
+   R-02, R-04 y R-06.
+8. Volver a V4: `herramientas\lab_instalar.ps1 -Modo v4` (y `-Modo estado` para comprobarlo).
+
+Sin juego queda: R-03 con el Acela y el ICE T (`blueprint --muescas`; ¿están sueltos o dentro de
+un `.ap`?) y comparar con lo que saca `dll`.
+
+---
+
+## 2026-12-11 (2) — Fase 0 cerrada; herramientas de la Fase L (sin juego)
+
+El usuario respondió «ok a todas las preguntas, empieza con la fase L».
+
+**Hecho:**
+
+- Fase 0: ADR 0001 y 0002 aceptadas, y nueva [0003](decisiones/0003-cierre-de-la-fase-0.md) con
+  las respuestas A.1–G.2.
+- C.3 en V4 (excepción aceptada): la rotación de logs pasa a 200 sesiones (la UI lista 20). Se
+  apartaron las 106 frenadas de prueba de `brake_events.json` (quedan 285; hay copia). Los 213 tests
+  del backend pasan.
+- Historia de R-01 recuperada de git: V3 ya tuvo `scenario_index.py`, que leía `Tracks.bin` con
+  serz y adivinaba el tile por la entidad más cercana. Se actualizaron J9, J10, J20 y J22.
+- Plugin `plugin/lab/NexusLab.lua` (contrato `lab-1`, pasa `luac -p`) y el instalador
+  `herramientas/lab_instalar.ps1`.
+- Paquete `nexus5.lab`: contrato, rutas, captura, orden, posición (seguidor de tile), resumen,
+  escenario, dll, blueprint, frenadas_v4 y panel. Pasan ruff, pyright estricto y 30 tests (el
+  plugin se prueba con lupa y un `Call` falso).
+- **R-01:** en «Morning Rush Hour» la posición inicial del escenario (`cFarMatrix`) cae a 60 m del
+  marcador de Four Oaks Platform 3 de `scenarios.db`. Escenario y ruta usan las mismas coordenadas,
+  así que se puede seguir el tile desde el inicio sin adivinarlo.
+- **R-03:** el blueprint del motor de la 323 trae las muescas con su valor (`ThrottleAndBrake`:
+  Brake 3 = −0,75 … Power 4 = 1). El juego usa `Simulation\t\Class 323 Engine Simulation.bin`, y
+  el `.xml` suelto de `Simulation\` (de junio de 2026) **no** coincide con él.
+- Con el juego cerrado no hay ningún `CurrentSave` en disco. El `.flag` huérfano de V4 ya no está en
+  `plugins\`.
+
+**No hecho:** todo lo que necesita el juego (lista de arriba). Nada confirmado en git.
 
 ---
 

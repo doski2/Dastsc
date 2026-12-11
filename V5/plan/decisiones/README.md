@@ -5,5 +5,6 @@ Una decisión = un archivo numerado, con la [plantilla](0000-plantilla.md). Una 
 
 | Nº | Título | Estado |
 | --- | --- | --- |
-| [0001](0001-desde-cero-con-v4-como-oraculo.md) | Base nueva desde cero usando V4 como oráculo | Propuesta |
-| [0002](0002-empezar-por-el-plugin-lua.md) | Empezar por el plugin Lua (laboratorio) y su contrato | Propuesta |
+| [0001](0001-desde-cero-con-v4-como-oraculo.md) | Base nueva desde cero usando V4 como oráculo | Aceptada |
+| [0002](0002-empezar-por-el-plugin-lua.md) | Empezar por el plugin Lua (laboratorio) y su contrato | Aceptada |
+| [0003](0003-cierre-de-la-fase-0.md) | Cierre de la Fase 0: respuestas a PREGUNTAS A–G | Aceptada |

@@ -48,7 +48,7 @@ Guía detallada módulo frenado:
 ## Logs automáticos de sesión V4
 
 Cada vez que abres Nexus V4 con el backend activo se guarda un log en `logs/nexus-v4/`
-(rotación: **últimos 5**). Incluye telemetría, plan del agente, comandos y acks.
+(rotación: **últimos 200**; la UI lista los 20 más recientes). Incluye telemetría, plan del agente, comandos y acks.
 
 - Descarga desde **Config → Logs de sesión** en la UI, o copia `logs/nexus-v4/session_*.json`.
 - Pásale el JSON al asistente para análisis comparativo entre sesiones.
