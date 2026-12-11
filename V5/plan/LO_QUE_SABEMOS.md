@@ -1,0 +1,122 @@
+# Lo que ya sabemos
+
+Inventario de partida para V5 (2026-12-11). Cada punto lleva su evidencia:
+
+- **FACT**: comprobado (código, fichero, medida o prueba).
+- **INFERENCE**: razonamiento, falta comprobarlo.
+- **UNKNOWN**: no se sabe; abre o apunta a una investigación (R-xx).
+
+---
+
+## 1. El juego: Train Simulator Classic (TSC)
+
+### 1.1 El plugin Lua
+
+| # | Qué | Evidencia |
+| --- | --- | --- |
+| J1 | El Lua de TSC es **Lua 5.0.2**. No hay `%` (módulo), ni `#` (longitud), ni `string.gmatch` (se usa `string.gfind`). | FACT: `RailWorks\luac.exe -v` y `luac -p` (2026-12-11): `x % 2` → «`end' expected near `%'»; `#t` → «unexpected symbol near `#'». |
+| J2 | Por J1, la regresión de junio (sin telemetría tras un refactor) se explica mejor por sintaxis de 5.1 que por `local function`, que en 5.0 es válido. | INFERENCE (la guía IPC culpa a `local function`; no se probó con `luac`). |
+| J3 | `RailWorks\luac.exe -p` comprueba la sintaxis **sin abrir el juego**. El script actual de V4 pasa. | FACT (2026-12-11). |
+| J4 | El plugin corre en `Update()` cada frame; V4 escribe 1 de cada 5 frames (`delay = 5`): la frecuencia depende de los FPS. | FACT (código). La frecuencia real: UNKNOWN (R-02). |
+| J5 | Solo trabaja con el jugador en una cabina con llave (`GetIsEngineWithKey() == 1`). En menú o pausa no escribe. | FACT (código, guía IPC). |
+| J6 | `SetControlTargetValue` bloquea la palanca del jugador hasta reiniciar el escenario; `SetControlValue` no. | FACT (guía IPC § 3.2, probado en el juego). |
+| J7 | `GetNextSpeedLimit(dir, minDist)` se puede llamar en bucle para ver varios carteles (V4 saca 2). Con una señal en rojo devuelve velocidades imposibles (200006 o inf). | FACT (código y comentarios del Lua v12). |
+| J8 | `GetNextRestrictiveSignal(0, 0, 10000)` da estado básico, distancia y estado «pro» (UK: doble amarillo, destellos). | FACT (código). Lista de varias señales: UNKNOWN (R-06). |
+| J9 | `GetNextStation` **no funciona en el plugin global** (ni Quick Drive ni Carrera); solo en scripts de escenario. `StationDistance` llega a `-1`. | FACT (probado el 13-abr-2026, doc borrado recuperado de git: ver R-01; `GetData.txt` del 2026-12-11). |
+| J10 | `getFarPosition` da 0 (323 en Cross City, abril; y el tren del 2026-12-11). `NX/NZ` son posición **local al tile**: se reinician cada 1 024 m. | FACT (R-01). Reconstruir la posición absoluta: R-01. |
+| J11 | `GetData.txt` se escribe con `io.open("w")`: no es atómico. V4 lo resolvió en Python validando que la línea acabe en `SimulationTime:<n>.<2 decimales>`. | FACT (F6). Si `os.rename` existe en el Lua del juego: UNKNOWN (R-02). |
+| J12 | `Gradient` llega en ‰ con un signo que depende del tren y de la cabina; V4 acabó con un **botón manual** + / −. | FACT (arquitectura V4 § 4.5). Calibrarlo solo: R-04. |
+| J13 | Hay `Mass`, `TrainLength`, `ConsistType`, presiones (BC/BP/MR/ER) y esfuerzo (`TractiveEffort` / `Effort`); los nombres de los mandos cambian por tren. | FACT (Lua v12, METRICAS § 3). |
+
+### 1.2 RailDriver64.dll
+
+| # | Qué | Evidencia |
+| --- | --- | --- |
+| J14 | `GetLocoName()` identifica el tren mejor que el `LocoName` de Lua; V4 lo usa para elegir el perfil. | FACT (comparativa, `profile_auto.py`). |
+| J15 | `GetControllerList()` da los mandos de la cabina activa y `GetControllerValue(id, 1/2)` su mínimo y máximo. Los índices cambian por tren. | FACT (comparativa § 4, POC). |
+| J16 | Los índices virtuales 400–408 dan latitud, longitud, combustible, gradiente, rumbo, hora y túnel. V4 no los usa. | FACT (comparativa § 4). Precisión de lat/lon: UNKNOWN (R-01). |
+| J17 | Las llamadas a la DLL son síncronas (ctypes): en V4 bloqueaban el bucle async (F15). | FACT. |
+
+### 1.3 Los ficheros del juego
+
+| # | Qué | Evidencia |
+| --- | --- | --- |
+| J18 | `RailWorks\serz.exe` convierte los `.bin` (escenarios, blueprints, vías) a XML y vuelta. | FACT (está instalado). Qué se saca de cada `.bin`: R-01, R-03. |
+| J19 | `ScenarioProperties.xml` trae `TemplateStartDestMapping` con `DestinationDistance` (metros por vía desde el origen) y lat/lon. | FACT (`scripts/poc/route-distance-poc.py`). |
+| J20 | `backend/data/scenarios.db` indexa **512 escenarios, 1 457 paradas** (113 con posición `entity_x/z`) y 234 entidades de ruta. La generaba `scenario_index.py` de V3 (878 líneas, borrado en junio, recuperable de git en `5ff489c^`). | FACT (2026-12-11). Fiabilidad de las posiciones: R-01. |
+| J21 | Hay 45 rutas en `Content\Routes` y contenido de DTG, Kuju, RSC, Thomson, EisenbahnwerkRW y GermanRailRoadsRW. | FACT. |
+| J22 | En marzo se describió `CurrentSave.xml` como autoguardado del motor cada ~1,5 s (odómetro exacto, parada activa, llegadas reales). Hoy no hay ningún `CurrentSave` en disco con el juego cerrado. | FACT (doc de marzo y búsqueda del 2026-12-11). Si existe durante la partida: UNKNOWN (R-01). |
+
+---
+
+## 2. Lo que enseñó V4
+
+### 2.1 Lo que funciona y hay que conservar
+
+| # | Qué | Evidencia |
+| --- | --- | --- |
+| V1 | ARM y AUTO de frenado mandan muescas reales por `SendCommand.txt` (323, 350, 390, Acela, ICE T). | FACT (validado en el juego, arquitectura V4 § 8). |
+| V2 | Soltar el freno necesita a veces **varias líneas** (ICE T: `SimpleThrottle:0`, `VirtualBrake:0`, `TrainBrakeControl:0`). | FACT (guía IPC § 3.2). |
+| V3 | La deceleración por muesca depende de la **velocidad** (Acela: dinámico arriba, aire abajo); por eso V4 aprende por bandas alta/media/baja. | FACT (P3.7, `TIPOS_DE_FRENOS.md`). |
+| V4 | Hay **391 frenadas reales** en `backend/data/brake_events.json`: 323 (227), Acela (46), 350 (40), 377 (38), 390 (19), ICE T (17). Unas 105 están contaminadas por tests (`loco` vacío, `DETECTING...`, `test_post_fix`). | FACT (2026-12-11). |
+| V5 | Golden tests de `planBrake` contra V3 y 213 + 184 tests en verde. | FACT (PENDIENTES.md). |
+| V6 | Tipos de freno vistos: combinado (323, 375, 450), aire separado (BR189, Class 66), EP (390), PZB/LZB (BR442), separado tracción/freno (Acela, ICE T). | FACT (`TIPOS_DE_FRENOS.md`). |
+
+### 2.2 Lo que falló y por qué (para no repetirlo)
+
+| # | Problema | Causa | Qué hace V5 |
+| --- | --- | --- | --- |
+| P1 | **Distancia a la parada**: depende del OCR del HUD (anclas, correcciones, rechazos, deriva del odómetro, botón «Anclar OCR»). Es el subsistema más grande (`station_distance.py` 576 líneas + `ocr_hud.py` 358) y el más frágil. | J9: el juego no la da en Lua. | Investigarla de raíz antes de escribir nada (R-01). El OCR queda como respaldo. |
+| P2 | En la sesión del 2026-12-11 (Washington–Baltimore, AUTO) `distanceM` fue `-1` **todo el trayecto** tras salir de Baltimore: sin plan de parada. | El ancla OCR solo se toma con las puertas o parado ≥ 5 s. | Ídem P1. |
+| P3 | **Lógica duplicada**: AUTO decide en el navegador (`useAutoCommand`) o en el backend (`auto_loop` + sidecar Node + `autoCommandDispatch.ts`). Muchos fallos F1–F25 viven en las costuras (sidecar, WS, reconexión). | Tres lenguajes y dos procesos en el bucle de control. | Un proceso Python decide; el panel solo lee (principio 6). |
+| P4 | **Mandos repetidos**: el 2026-12-11 salieron **303 mandos en 11 min**; «Mantener freno en andén» se reenviaba cada 0,5 s (120 veces), y «Aplicar B3» 131 veces. | El reenvío (reassert 500 ms) se repite mientras el juego no refleja el mando como espera el agente. | Orden con número y eco del plugin: se reenvía solo si el plugin no la ha aplicado (R-02). |
+| P5 | **Mandos huérfanos**: `SendCommand.txt` o `NexusApplyCommands.flag` que quedan de una sesión bloquean al jugador. El 2026-12-11 el `.flag` seguía en `plugins\` después de cerrar. | El permiso para mandar es un fichero que alguien tiene que borrar. | Las órdenes caducan por tiempo del juego (principio 7). |
+| P6 | **Cadenas de carteles y estación cerca de un cartel** (90→75→25; estación a < 350 m) necesitaron reglas especiales (`cluster`, prioridad Señal → Límite → Estación). | Se elige **un** objetivo por prioridad. | Árbitro por **deceleración necesaria** (TSW6 V3, A1): cada objetivo pide la suya y manda la mayor. Las cadenas salen solas. |
+| P7 | **Signo del gradiente** por botón manual. | J12. | Calibración automática (R-04). |
+| P8 | **Perfiles**: 107 JSON en `profiles/` + 2 en `profiles/nexus/trains/`, con herencia (`extends`), géneros y variantes duplicadas (`br442_mapper_expertt`, `_stopgoo`). F1/F2 eran perfiles mal resueltos. | Escritos a mano, sin esquema. | Carpeta por tren generada por herramientas + esquema JSON (R-03). |
+| P9 | **Logs**: solo se guardan los 5 últimos; el JSON lleva `indent=2` (8,3 MB, 334 000 líneas en 13 min); el log de hoy empieza con un tick de **datos de prueba** (Class 323, «Ashford», 67 mph) y con `session_start` y `session_end` duplicados. | Log pensado para depurar, no como activo. | Dos logs JSONL enlazados por número de ciclo (TSW6), sin rotación destructiva (principio 8). |
+| P10 | **Tren acoplado** (350 doble): paró 300 m antes. | INFERENCE: masa/longitud no entran en el plan; stats de unidad simple. | El modelo de frenado usa la formación (R-07). |
+| P11 | `brake_events.json` mezcla frenadas de tests con las del juego. | Los tests escriben en el fichero real. | Los tests no tocan datos reales (directorio temporal siempre). |
+
+### 2.3 Tamaño de V4 (para comparar)
+
+FACT (2026-12-11): backend Python 7 778 líneas con tests; TypeScript (kernel, agente, UI) 10 847 con
+tests; Lua 518. Tres `package.json`, un `requirements.txt`, sidecar Node lanzado desde Python.
+
+---
+
+## 3. Lo que enseñó TSW6 V3 (aplicable aquí)
+
+FACT salvo indicado (`C:\Users\doski\TSW6\V3\plan\`, 2026-12-05 a 2026-12-09).
+
+| # | Lección | Dónde |
+| --- | --- | --- |
+| T1 | **Laboratorio primero**: un mod que lee todo + un panel para ver los datos antes de cerrar la arquitectura. Cambió decisiones (0005, 0006). | PLAN Fase L |
+| T2 | **Oráculo por resultados y episodios**, no por paridad tick a tick: el replay del sistema viejo no era lo que hizo en el juego. | ADR 0008 |
+| T3 | **Núcleo puro** `paso(memoria, lectura, piezas) → (memoria', orden, traza)`: permite replay y simulador. | arquitectura.md § 1 |
+| T4 | **Árbitro por deceleración necesaria** con histéresis, techo y modos. | arquitectura.md A1 |
+| T5 | **Simulador de bucle cerrado** con `fisica.json` medida: 144/144 paradas a ±2 m en 46 episodios, 0,78 m/s² de máximo (V2: 1,62) y 0 emergencias (V2: 5) antes de tocar el juego. | Fase 3 |
+| T6 | **El plugin cruza las muescas** reaplicando la orden; Python usa `muescas.json` leídas del juego. | ADR 0009 |
+| T7 | **Contrato versionado** con el mod (saludo, catálogo, config, ciclo, orden, confirmación). | contrato-mod.md |
+| T8 | En vivo, por pasos: **solo mirando** → informe y replay → **mandar** (F8 para parar) → **el jugador toma la palanca** (cede y vuelve) → medir → panel. | Fase 5, ADR 0011 |
+| T9 | **Dos logs** (conducción 1/s; técnico por ciclo) enlazados por `seq`, y un **panel HTML solo de lectura** en la segunda pantalla. | ADR 0007 enmienda |
+| T10 | **Pausa** detectada por física congelada y hora del juego quieta: el núcleo no decide en pausa. | arquitectura.md § 3.2 |
+| T11 | Configuración por capas (servicio → formación → tren → ruta → usuario) con esquemas JSON. | estructura.md § 5 |
+| T12 | Herramientas de mantenimiento: ruff, pyright, pytest, `import-linter` (capas), límites de lo que crece, `uv.lock`, CI en Linux y Windows. | mantenimiento.md |
+| T13 | Lo que no funcionó a la primera: adelantar el segundo tren antes de ver el primero en el juego (se cambió el orden); datos del HUD que llegan vacíos (R-16). | PLAN Fase 4/5, R-16 |
+| T14 | Lo que en TSW6 V3 no depende del juego ocupa unas 3 900 de sus 8 800 líneas: `nucleo` 1 307, `politicas` 270, `mando` 241, `simulador` 651, `panel` 721, `config` 668. Los adaptadores del mod (1 020) y casi todas las herramientas (3 257) son de TSW6. Tests: 4 527 líneas. | FACT (cuenta del 2026-12-11). Cuánto de `nucleo` es independiente de verdad: revisar en D.2. |
+
+---
+
+## 4. Lo que no sabemos (resumen)
+
+Cada punto tiene su investigación en [investigaciones/](investigaciones/README.md):
+
+1. Cómo saber la distancia a la parada sin OCR (R-01).
+2. Qué permite el Lua 5.0 del juego para un contrato fiable: frecuencia, `os.rename`, eco de órdenes (R-02).
+3. Cómo sacar mandos, muescas y rangos de cada tren sin escribirlos a mano (R-03).
+4. Cómo saber el signo del gradiente sin botón (R-04).
+5. Cuánto vale V4 como oráculo con tan pocos logs (R-05).
+6. Cuántos carteles y señales se pueden ver por delante (R-06).
+7. Qué modelo de frenado basta para cada tipo de freno, y cómo entra la formación (R-07).
+8. Qué sistemas de seguridad hay que respetar en la v1 (AWS, TPWS, DSD, PZB…) (R-08).

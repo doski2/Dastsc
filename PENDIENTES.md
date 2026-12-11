@@ -34,7 +34,23 @@ simulador.
 
 ### Decisiones
 
-- [ ] ¿Se levanta la regla de "solo depurar"?
+- [ ] ¿Se levanta la regla de "solo depurar"? Propuesta (2026-12-11): **no**; V4 queda congelado
+      como oráculo y lo nuevo va a **Nexus V5** (plan en [V5/plan/](V5/plan/README.md), empezar por
+      `LO_QUE_SABEMOS.md` y `PREGUNTAS.md`).
+- [ ] V5 PREGUNTAS § C.3: excepción para no perder datos (rotación de logs, tests fuera de
+      `brake_events.json`).
+
+### Hallazgos del log del 2026-12-11 (Washington–Baltimore, AUTO, `f7_expert`) — sin tocar código
+
+- [ ] **Mandos repetidos:** 303 mandos en 11 min; «Mantener freno en andén» cada 0,5 s (120) y
+      «Aplicar B3» 131 veces. El reassert de 500 ms no para.
+- [ ] **Sin distancia a la parada** (`-1`) todo el trayecto tras Baltimore: solo hubo
+      `initial_anchor` de 32 m en el andén.
+- [ ] **Log:** el primer `tick_change` trae datos de prueba (Class 323, «Ashford», 67 mph);
+      `session_start` y `session_end` duplicados.
+- [ ] **`NexusApplyCommands.flag`** seguía en `RailWorks\plugins\` tras cerrar (comprobar F7).
+- [ ] **`brake_events.json` no guarda nada desde el 2026-08-17.** El aprendizaje solo se activa
+      con `isFullTrainProfile` (`useAgent.ts:119`); ver si es eso u otra cosa.
 
 ### A tener en cuenta
 
