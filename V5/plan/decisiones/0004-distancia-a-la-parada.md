@@ -99,8 +99,8 @@
   (J27), y es una decisión aparte.
 - Pruebas en el juego (lo que queda se comprueba ya aceptada la decisión):
   1. ~~el sentido contrario~~: hecho el 2026-12-12 (Redditch → Longbridge);
-  2. ~~otro tren y otra ruta~~: hecho el 2026-12-12 (Acela, Washington → BWI). Falta ver el margen en
-     una parada buena: en BWI falló el freno (R-07);
+  2. ~~otro tren y otra ruta~~: hecho el 2026-12-12 (Acela, Washington → BWI). La parada
+     buena, también (prueba 4): la punta a 12,3 m del final por la vía y «unos 12» a la vista;
   3. una parada con V5 frenando sola en la Fase 4.
 - Al empezar puede haber varias teselas posibles: hay que esperar a que el tren se mueva (hasta
   unos 300 m) o usar la posición inicial del escenario (`nexus5.lab.escenario`).

@@ -6,32 +6,41 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Hechas las pruebas 1 a 3b (2026-12-12). Todo desde `V5/` (`cd V5`).
+Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 
 **Cómo está todo:**
-- NexusLab, build `20261212g`, **está puesto en el juego**: V4 no recibe datos hasta volver con
-  `herramientas\lab_instalar.ps1 -Modo v4`.
-- Las capturas están copiadas en `Z:` hasta `20261212T135044.jsonl`.
+- **V4 está puesto en el juego.** Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`.
+- El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
-**Con juego**, siguiendo [GUION_SESION_JUEGO](GUION_SESION_JUEGO.md) (comandos incluidos):
-1. Prueba 4: el Acela de Baltimore a BWI, una parada buena (ADR 0004).
-2. Prueba 5: la 323 sencilla hasta New Street 08A, andén de 51 m (R-01, R-07).
-3. Volver a V4 y copiar las capturas.
+**Siguiente paso, sin juego:** decidir con el usuario si se cierra la Fase L y empezar la Fase 1
+(`docs/estructura.md`, `docs/contrato-plugin.md`, `docs/arquitectura.md`). Nada de lo que falta medir
+impide escribirla para la 323. Con las capturas que ya hay se puede mirar R-06.
 
-La grabadora la puede lanzar Claude con el usuario ya en cabina: así se ve enseguida si llegan ciclos.
-
-**Con juego, más adelante** (sin guion):
-1. R-07: aflojar a medias sin pasar por 0 (P42DC), y el aflojado de un mercancías (GP38-2 o SD70M).
-2. La Class 350 en Cross City: qué definición de `AWS` (repetido en el blueprint) usa el juego,
+**Mientras el usuario juega:** los logs de V4 no sirven para esto (no guardan posición ni tubería). Hace
+falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
+1. Andén más corto que el tren (New Street 08A), la otra cabina y una unidad frente a dos: prueba 5 del
+   [guion](GUION_SESION_JUEGO.md) (R-01, R-07). Antes de que V5 pare sola en un andén así.
+2. R-07: aflojar a medias sin pasar por 0 (P42DC), y el aflojado de un mercancías (GP38-2 o SD70M).
+3. La Class 350 en Cross City: qué definición de `AWS` (repetido en el blueprint) usa el juego,
    comparando con la lista de la DLL (R-03).
-3. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
-4. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
+4. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
+5. R-02: modo de escritura `rename`, valores entre muescas, captura con `--sin-raildriver`. Las muescas,
+   antes de que V5 mande el freno (Fase 4).
 
-**Sin juego:** quitar de NexusLab el diagnóstico de la llave (D7), después de las pruebas 4 y 5.
+**Sin juego:** quitar de NexusLab el diagnóstico de la llave (D7).
 
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-12 (17) — Prueba 4 con juego: parada buena del Acela en BWI
+
+- Captura `20261212T191943.jsonl`: Acela 2167, Baltimore Penn → BWI, 10 535 ciclos sin huecos de `seq`.
+- **R-01 / ADR 0004:** la punta quedó a 12,3 m del final del andén según la vía; el usuario vio «unos 12».
+  Error frente al odómetro: 0,07 % como mucho entre 300 m y 4 km.
+- **R-07 / J35:** 0,6 directo desde suelto frena igual que 0,4, no más. Volver de 0,4 a 0,2 suelta el
+  freno, como en la prueba 2.
+- La prueba 5 queda sin fecha, por decisión del usuario. V4 puesto otra vez.
 
 ## 2026-12-12 (16) — Prueba 3b: por qué callaba el plugin con la P42DC
 

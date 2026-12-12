@@ -353,6 +353,17 @@ parado en BWI; falta el tramo hasta Baltimore Penn.
 - «'H' Signal Bridge» y «South Limits Landover» no tienen marcador de andén en `Tracks.bin`: son
   puntos de paso y el itinerario los salta.
 
+## Parada buena del Acela en BWI (2026-12-12, con juego: prueba 4)
+
+Captura `20261212T191943.jsonl` (Baltimore Penn → BWI Airport Track 3, andén de 324,3 m, tren de 204,7 m).
+
+- **Dónde quedó la punta:** a 12,3 m del final del andén, por la vía y con δ = 10 m. El usuario, mirando
+  desde fuera, vio «unos 12 metros». Detrás de la cola sobran unos 107 m.
+- **Distancia por la vía frente al odómetro:** −0,03 % a 4 km, −0,07 % a 1 km, −0,04 % a 300 m y 10 cm
+  en los últimos 100 m.
+- `IsAtDestination` pasa a 1 al entrar y sigue a 1 parado. Las puertas (`Doors`) abren 1 s después de
+  parar y están abiertas 31 s. El mando no distingue coches: no dice nada de la puerta de cabeza (J34).
+
 ## Salida
 
 Una tabla por vía con error medio y máximo a cada distancia y la decisión en un ADR: de dónde sale

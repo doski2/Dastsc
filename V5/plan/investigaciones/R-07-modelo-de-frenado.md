@@ -73,7 +73,20 @@ llena»), segundo a segundo antes de BWI:
 de R-05: en sus 46 frenadas, la mediana es 0,69 m/s² con 40 % y 0,44 con 80 %. Corregido el mismo día:
 el perfil se queda con 20 % y 40 % como servicio.
 
-Falta medir: 0,6 directo desde suelto; otros trenes con tubería de aire.
+**0,6 directo desde suelto (2026-12-12, prueba 4, captura `20261212T191943.jsonl`):**
+
+| Palanca | Tubería | Cilindro | Deceleración |
+|---|---|---|---|
+| 0,4 desde 0,2 (3 frenadas) | 45,0 | 62,8 | 0,75–0,80 m/s² |
+| 0,6 desde suelto (pasa por 0,4 en 0,4 s) | 51,0 | 62,8 | 0,73–0,80 m/s² |
+| 0,4 tras aflojar de 0,4 a 0,2, sin recargar | 45,0 | 58,7 | 0,71–0,74 m/s² |
+
+- FACT: 0,6 directo frena igual que 0,4, con el mismo cilindro. Como 0,4 → 0,6 suelta el freno, no
+  compensa: 0,4 sigue siendo el servicio máximo útil.
+- FACT: al pasar de 0,4 a 0,2 la tubería sube a 66,5 y el cilindro cae de 62,8 a 0,4. Repite lo de la
+  prueba 2 (1367 s).
+
+Falta medir: otros trenes con tubería de aire.
 
 ## Qué otros trenes llevan ese freno (2026-12-12, sin juego)
 
