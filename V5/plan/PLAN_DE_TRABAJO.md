@@ -84,7 +84,7 @@ Tres documentos, como en TSW6, que el usuario aprueba antes de escribir código:
    `seq` y caducidad, eco, fallos (pausa, menú, cambio de cabina, escenario nuevo).
 3. `docs/arquitectura.md`: capas, una vuelta del bucle, tipos (`Lectura`, `Medidas`, `EstadoMundo`,
    `Objetivo`, `Propuesta`, `Decision`, `Orden`, `Traza`), árbitro, mando, simulador.
-**Estado (2026-12-12):** 1, aprobado; 2 y 3, sin empezar.
+**Estado (2026-12-12):** 1 y 2, aprobados; 3, sin empezar.
 
 - **Salida:** se puede explicar en papel cómo entrarían el Acela (freno separado y dinámico) y el
   AWS sin tocar el núcleo.

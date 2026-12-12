@@ -13,8 +13,7 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
 **Siguiente paso, sin juego (Fase 1):**
-1. Escribir `docs/contrato-plugin.md`. Antes, sacar de las capturas lo que se pueda de R-06 (carteles y señales).
-2. Escribir `docs/arquitectura.md`, con la regla de seguridad de la v1 (R-08).
+1. Escribir `docs/arquitectura.md`, con la regla de seguridad de la v1 (R-08).
 
 No se escribe código del núcleo hasta que los tres estén aprobados.
 
@@ -34,6 +33,14 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-12 (19) — Contrato 5.0 con el plugin, aprobado
+
+- [docs/contrato-plugin.md](../docs/contrato-plugin.md): saludo, configuración, ciclo y orden. El plugin solo puede
+  mover los mandos y el rango que le da Python: ni emergencia ni tracción.
+- **R-06 / J38:** el límite vigente que da el juego ya cuenta la cola del tren. V5 no tiene que calcularla.
+- Ojo: en las pruebas de órdenes del laboratorio volvió el eco, pero ningún mando cambió de valor. Queda ver a
+  un plugin de V5 mover una palanca (humo de la Fase 2).
 
 ## 2026-12-12 (18) — Cierre de la Fase L y primer documento de la Fase 1
 
