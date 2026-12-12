@@ -9,15 +9,26 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 NexusLab va por la build `20261212c` (mandos de la DLL, funciones nuevas e `IsAtDestination`). V4
 está instalado. Todo desde `V5/` (`cd V5`).
 
-1. **Sin juego:** comparar los mandos de `FullEngineData` de la app (J28) con `blueprint --muescas`
-   (R-03). Empezar el ADR de `dist_parada_m` en V5 (R-01, Salida) con `vias` e `itinerario`.
-2. **Con juego** (`lab_instalar.ps1 -Modo lab`, `escenario <dir> --lab`, `captura`): zonas en
-   sentido contrario; `rename`; muescas; captura con `--sin-raildriver`; una sesión con el Acela
-   (zonas con otro tren y otra longitud).
+1. **Decidir (usuario):** ADR [0004](decisiones/0004-distancia-a-la-parada.md), distancia a la
+   parada por la vía (Propuesta). **Sin juego:** comparar los mandos de `FullEngineData` de la app
+   (J28) con `blueprint --muescas` (R-03).
+2. **Con juego** (`lab_instalar.ps1 -Modo lab`, `escenario <dir> --lab`, `captura`; luego
+   `itinerario <escenario> --captura`): lo que pide 0004 (sentido contrario, Acela con δ y
+   longitud); `rename`; muescas; captura con `--sin-raildriver`.
 3. **Decidir (nueva pregunta para PREGUNTAS):** V5 depende de la app del RailDriver para que corra
    el plugin (J27). ¿Se acepta esa dependencia, o V5 parchea los scripts por su cuenta?
 
 ---
+
+## 2026-12-12 (8) — ADR 0004, distancia a la parada (Propuesta)
+
+- Propuesta: la distancia a la parada sale **por la vía**, con la red de `Tracks.bin`, la posición
+  del plugin y la parada siguiente del servicio. El juego la confirma (`IsAtDestination`, puertas)
+  y el OCR sale de V5. Define `dist_parada_m` (punta del tren hasta el final del andén menos un
+  margen), cuándo se fía y qué hace V5 cuando no se fía.
+- Coste medido: 1,1 s al cargar la red; 0,09 ms por ciclo para situar el tren y 0,04 ms para la
+  parada siguiente.
+- Falta para aceptarla: sentido contrario y otro tren en el juego.
 
 ## 2026-12-12 (7) — Andén de la parada siguiente
 

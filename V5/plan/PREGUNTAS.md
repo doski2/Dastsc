@@ -84,6 +84,10 @@ Para la Fase L hacen falta **A, B y C**. D–G pueden esperar a la Fase 1.
   datos del escenario (`serz`, `scenarios.db`), posición del tren (Lua o DLL), OCR, o una mezcla.
 - *Recomendación:* no decidir hasta medir en la Fase L. Hipótesis de trabajo: **escenario +
   posición** como fuente principal y el **OCR como comprobación**.
+- *Recomendación:* no decidir hasta medir en la Fase L. Hipótesis de trabajo: **escenario +
+  posición** como fuente principal y el **OCR como comprobación**.
+- *2026-12-12:* medido en la Fase L. Propuesta en [0004](decisiones/0004-distancia-a-la-parada.md):
+  distancia por la vía con la red de `Tracks.bin`, comprobada con `IsAtDestination`, sin OCR.
 
 ### C.3 ¿Se cambia ya algo de V4 para no perder datos?
 

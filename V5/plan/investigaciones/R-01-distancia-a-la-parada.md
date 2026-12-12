@@ -313,4 +313,8 @@ Límites:
 ## Salida
 
 Una tabla por vía con error medio y máximo a cada distancia y la decisión en un ADR: de dónde sale
+`dist_parada_m` en V5 y cuándo se fía.Una tabla por vía con error medio y máximo a cada distancia y la decisión en un ADR: de dónde sale
 `dist_parada_m` en V5 y cuándo se fía.
+
+**2026-12-12:** propuesta en [0004](../decisiones/0004-distancia-a-la-parada.md): por la vía, con la
+red de `Tracks.bin`. Antes de aceptarla falta probar en el juego el sentido contrario y otro tren.
