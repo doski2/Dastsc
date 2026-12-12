@@ -46,6 +46,8 @@ incluidos):
   (carga de la ruta y comandos). Sin cambios de lógica: las mismas salidas, byte a byte, en las dos
   rutas, las dos capturas y los seis ensayos. `BuscadorDeTesela` y `posiciones_de_captura` están
   ahora en `tren_en_via`.
+- **Deuda D1 pagada:** CI en GitHub (`.github/workflows/v5.yml`) con ruff, pyright y pytest en Linux
+  (3.12 y 3.13) y Windows (3.13). Primera ejecución en verde: 68 tests pasan y 1 se salta (`luac`).
 
 ## 2026-12-12 (11) — Borrador del paquete de un tren
 

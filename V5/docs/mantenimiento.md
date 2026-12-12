@@ -8,7 +8,8 @@ arreglar está en [plan/deuda.md](../plan/deuda.md).
 
 ## 1. En cada cambio
 
-Aún no hay CI (deuda D1), así que se pasan a mano antes de cada commit:
+La CI (`.github/workflows/v5.yml`) pasa estas comprobaciones en Linux y Windows con cada push que
+toque `V5/`. Conviene pasarlas también a mano antes de cada commit:
 
 ```powershell
 uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject.toml ; uv run pytest -q
@@ -16,6 +17,8 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 
 Pyright necesita `-p pyproject.toml`: sin él revisa todo el repo con otra configuración.
 
+- La CI no comprueba el Lua con `luac.exe`, que es del juego: ese test se salta allí y solo corre en
+  el PC con el juego. Si cambia el plugin, hay que pasar pytest en local.
 - Un fallo encontrado en el juego o en un ensayo lleva su test. Ningún test se borra ni se relaja
   para que pase.
 - Si cambia `nexus5.lab.geometria`, `red`, `tren_en_via`, `vias`, `itinerario` o `escenario`,

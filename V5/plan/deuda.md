@@ -6,7 +6,6 @@ fila y se apunta en [SESIONES](SESIONES.md). Las reglas están en
 
 | Nº | Desde | Qué | Por qué importa | Cuándo se paga |
 | --- | --- | --- | --- | --- |
-| D1 | 2026-12-12 | V5 no tiene CI: ruff, pyright y pytest se pasan a mano | Un olvido deja pasar un fallo | Fase 2 (ADR 0003, F.2), o antes: no depende del juego |
 | D3 | 2026-12-12 | Las capturas no tienen copia conocida | Perderlas obliga a volver a jugar | En cuanto se elija la carpeta de copia |
 | D4 | 2026-12-12 | `herramientas/tren.py` (412 líneas) y `NexusLab.lua` (402) pasan del aviso de 400 | Solo aviso | Cuando se toquen |
 | D5 | 2026-12-12 | Los JSON de `trenes/` son `/0`, sin esquema que los valide | Un error en un fichero no se detecta | Fase 1 fija el formato; esquemas en la Fase 2 |
