@@ -32,6 +32,7 @@ import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -471,13 +472,18 @@ EN_MARCHA_MS = 1.0
 PASO_RUMBO_M = 3.0
 
 
-def paradas_de_captura(captura: Path, andenes: dict[str, Anden], red: Red) -> list[Parada]:
-    """Las paradas de una captura de `nexus5.lab.captura`, cada una en su andén.
+@dataclass(frozen=True)
+class Muestra:
+    t: float
+    v: float
+    pos: PosicionEnVia
 
-    Sitúa el tren con `NX/NZ` y la tesela que lo deja sobre la vía; la marcha sale de dos
-    posiciones a 3 m. Cuenta la posición en la que el tren arranca de nuevo (si se arrima en dos
-    veces, vale la última)."""
-    andenes_reales = [a for a in andenes.values() if a.tipo == "Marker - platform"]
+
+def posiciones_de_captura(captura: Path, red: Red) -> Iterator[Muestra]:
+    """El tren de una captura de `nexus5.lab.captura`, situado en la vía ciclo a ciclo.
+
+    Usa `NX/NZ` y la tesela que deja el punto sobre la vía. La marcha sale de dos posiciones
+    separadas 3 m: hasta tenerla no se da nada."""
     ciclos: list[tuple[float, float, float, float]] = []
     for linea in captura.read_text(encoding="utf-8").splitlines():
         evento = json.loads(linea)
@@ -491,25 +497,10 @@ def paradas_de_captura(captura: Path, andenes: dict[str, Anden], red: Red) -> li
     # Lo primero que lee la captura puede ser de una sesión anterior.
     while len(ciclos) > 1 and ciclos[1][0] - ciclos[0][0] > 2:
         ciclos.pop(0)
-    paradas: list[Parada] = []
     seguidor: Seguidor | None = None
     anterior: Punto2 | None = None
     rumbo: Punto2 | None = None
-    quieto: PosicionEnVia | None = None
-
-    def cerrar(pos: PosicionEnVia) -> None:
-        mejor: tuple[Anden, HastaAnden] | None = None
-        for a in andenes_reales:
-            h = red.hasta_anden(pos, a, maximo=400.0)
-            if h is None or h.entrada > 30 or h.fin < -60:
-                continue
-            if mejor is None or abs(h.fin) < abs(mejor[1].fin):
-                mejor = (a, h)
-        if mejor is not None:
-            a, h = mejor
-            paradas.append(Parada(a.nombre, a.longitud, a.longitud / 2 - h.fin))
-
-    for _, nx, nz, v in ciclos:
+    for t, nx, nz, v in ciclos:
         if seguidor is None:
             teselas = red.teselas_posibles(nx, nz)
             if len(teselas) != 1:
@@ -525,11 +516,35 @@ def paradas_de_captura(captura: Path, andenes: dict[str, Anden], red: Red) -> li
         if rumbo is None:
             continue
         pos = red.situar(punto, rumbo)
-        if pos is None:
-            continue
-        if abs(v) < PARADO_MS:
-            quieto = pos
-        elif abs(v) > EN_MARCHA_MS and quieto is not None:
+        if pos is not None:
+            yield Muestra(t, v, pos)
+
+
+def paradas_de_captura(captura: Path, andenes: dict[str, Anden], red: Red) -> list[Parada]:
+    """Las paradas de una captura, cada una en el andén más cercano.
+
+    Cuenta la posición en la que el tren arranca de nuevo (si se arrima en dos veces, vale la
+    última)."""
+    andenes_reales = [a for a in andenes.values() if a.tipo == "Marker - platform"]
+    paradas: list[Parada] = []
+    quieto: PosicionEnVia | None = None
+
+    def cerrar(pos: PosicionEnVia) -> None:
+        mejor: tuple[Anden, HastaAnden] | None = None
+        for a in andenes_reales:
+            h = red.hasta_anden(pos, a, maximo=400.0)
+            if h is None or h.entrada > 30 or h.fin < -60:
+                continue
+            if mejor is None or abs(h.fin) < abs(mejor[1].fin):
+                mejor = (a, h)
+        if mejor is not None:
+            a, h = mejor
+            paradas.append(Parada(a.nombre, a.longitud, a.longitud / 2 - h.fin))
+
+    for m in posiciones_de_captura(captura, red):
+        if abs(m.v) < PARADO_MS:
+            quieto = m.pos
+        elif abs(m.v) > EN_MARCHA_MS and quieto is not None:
             cerrar(quieto)
             quieto = None
     if quieto is not None:

@@ -287,6 +287,29 @@ Queda por hacer:
 - probar en el juego en sentido contrario y con otro tren;
 - pasarlo a V5. Situar el tren cuesta ~1 s al cargar la red y es barato en cada ciclo.
 
+## Andén de la parada siguiente (2026-12-12, sin juego)
+
+`python -m nexus5.lab.itinerario <escenario> [--captura <jsonl>]` une las paradas del servicio del
+jugador con los marcadores de `Tracks.bin` por su nombre. En «Morning Rush Hour» casan las 11: 8
+andenes y 2 puntos de paso de tipo «Marker - destination» (Proof House Jn). `SeguidorDeItinerario`
+lleva la cuenta de la parada siguiente:
+- **parada hecha:** el tren se para al menos 20 s con el centro del primer coche dentro del andén
+  (o hasta 60 m pasado) y luego arranca, o deja el andén atrás más de 100 m. Las paradas de verdad
+  de las capturas duraron 48–93 s; la arrimada de Duddeston (4,9 s) y la frenada de emergencia en
+  Wylde Green (9,5 s), menos de 12 s;
+- **punto de paso:** hecho al pasarlo;
+- **captura empezada a mitad de servicio:** empieza por la parada más cercana por delante.
+
+Con las dos capturas sale la secuencia del servicio con la distancia por la vía al arrancar de
+cada parada: Sutton 1903 m, Wylde Green ~1980 m, Chester ~930–990 m, Erdington ~760 m, Duddeston
+~5730 m, Proof House 1377 m. Las paradas hechas quedan en la misma posición que las medidas a mano
+(Duddeston +87,5, no la arrimada de +61,5).
+
+Límites:
+- la primera parada (Four Oaks) sale como «pasada», porque sin moverse 3 m no se sabe el sentido;
+- es una regla del laboratorio: en V5 la confirmación de la parada debería venir del juego
+  (`IsAtDestination`, puertas).
+
 ## Salida
 
 Una tabla por vía con error medio y máximo a cada distancia y la decisión en un ADR: de dónde sale

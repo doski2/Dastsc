@@ -9,9 +9,8 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 NexusLab va por la build `20261212c` (mandos de la DLL, funciones nuevas e `IsAtDestination`). V4
 está instalado. Todo desde `V5/` (`cd V5`).
 
-1. **Sin juego:** elegir el andén de la parada siguiente a partir del servicio del escenario
-   (`escenario`, `scenarios.db`) y unirlo con `Red.hasta_anden` (R-01). Comparar los mandos de
-   `FullEngineData` de la app (J28) con `blueprint --muescas` (R-03).
+1. **Sin juego:** comparar los mandos de `FullEngineData` de la app (J28) con `blueprint --muescas`
+   (R-03). Empezar el ADR de `dist_parada_m` en V5 (R-01, Salida) con `vias` e `itinerario`.
 2. **Con juego** (`lab_instalar.ps1 -Modo lab`, `escenario <dir> --lab`, `captura`): zonas en
    sentido contrario; `rename`; muescas; captura con `--sin-raildriver`; una sesión con el Acela
    (zonas con otro tren y otra longitud).
@@ -19,6 +18,17 @@ está instalado. Todo desde `V5/` (`cd V5`).
    el plugin (J27). ¿Se acepta esa dependencia, o V5 parchea los scripts por su cuenta?
 
 ---
+
+## 2026-12-12 (7) — Andén de la parada siguiente
+
+- `nexus5.lab.itinerario`: une el servicio del escenario con los marcadores de `Tracks.bin` por
+  nombre (casan las 11 paradas de «Morning Rush Hour») y sigue la parada siguiente con la
+  posición, la velocidad y el tiempo. Una parada cuenta si dura al menos 20 s; los puntos de paso,
+  al pasarlos.
+- Con las dos capturas: la secuencia del servicio, la distancia por la vía a cada parada y las
+  paradas hechas en su posición (Duddeston +87,5 m).
+- `vias.posiciones_de_captura` sitúa en la vía el tren de una captura (lo usan `vias` e
+  `itinerario`).
 
 ## 2026-12-12 (6) — Distancia por la vía
 
