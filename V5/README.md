@@ -34,6 +34,7 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 | `python -m nexus5.lab.captura` | Guarda cada ciclo (y saludo, errores, config) en `datos/lab/<fecha>.jsonl`. |
 | `python -m nexus5.lab.panel` | Panel de solo lectura en <http://127.0.0.1:8766>, con tablas y series de 120 s. |
 | `python -m nexus5.lab.resumen <captura>` | Métricas para R-01, R-02, R-04 y R-06. |
+| `python -m nexus5.lab.historia_freno <captura>` | Qué hicieron la tubería, el cilindro y la deceleración en cada posición del freno. Vale para capturas del plugin y de la DLL (R-07). |
 | `python -m nexus5.lab.orden <mando>=<valor>` | Manda una orden y espera el eco (solo con el tren **parado**). |
 | `python -m nexus5.lab.dll [--posicion]` | Catálogo de la `RailDriver64.dll`: loco, mandos, mínimos y máximos (R-03). |
 | `python -m nexus5.lab.escenario <escenario>` | Servicio del jugador, paradas y posición inicial con `serz.exe`. Con `--db`, añade las distancias a los andenes (R-01). |

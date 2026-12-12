@@ -192,6 +192,26 @@ def test_sigue_escribiendo_si_pierde_la_llave(plugin: Plugin) -> None:
     assert plugin.ciclo().seq == 3
 
 
+def test_diagnostico_de_un_vehiculo_sin_llave(plugin: Plugin) -> None:
+    diag = plugin.carpeta / "plugins" / rutas.DIAG
+    plugin.juego.llave = 0
+    for _ in range(30):
+        plugin.frames(5)
+        plugin.juego.simt += 2.5
+    lineas = diag.read_text(encoding="utf-8").splitlines()
+    assert len(lineas) == 12  # cada 5 s y con tope
+    assert "|llave_ok:1|llave_tipo:number|llave:0|tuvo_llave:0|jugador:1.0000|" in lineas[0]
+
+
+def test_diagnostico_de_un_tren_ajeno_es_una_linea(plugin: Plugin) -> None:
+    plugin.juego.llave = plugin.juego.jugador = 0
+    for _ in range(10):
+        plugin.frames(5)
+        plugin.juego.simt += 5
+    diag = plugin.carpeta / "plugins" / rutas.DIAG
+    assert len(diag.read_text(encoding="utf-8").splitlines()) == 1
+
+
 def test_cede_si_otro_vehiculo_tiene_la_llave(plugin: Plugin) -> None:
     plugin.frames(5)
     plugin.juego.llave = 0

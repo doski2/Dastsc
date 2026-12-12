@@ -9,6 +9,7 @@ Cada línea del JSONL es un evento:
 - `{"tipo": "saludo", ...}` cuando cambia `NexusLab_saludo.txt`
 - `{"tipo": "ilegible", "t": ..., "linea": ..., "motivo": ...}` si la línea estaba a medias
 - `{"tipo": "error_plugin", ...}` si aparece `NexusLab_error.txt`
+- `{"tipo": "diag", ...}` con `NexusLab_diag.txt` entero cada vez que crece (vehículos sin llave)
 - `{"tipo": "dll", "t": ..., "valores": {...}}` si el plugin se calla: los mandos leídos por la DLL
 - `{"tipo": "config", ...}` con la configuración escrita al empezar
 
@@ -86,7 +87,8 @@ def capturar(
     ciclo = Fichero(carpeta / rutas.CICLO)
     saludo = Fichero(carpeta / rutas.SALUDO)
     error = Fichero(carpeta / rutas.ERROR)
-    cuentas = {"ciclo": 0, "ilegible": 0, "saludo": 0, "error_plugin": 0, "dll": 0}
+    diag = Fichero(carpeta / rutas.DIAG)
+    cuentas = {"ciclo": 0, "ilegible": 0, "saludo": 0, "error_plugin": 0, "diag": 0, "dll": 0}
     inicio = time.monotonic()
     ultimo_aviso = inicio
     ciclos_desde_aviso = 0
@@ -107,12 +109,12 @@ def capturar(
             except CicloInvalido as motivo:
                 _evento(salida, "ilegible", linea=texto, motivo=str(motivo))
                 cuentas["ilegible"] += 1
-        for nombre, fichero in (("saludo", saludo), ("error_plugin", error)):
+        for nombre, fichero in (("saludo", saludo), ("error_plugin", error), ("diag", diag)):
             nuevo = fichero.nuevo()
             if nuevo is not None:
                 _evento(salida, nombre, linea=nuevo)
                 cuentas[nombre] += 1
-                if consola:
+                if consola and nombre != "diag":
                     print(f"[{nombre}] {nuevo[:200]}")
         ahora = time.monotonic()
         callado = ahora - ultimo_ciclo >= SILENCIO_S
@@ -223,6 +225,7 @@ def main(argv: list[str] | None = None) -> None:
     if not carpeta.is_dir():
         raise SystemExit(f"No existe {carpeta} (¿NEXUS_RAILWORKS_DIR?)")
     escribir_config(config, carpeta)
+    (carpeta / rutas.DIAG).unlink(missing_ok=True)  # el plugin solo añade líneas
 
     # TSC solo ejecuta el Update del plugin con un RailDriver «conectado» (como hace V4 en
     # backend/core/raildriver.py). El objeto se guarda hasta el final para no soltar la DLL.

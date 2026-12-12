@@ -11,7 +11,7 @@
 -- Todo con pcall: un fallo se escribe en plugins/NexusLab_error.txt y no para el juego.
 -- Funciones globales con prefijo Lab_ (por si el juego carga varios plugins en el mismo estado).
 
-LAB_BUILD = "20261212e"
+LAB_BUILD = "20261212f"
 LAB_CONTRATO = "lab-1"
 
 LAB_F_CICLO = "plugins/NexusLab_ciclo.txt"
@@ -20,6 +20,10 @@ LAB_F_CONFIG = "plugins/NexusLab_config.txt"
 LAB_F_ORDEN = "plugins/NexusLab_orden.txt"
 LAB_F_ERROR = "plugins/NexusLab_error.txt"
 LAB_F_SALUDO = "plugins/NexusLab_saludo.txt"
+-- Diagnóstico de la llave (lo borra la captura al empezar). Ver Lab_diag.
+LAB_F_DIAG = "plugins/NexusLab_diag.txt"
+LAB_DIAG_MAX = 12
+LAB_DIAG_CADA_S = 5
 -- Opcionales, los escribe Python: nombres de mandos (uno por línea, de la RailDriver64.dll) y el
 -- servicio con sus paradas (servicio:<nombre> y parada:<nombre>, de Scenario.bin).
 LAB_F_MANDOS = "plugins/NexusLab_mandos.txt"
@@ -49,6 +53,7 @@ gLab = {
 	ultimaConfig = -1000, ultimaSimt = 0, ms = 0, renameOk = -1,
 	ordenSeq = -1, ordenT = -1, ordenN = 0, ordenRechazo = "", rechazoSeq = -1,
 	existentes = nil, rvSaludo = nil, inicio = 1, tuvoLlave = 0,
+	diagN = 0, diagT = -1000,
 	mandosTxt = "", listaMandos = nil, servicio = nil, paradas = {},
 }
 
@@ -306,6 +311,27 @@ function Lab_sigueSinLlave()
 	return true
 end
 
+-- Un vehículo sin llave no escribe ciclos: aquí deja dicho por qué (P42DC, 2026-12-12). Añade una
+-- línea al fichero: una sola si no es del jugador, y hasta LAB_DIAG_MAX, cada 5 s, si lo es.
+function Lab_diag(okk, llave)
+	if gLab.diagN >= LAB_DIAG_MAX then return end
+	local simt = tonumber(Call("GetSimulationTime", 0)) or 0
+	if simt - gLab.diagT < LAB_DIAG_CADA_S and simt >= gLab.diagT then return end
+	gLab.diagT = simt
+	local jugador = Lab_probar("GetIsPlayer")
+	if jugador ~= "1" and jugador ~= "1.0000" then gLab.diagN = LAB_DIAG_MAX end
+	gLab.diagN = gLab.diagN + 1
+	local f = io.open(LAB_F_DIAG, "a")
+	if not f then return end
+	f:write("build:" .. LAB_BUILD .. "|vehiculo:" .. string.gsub(tostring(gLab), "table: ", "") ..
+		"|rv:" .. Lab_txt(Call("GetRVNumber")) .. "|simt:" .. string.format("%.3f", simt) ..
+		"|llave_ok:" .. (okk and "1" or "0") .. "|llave_tipo:" .. type(llave) .. "|llave:" .. Lab_txt(llave) ..
+		"|tuvo_llave:" .. gLab.tuvoLlave .. "|jugador:" .. jugador ..
+		"|cerca_cam:" .. Lab_probar("GetIsNearCamera") .. "|muerta:" .. Lab_probar("GetIsDeadEngine") ..
+		"|v:" .. Lab_probar("GetSpeed") .. "\n")
+	f:close()
+end
+
 function Lab_ciclo()
 	-- El juego ejecuta el plugin en un estado de Lua por vehículo del escenario (41 en «Morning
 	-- Rush Hour», 2026-12-12), todos con el mismo fichero. Solo escribe el que lleva la llave (el
@@ -314,8 +340,9 @@ function Lab_ciclo()
 	local conLlave = okk and llave == 1
 	if conLlave then
 		gLab.tuvoLlave = 1
-	elseif not Lab_sigueSinLlave() then
-		return
+	else
+		Lab_diag(okk, llave)
+		if not Lab_sigueSinLlave() then return end
 	end
 	local t0 = Lab_reloj()
 	local simt = tonumber(Call("GetSimulationTime", 0)) or 0

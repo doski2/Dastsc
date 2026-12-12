@@ -6,7 +6,7 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-NexusLab va por la build `20261212e` (sigue escribiendo si pierde la llave).
+NexusLab va por la build `20261212f` (diagnóstico de la llave).
 NexusLab está instalado en el juego (2026-12-12) para las pruebas 4 y 5: al terminar hay que volver a
 V4. Todo desde `V5/` (`cd V5`).
 
@@ -24,7 +24,8 @@ V4. Todo desde `V5/` (`cd V5`).
    comparando con la lista de la DLL (R-03).
 2. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
 3. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
-4. R-02: por qué calla NexusLab con la P42DC (valor de `GetIsEngineWithKey` en conducción rápida).
+4. R-02: por qué calla NexusLab con la P42DC. Instalar la build `20261212f`, entrar un minuto con la
+   P42DC en conducción rápida y mirar los eventos `diag` de la captura.
 5. R-07: aflojar a medias sin pasar por 0, y el aflojado de un mercancías (GP38-2 o SD70M).
 
 ---
@@ -35,6 +36,9 @@ V4. Todo desde `V5/` (`cd V5`).
   plugin calla, y la repetición se grabó así: `20261212T135044.jsonl`, 377 s.
 - **R-07 / J36:** pasar de 0,77 a 0,90 no suelta el freno. Al soltar del todo tarda 24 s en quedar libre.
 - **R-02 / J37:** NexusLab siguió mudo en la repetición (build `20261212e`). Causa probable: la llave.
+- Después, sin juego: la build `20261212f` apunta en `NexusLab_diag.txt` qué contesta el juego a los
+  vehículos sin llave (sin probar en el juego), y `nexus5.lab.historia_freno` saca de cualquier captura
+  qué hizo el freno en cada posición. Repite lo medido a mano en la P42DC y el Acela.
 
 ## 2026-12-12 (14) — Qué trenes frenan como el Acela (sin juego)
 
