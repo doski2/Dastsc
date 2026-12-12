@@ -9,9 +9,9 @@ El orden aprovecha lo aprendido en TSW6 V3: el laboratorio antes que la arquitec
 antes que el juego, y **el juego antes que el segundo tren**.
 
 ```text
-Fase 0  Debate y decisiones (A, B, C)                    ← estamos aquí
-Fase L  Laboratorio: plugin de lab, herramientas, panel de datos
-Fase 1  Arquitectura escrita (estructura, contrato, arquitectura)
+Fase 0  Debate y decisiones (A, B, C)                    cerrada
+Fase L  Laboratorio: plugin de lab, herramientas, panel de datos   cerrada
+Fase 1  Arquitectura escrita (estructura, contrato, arquitectura)   ← estamos aquí
 Fase 2  Cimientos (repo, CI, plugin mínimo, arnés de V4)
 Fase 3  Núcleo + Class 323 en el simulador
 Fase 4  Juego real con la 323 (mirar → mandar → jugador → panel)
@@ -70,7 +70,8 @@ escrito arriba:
   Python sabe si la línea está completa. La captura sí guarda JSONL.
 - `catalogo_dll` se llama `dll`, y el panel también sirve `/estado` en JSON.
 
-Falta el punto 4, las sesiones con juego.
+**Cerrada el 2026-12-12** ([0006](decisiones/0006-cierre-de-la-fase-l.md)), con cinco pruebas con juego hechas.
+Lo que queda por medir está en SESIONES.
 
 ## Fase 1 — Arquitectura escrita
 
@@ -83,6 +84,8 @@ Tres documentos, como en TSW6, que el usuario aprueba antes de escribir código:
    `seq` y caducidad, eco, fallos (pausa, menú, cambio de cabina, escenario nuevo).
 3. `docs/arquitectura.md`: capas, una vuelta del bucle, tipos (`Lectura`, `Medidas`, `EstadoMundo`,
    `Objetivo`, `Propuesta`, `Decision`, `Orden`, `Traza`), árbitro, mando, simulador.
+**Estado (2026-12-12):** 1, aprobado; 2 y 3, sin empezar.
+
 - **Salida:** se puede explicar en papel cómo entrarían el Acela (freno separado y dinámico) y el
   AWS sin tocar el núcleo.
 

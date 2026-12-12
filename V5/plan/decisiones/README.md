@@ -10,3 +10,4 @@ Una decisión = un archivo numerado, con la [plantilla](0000-plantilla.md). Una 
 | [0003](0003-cierre-de-la-fase-0.md) | Cierre de la Fase 0: respuestas a PREGUNTAS A–G | Aceptada |
 | [0004](0004-distancia-a-la-parada.md) | Distancia a la parada: por la vía, con la red de `Tracks.bin` | Aceptada |
 | [0005](0005-app-del-raildriver.md) | V5 depende de la app del RailDriver para ejecutar el plugin | Aceptada |
+| [0006](0006-cierre-de-la-fase-l.md) | Cierre de la Fase L y paso a la Fase 1 | Aceptada |

@@ -3,7 +3,7 @@
 Esta carpeta es el punto de partida para **diseñar desde cero** la próxima base del proyecto. Aquí se
 debate, se investiga y se decide. De momento solo hay código de laboratorio. Sigue el mismo método que funcionó en TSW6 V3 (`C:\Users\doski\TSW6\V3\plan\`).
 
-> Estado: **Fase L en curso** (Fase 0 cerrada el 2026-12-11). Nada está decidido salvo lo que figure como
+> Estado: **Fase 1 en curso** (Fase L cerrada el 2026-12-12). Nada está decidido salvo lo que figure como
 > `Aceptada` en [decisiones/](decisiones/).
 >
 > **Dónde vive:** carpeta `V5/` de este repo (PREGUNTAS § D.1). Las rutas `src/`, `docs/`, `plugin/`

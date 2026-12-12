@@ -1,8 +1,8 @@
 # Nexus V5 — base nueva desde cero (Train Simulator Classic)
 
 Versión nueva del proyecto, empezada desde cero con lo aprendido en Nexus V4 y en TSW6 V3.
-Estado: **Fase L (laboratorio)**. La Fase 0 se cerró el 2026-12-11 ([decisión 0003](plan/decisiones/0003-cierre-de-la-fase-0.md)).
-Las herramientas del lab ya están hechas; ahora faltan las sesiones con el juego.
+Estado: **Fase 1 (arquitectura escrita)**. La Fase L se cerró el 2026-12-12 ([decisión 0006](plan/decisiones/0006-cierre-de-la-fase-l.md)).
+El primer documento, [docs/estructura.md](docs/estructura.md), está aprobado.
 
 - [plan/](plan/README.md): planificación. Para retomar, empezar por [plan/SESIONES.md](plan/SESIONES.md).
 - [docs/mantenimiento.md](docs/mantenimiento.md): qué se revisa y cuándo, y qué hacer si se actualiza

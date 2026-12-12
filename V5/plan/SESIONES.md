@@ -12,9 +12,11 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 - **V4 está puesto en el juego.** Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`.
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
-**Siguiente paso, sin juego:** decidir con el usuario si se cierra la Fase L y empezar la Fase 1
-(`docs/estructura.md`, `docs/contrato-plugin.md`, `docs/arquitectura.md`). Nada de lo que falta medir
-impide escribirla para la 323. Con las capturas que ya hay se puede mirar R-06.
+**Siguiente paso, sin juego (Fase 1):**
+1. Escribir `docs/contrato-plugin.md`. Antes, sacar de las capturas lo que se pueda de R-06 (carteles y señales).
+2. Escribir `docs/arquitectura.md`, con la regla de seguridad de la v1 (R-08).
+
+No se escribe código del núcleo hasta que los tres estén aprobados.
 
 **Mientras el usuario juega:** los logs de V4 no sirven para esto (no guardan posición ni tubería). Hace
 falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
@@ -32,6 +34,15 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-12 (18) — Cierre de la Fase L y primer documento de la Fase 1
+
+- **Decidido por el usuario:** se cierra la Fase L ([0006](decisiones/0006-cierre-de-la-fase-l.md)). Los
+  flecos se miden mientras juega.
+- [docs/estructura.md](../docs/estructura.md), aprobado por el usuario con E1–E5: árbol, carpeta de un tren (lo generado aparte de
+  lo escrito a mano), familias de mando, capas y qué se mueve de `lab/`.
+- **R-09 nueva:** el escenario cargado se reconoce por su hora de inicio y el número de vehículo. Acierta en
+  las 4 capturas comprobadas; 345 de 512 escenarios tienen esa huella única.
 
 ## 2026-12-12 (17) — Prueba 4 con juego: parada buena del Acela en BWI
 

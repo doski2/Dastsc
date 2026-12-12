@@ -115,6 +115,22 @@ muescas de `TrainBrakeControl`:
   máximo: queda en `null` y por medir. Pasan de 377 a 373 los vehículos con el freno completo.
 - V4: ningún otro perfil repite el fallo. Los de P42, P32, MP36, SD70 y ES44 no tienen muescas de freno.
 
+## Familias de mando para la Fase 1 (2026-12-12, sin juego)
+
+La tabla de arriba mira solo las muescas del mando interno (`TrainBrakeControl`). Cruzada con la palanca que
+mueve el jugador (`nexus5.herramientas.tren`, R-03), 69 vehículos no son lo que parecían:
+
+| Palanca | Mando interno | Vehículos | Familia |
+|---|---|---|---|
+| por posición | `proporcional` | 516 | `curva` |
+| por posición | `suppression` | 42 | `tuberia` |
+| por tiempo | cualquiera (34 `proporcional`, 17 `suppression`, 10 `por_tiempo`) | 61 | `por_tiempo` |
+| por posición | `por_tiempo` (Class 221 de Avanti, BR52…) | 18 | sin familia: por mirar |
+| otras, o sin freno reconocido | | 12 | sin familia |
+
+INFERENCE: manda la palanca, porque es lo que V5 mueve. Que las 516 sean de verdad una curva solo está
+medido en la 323.
+
 ## El freno de la P42DC: el 0,9 no lo suelta (2026-12-12, prueba 3)
 
 Captura `20261212T135044.jsonl`, leída por la DLL (el plugin no escribió: R-02). 377 s, unas 10
