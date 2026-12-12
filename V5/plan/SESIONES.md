@@ -12,10 +12,7 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 - **V4 está puesto en el juego.** Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`.
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
-**Siguiente paso, sin juego (Fase 1):**
-1. Escribir `docs/arquitectura.md`, con la regla de seguridad de la v1 (R-08).
-
-No se escribe código del núcleo hasta que los tres estén aprobados.
+**Siguiente paso, sin juego (Fase 2):** ver [PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md) § Fase 2.
 
 **Mientras el usuario juega:** los logs de V4 no sirven para esto (no guardan posición ni tubería). Hace
 falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
@@ -33,6 +30,14 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-12 (20) — Arquitectura aprobada y cierre de la Fase 1
+
+- El usuario aprueba A1–A5 como se recomendaban: [0007](decisiones/0007-seguridad-y-cesion.md).
+- [docs/arquitectura.md](../docs/arquitectura.md): núcleo puro, árbitro por deceleración y familias de mando. Frente
+  a TSW6 V3, la familia dice en cada ciclo de qué es capaz el freno (`Capacidad`): lo necesita el Acela.
+- **R-08:** en la 323 se distingue cuándo frena el propio tren: el mando interno pide más que la palanca.
+- **R-08:** ningún rojo que luego se abrió habría hecho frenar a V5 en las cinco capturas (máximo 0,42 m/s²).
 
 ## 2026-12-12 (19) — Contrato 5.0 con el plugin, aprobado
 

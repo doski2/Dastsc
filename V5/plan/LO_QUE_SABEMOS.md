@@ -63,6 +63,7 @@ Inventario de partida para V5 (2026-12-11). Cada punto lleva su evidencia:
 | J37 | **Si el script de la locomotora falla, el plugin no corre:** el envoltorio de la app llama al `Update` original y después a `getdata()`. En la P42DC el original falla en cada fotograma desde que una señal le manda un límite que no es un número. Se evita envolviendo `previous_update` con `pcall` desde el propio plugin. | FACT (2026-12-12, R-02, error recogido en el juego; que el dato venga de la señal es INFERENCE). |
 | J38 | **El límite vigente ya cuenta la cola:** `GetCurrentSpeedLimit(1)` baja en cuanto la punta pasa el cartel y solo sube cuando ha pasado el tren entero (144–145 m en la 323, 205–208 m en el Acela). V5 no necesita la protección de cola de V4. | FACT (2026-12-12, R-06, 39 cambios en 5 capturas). |
 | J39 | `os.time()` en el Lua del juego avanza de 128 en 128 segundos, por J24. Solo no sirve para distinguir dos cargas seguidas. | FACT (2026-12-12: las 52 sesiones del laboratorio son múltiplos de 128). |
+| J40 | **En la 323 se ve cuándo frena el propio tren** (AWS sin atender, hombre muerto, puertas abiertas): el mando interno `TrainBrakeControl` pide más que la palanca durante 3 ciclos o más. El AWS sin atender frena a los 3,7 s. En el Acela está sin ver: sus sistemas van desconectados. | FACT (2026-12-12, R-08, 33 310 ciclos; lo de los 3,7 s, un solo caso). |
 
 ---
 

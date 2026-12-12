@@ -11,8 +11,8 @@ antes que el juego, y **el juego antes que el segundo tren**.
 ```text
 Fase 0  Debate y decisiones (A, B, C)                    cerrada
 Fase L  Laboratorio: plugin de lab, herramientas, panel de datos   cerrada
-Fase 1  Arquitectura escrita (estructura, contrato, arquitectura)   ← estamos aquí
-Fase 2  Cimientos (repo, CI, plugin mínimo, arnés de V4)
+Fase 1  Arquitectura escrita (estructura, contrato, arquitectura)
+Fase 2  Cimientos (repo, CI, plugin mínimo, arnés de V4)   ← estamos aquí
 Fase 3  Núcleo + Class 323 en el simulador
 Fase 4  Juego real con la 323 (mirar → mandar → jugador → panel)
 Fase 5  Segundo tren (freno separado) sin tocar el núcleo
@@ -84,7 +84,7 @@ Tres documentos, como en TSW6, que el usuario aprueba antes de escribir código:
    `seq` y caducidad, eco, fallos (pausa, menú, cambio de cabina, escenario nuevo).
 3. `docs/arquitectura.md`: capas, una vuelta del bucle, tipos (`Lectura`, `Medidas`, `EstadoMundo`,
    `Objetivo`, `Propuesta`, `Decision`, `Orden`, `Traza`), árbitro, mando, simulador.
-**Estado (2026-12-12):** 1 y 2, aprobados; 3, sin empezar.
+**Estado (2026-12-12):** los tres, aprobados ([0007](decisiones/0007-seguridad-y-cesion.md)).
 
 - **Salida:** se puede explicar en papel cómo entrarían el Acela (freno separado y dinámico) y el
   AWS sin tocar el núcleo.
