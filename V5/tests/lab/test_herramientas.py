@@ -63,7 +63,6 @@ def test_resumen_tiles_ordenes_y_gradiente() -> None:
     lineas: list[str] = []
     v = 20.0
     for i in range(30):
-        # Sube (grad > 0) sin tracción: pierde velocidad → grad > 0 es subida.
         v -= 0.05
         nx = (1000.0 + i * 3) % 1024
         lineas.append(
@@ -73,6 +72,7 @@ def test_resumen_tiles_ordenes_y_gradiente() -> None:
                     10 + i * 0.2,
                     v=v,
                     grad=0.8,
+                    ny=100 + i * 0.03,
                     nx=nx,
                     nz=500,
                     far="0.0000/0.0000",
@@ -93,9 +93,18 @@ def test_resumen_tiles_ordenes_y_gradiente() -> None:
     assert r.saltos_tile_x == 1 and r.saltos_tile_z == 0
     assert r.ordenes_aplicadas == 1
     assert r.carteles_por_ciclo == {"1": 30} and r.senales_por_ciclo == {"1": 30}
-    assert r.deriva_muestras == 29 and r.deriva_signo_contrario == 29
     assert r.far_distinto_de_cero == 0
     assert r.mandos_vistos == ["ThrottleAndBrake"]
+
+
+def test_resumen_signo_del_gradiente_cambia_en_el_viaje() -> None:
+    """Una subida seguida del 1 %, con `grad` positivo en la primera mitad y negativo después."""
+    lineas = [
+        _evento(ciclo(i + 1, i * 0.1, v=20, grad=1.0 if i < 100 else -1.0, ny=50 + i * 0.02))
+        for i in range(201)
+    ]
+    r = resumir(leer_captura(lineas))
+    assert r.grad_es_subida > 5 and r.grad_es_bajada > 5 and r.grad_no_cuadra == 0
 
 
 # ------------------------------------------------------------------ órdenes

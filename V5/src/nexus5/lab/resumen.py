@@ -19,7 +19,10 @@ from typing import Any, cast
 from nexus5.lab.contrato import Ciclo, CicloInvalido, leer_ciclo
 from nexus5.lab.posicion import MEDIO_TILE_M
 
-G = 9.81
+VENTANA_ALTURA_M = 20.0
+PENDIENTE_MINIMA = 0.3
+"""En %, como `GetGradient`."""
+TOLERANCIA_PENDIENTE = 0.1
 
 
 @dataclass
@@ -47,10 +50,10 @@ class Resumen:
     # R-06: carteles y señales vistos por ciclo
     carteles_por_ciclo: dict[str, int] = field(default_factory=lambda: dict[str, int]())
     senales_por_ciclo: dict[str, int] = field(default_factory=lambda: dict[str, int]())
-    # R-04: signo del gradiente en deriva
-    deriva_muestras: int = 0
-    deriva_mismo_signo: int = 0
-    deriva_signo_contrario: int = 0
+    # R-04: signo del gradiente frente a la altura (`ny`), en ventanas de 20 m
+    grad_es_subida: int = 0
+    grad_es_bajada: int = 0
+    grad_no_cuadra: int = 0
     mandos_vistos: list[str] = field(default_factory=lambda: list[str]())
 
 
@@ -73,19 +76,33 @@ def _contar_prefijo(ciclo: Ciclo, prefijo: str) -> int:
     return n
 
 
-def _en_deriva(ciclo: Ciclo) -> bool:
-    """Sin tracción ni freno según los mandos conocidos (aproximado, R-04)."""
-    mandos = ciclo.mandos()
-    for nombre in ("ThrottleAndBrake", "Regulator", "SimpleThrottle", "VirtualThrottle"):
-        if abs(mandos.get(nombre, 0.0)) > 0.01:
-            return False
-    for nombre in ("TrainBrakeControl", "VirtualBrake", "DynamicBrake"):
-        if mandos.get(nombre, 0.0) > 0.01:
-            return False
-    for nombre in ("TrainBrakeCylinderPressureBAR", "BrakeCylinderPressureBAR"):
-        if mandos.get(nombre, 0.0) > 0.1:
-            return False
-    return True
+def _signo_del_gradiente(ciclos: list[Ciclo], r: Resumen) -> None:
+    """Compara `grad` con lo que sube el tren de verdad (R-04).
+
+    El signo depende del sentido de cada tramo de vía, así que en un viaje pueden salir los dos."""
+    inicio: tuple[str, float] | None = None
+    recorrido = 0.0
+    for a, b in pairwise(ciclos):
+        v, ya, yb, grad = b.numero("v"), a.numero("ny"), b.numero("ny"), b.numero("grad")
+        dt = b.simt - a.simt
+        if v is None or ya is None or yb is None or grad is None or not 0 < dt < 1:
+            inicio = None
+            continue
+        if inicio is None or inicio[0] != b.sesion:
+            inicio, recorrido = (b.sesion, ya), 0.0
+        recorrido += abs(v) * dt
+        if recorrido < VENTANA_ALTURA_M:
+            continue
+        real = 100 * (yb - inicio[1]) / recorrido
+        inicio = None
+        if abs(grad) < PENDIENTE_MINIMA:
+            continue
+        if abs(grad - real) <= TOLERANCIA_PENDIENTE:
+            r.grad_es_subida += 1
+        elif abs(grad + real) <= TOLERANCIA_PENDIENTE:
+            r.grad_es_bajada += 1
+        else:
+            r.grad_no_cuadra += 1
 
 
 def resumir(eventos: Iterable[tuple[str, dict[str, Any]]]) -> Resumen:
@@ -165,20 +182,7 @@ def resumir(eventos: Iterable[tuple[str, dict[str, Any]]]) -> Resumen:
             else:
                 r.salto_maximo_sin_tile_m = max(r.salto_maximo_sin_tile_m, round(delta, 3))
 
-    # R-04: en deriva, ¿la aceleración medida y el gradiente tienen el mismo signo?
-    for a, b in pairwise(ciclos):
-        dt = b.simt - a.simt
-        va, vb, grad = a.numero("v"), b.numero("v"), b.numero("grad")
-        if dt <= 0 or va is None or vb is None or grad is None or abs(grad) < 0.3:
-            continue
-        if not (_en_deriva(a) and _en_deriva(b)) or abs(vb) < 2:
-            continue
-        acel = (vb - va) / dt
-        r.deriva_muestras += 1
-        if acel * grad > 0:
-            r.deriva_mismo_signo += 1
-        elif acel * grad < 0:
-            r.deriva_signo_contrario += 1
+    _signo_del_gradiente(ciclos, r)
 
     r.escrituras = _cuenta(escrituras)
     r.rename_ok = _cuenta(rename)
@@ -213,17 +217,11 @@ def texto(r: Resumen) -> str:
         f"  ciclos con GetNextStation ≥ 0: {r.estacion_con_dato}",
         "R-06 (cuántos se ven por ciclo):",
         f"  carteles: {r.carteles_por_ciclo} · señales: {r.senales_por_ciclo}",
-        "R-04 (gradiente en deriva, |grad| ≥ 0,3):",
-        f"  muestras: {r.deriva_muestras} · aceleración con el mismo signo: "
-        f"{r.deriva_mismo_signo} · signo contrario: {r.deriva_signo_contrario}",
+        "R-04 (signo del gradiente según la altura, tramos de 20 m con |grad| ≥ 0,3 %):",
+        f"  positivo = subida: {r.grad_es_subida} · positivo = bajada: {r.grad_es_bajada}"
+        f" · no cuadra: {r.grad_no_cuadra}",
         f"Mandos vistos: {', '.join(r.mandos_vistos) or '—'}",
     ]
-    if r.deriva_muestras >= 20:
-        mismo = r.deriva_mismo_signo / r.deriva_muestras
-        if mismo > 0.8:
-            lineas.append("  → acelera cuando grad > 0: el signo de GetGradient está invertido")
-        elif mismo < 0.2:
-            lineas.append("  → frena cuando grad > 0: grad > 0 es subida")
     return "\n".join(lineas)
 
 
