@@ -2,12 +2,26 @@
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 
 import pytest
 
-from nexus5.lab.vias import Segmento, Tramo, leer_andenes, leer_teselas, situar
+from nexus5.lab.vias import (
+    Anden,
+    Conexion,
+    PosicionEnVia,
+    Red,
+    Segmento,
+    Tramo,
+    TrozoDeAnden,
+    leer_andenes,
+    leer_nodos,
+    leer_teselas,
+    paradas_de_captura,
+    situar,
+)
 
 
 def far(x: float, z: float) -> str:
@@ -114,3 +128,103 @@ def test_andenes_con_continuacion_y_situados(tmp_path: Path) -> None:
         (-131000.0, 139080.0),
     }
     assert anden.centro == pytest.approx((-131000.0, 139070.0))
+
+
+NODOS = """<?xml version="1.0" encoding="utf-8"?>
+<cRecordSet><Record><Node>
+ <Network-cTrackNode><Connection>
+  <Network-cNetworkNode-sRConnection><_id><cGUID><DevString>A</DevString></cGUID></_id>
+   <_end><cNormFloat><Position>1</Position></cNormFloat></_end></Network-cNetworkNode-sRConnection>
+  <Network-cNetworkNode-sRConnection><_id><cGUID><DevString>B</DevString></cGUID></_id>
+   <_end><cNormFloat><Position>0</Position></cNormFloat></_end></Network-cNetworkNode-sRConnection>
+ </Connection></Network-cTrackNode>
+</Node></Record></cRecordSet>
+"""
+
+
+def red_con_desvio() -> Red:
+    """A (0→100, hacia +X) llega a un desvío: B sigue recto (100→200) y C se abre en curva.
+    D está 1 km más allá, en otra tesela, para `teselas_posibles`."""
+    tramos = {
+        "A": Tramo([Segmento("cCurveStraight", 100, (0.0, 0.0), (1.0, 0.0))]),
+        "B": Tramo([Segmento("cCurveStraight", 100, (100.0, 0.0), (1.0, 0.0))]),
+        "C": Tramo([Segmento("cCurveArc", 50, (100.0, 0.0), (1.0, 0.0), giro=0.005)]),
+    }
+    nodos = [
+        [Conexion("A", 0)],
+        [Conexion("A", 1), Conexion("B", 0), Conexion("C", 0)],
+        [Conexion("B", 1)],
+        [Conexion("C", 1)],
+    ]
+    return Red(tramos, nodos)
+
+
+def test_leer_nodos(tmp_path: Path) -> None:
+    xml = tmp_path / "Tracks.xml"
+    xml.write_text(NODOS, encoding="utf-8")
+    assert leer_nodos(xml) == [[Conexion("A", 1), Conexion("B", 0)]]
+
+
+def test_desvio_sin_pasar_de_rama_a_rama() -> None:
+    red = red_con_desvio()
+    assert sorted(red.siguientes("A", 1)) == [("B", 1), ("C", 1)]
+    # Volviendo por B se llega a A, nunca a C (sería pasar de una rama del desvío a la otra).
+    assert red.siguientes("B", -1) == [("A", -1)]
+    assert red.siguientes("A", -1) == []
+
+
+def test_situar_con_sentido() -> None:
+    red = red_con_desvio()
+    pos = red.situar((30.4, 1.0), rumbo=(-1.0, 0.0))
+    assert pos is not None
+    assert (pos.tramo, pos.sentido) == ("A", -1)
+    assert pos.d == pytest.approx(30.4)
+    assert pos.error == pytest.approx(1.0)
+    assert red.situar((30.0, 20.0)) is None
+
+
+def test_teselas_posibles() -> None:
+    red = red_con_desvio()
+    assert red.teselas_posibles(50.0, 0.0) == [(0, 0)]
+    assert red.teselas_posibles(50.0 - 1024.0, 0.0) == [(1, 0)]
+    assert red.teselas_posibles(50.0, 500.0) == []
+
+
+def test_hasta_anden_delante_dentro_y_pasado() -> None:
+    red = red_con_desvio()
+    anden = Anden("Prueba", [TrozoDeAnden("B", 20, 80)])
+
+    def medir(tramo: str, d: float, sentido: int = 1) -> tuple[float, float]:
+        h = red.hasta_anden(PosicionEnVia(tramo, d, sentido, 0.0), anden)
+        assert h is not None
+        return round(h.entrada, 6), round(h.fin, 6)
+
+    assert medir("A", 30) == (90, 150)
+    assert medir("B", 50) == (-30, 30)
+    assert medir("B", 90) == (-70, -10)
+    # Por la rama desviada no se llega.
+    assert red.hasta_anden(PosicionEnVia("C", 10, 1, 0.0), anden) is None
+    # En sentido contrario desde A, el andén queda detrás (90 m), si se mira tan atrás.
+    assert medir("A", 30, -1) == (-150, -90)
+    assert red.hasta_anden(PosicionEnVia("A", 30, -1, 0.0), anden, atras=50) is None
+
+
+def test_paradas_de_captura(tmp_path: Path) -> None:
+    """El tren va por A y B hacia +X, se para con el centro del primer coche a 60 m del principio
+    de B (andén 20…80: 10 m pasado del centro), se arrima hasta 95 m (15 m pasado del andén) y
+    arranca. Vale la última posición."""
+    red = red_con_desvio()
+    andenes = {"Prueba": Anden("Prueba", [TrozoDeAnden("B", 20, 80)], "Marker - platform")}
+    ciclos: list[tuple[float, float]] = [(float(x), 15.0) for x in range(10, 160, 2)]
+    ciclos += [(160.0, 0.0)] * 5 + [(x, 0.5) for x in (170.0, 180.0, 190.0)]
+    ciclos += [(195.0, 0.0)] * 5 + [(197.0, 5.0)]
+    lineas = [json.dumps({"tipo": "config", "t": 0.0, "linea": "cada:5"})]
+    lineas += [
+        json.dumps({"tipo": "ciclo", "t": 1.0 + i / 10, "linea": f"llave:1|nx:{x}|nz:0|v:{v}"})
+        for i, (x, v) in enumerate(ciclos)
+    ]
+    captura = tmp_path / "c.jsonl"
+    captura.write_text("\n".join(lineas), encoding="utf-8")
+    [parada] = paradas_de_captura(captura, andenes, red)
+    assert parada.anden == "Prueba"
+    assert parada.respecto_al_centro == pytest.approx(45.0)

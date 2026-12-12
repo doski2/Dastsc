@@ -256,6 +256,37 @@ Conclusiones:
 Falta: la **distancia por la vía** desde el tren hasta el andén. Hace falta la topología de la red
 (qué tramo sigue a cuál, `Network-cTrackNode`) y situar el tren en un tramo.
 
+## Distancia por la vía (2026-12-12, sin juego)
+
+`Red` (en `nexus5.lab.vias`) une los tramos con los nodos de `Tracks.bin` (`Network-cTrackNode`:
+684 de 2 conexiones, 227 desvíos, 56 escapes y 11 cruces en Cross City). En cada nodo solo se sigue
+por los tramos que no tuercen más de 60° respecto a la marcha, así que no se pasa de una rama de un
+desvío a la otra. Sin saber cómo están las agujas, `hasta_anden` elige el camino más corto y da
+dos distancias: hasta la entrada del andén y hasta su final. Si el tren ya ha pasado el andén (a
+menos de 200 m), las dos salen negativas.
+
+- **Situar el tren:** muestras de la vía cada metro, en celdas de 64 m, y proyección sobre la
+  tangente. En las dos capturas (21 834 ciclos), el tren queda a una mediana de 0,02 m de la vía,
+  p99 0,7 m y máximo 1,75 m (lo que da la cuerda en las clotoides). El sentido sale de dos
+  posiciones separadas 3 m.
+- **La tesela, sin el escenario:** la red dice qué tesela deja `NX/NZ` sobre la vía. En Cross City
+  sale una sola, (−128, 135), la misma del escenario. Con ella, el seguidor de tesela no se sale de
+  la vía en todo un viaje (0 de 12 337 ciclos). La primera muestra de una captura puede ser de una
+  sesión anterior (11 s antes) y hay que descartarla.
+- **Frente al odómetro** (velocidad integrada), en 9 aproximaciones de 750 a 2000 m la distancia por
+  la vía baja lo mismo, con un error de −0,03 % a −0,21 %. Las dos diferencias grandes que se vieron
+  eran fallos del odómetro (huecos en las marcas de tiempo de la captura) o de mi elección de andén,
+  no de la vía.
+- **Paradas** (`python -m nexus5.lab.vias <ruta> --captura <jsonl>`; posición del centro del primer
+  coche respecto al centro del andén, en el sentido de la marcha). Coinciden con lo medido a mano
+  arriba: Sutton +61,6 y +67,2; Wylde Green +125,9 (la de pasarse y frenar de emergencia) y +66,0;
+  Chester +54,8 y +71,7; Erdington +31,4 y +74,7; Duddeston +61,5 y luego +87,5 (se arrimó 26 m más).
+
+Queda por hacer:
+- elegir el andén de la parada siguiente (servicio y orden del escenario, no el más cercano);
+- probar en el juego en sentido contrario y con otro tren;
+- pasarlo a V5. Situar el tren cuesta ~1 s al cargar la red y es barato en cada ciclo.
+
 ## Salida
 
 Una tabla por vía con error medio y máximo a cada distancia y la decisión en un ADR: de dónde sale

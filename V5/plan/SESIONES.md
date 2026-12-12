@@ -9,9 +9,9 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 NexusLab va por la build `20261212c` (mandos de la DLL, funciones nuevas e `IsAtDestination`). V4
 está instalado. Todo desde `V5/` (`cd V5`).
 
-1. **Sin juego:** topología de la red de `Tracks.bin` (qué tramo sigue a cuál) para medir la
-   distancia **por la vía** del tren al andén (R-01). Comparar los mandos de `FullEngineData` de la
-   app (J28) con `blueprint --muescas` (R-03).
+1. **Sin juego:** elegir el andén de la parada siguiente a partir del servicio del escenario
+   (`escenario`, `scenarios.db`) y unirlo con `Red.hasta_anden` (R-01). Comparar los mandos de
+   `FullEngineData` de la app (J28) con `blueprint --muescas` (R-03).
 2. **Con juego** (`lab_instalar.ps1 -Modo lab`, `escenario <dir> --lab`, `captura`): zonas en
    sentido contrario; `rename`; muescas; captura con `--sin-raildriver`; una sesión con el Acela
    (zonas con otro tren y otra longitud).
@@ -19,6 +19,15 @@ está instalado. Todo desde `V5/` (`cd V5`).
    el plugin (J27). ¿Se acepta esa dependencia, o V5 parchea los scripts por su cuenta?
 
 ---
+
+## 2026-12-12 (6) — Distancia por la vía
+
+- `Red` en `nexus5.lab.vias`: nodos de `Tracks.bin`, desvíos sin pasar de rama a rama, situar el
+  tren en la vía y `hasta_anden` (camino más corto; negativo si el tren se ha pasado).
+- **J31:** la tesela de `NX/NZ` sale de la red, sin el escenario. Con ella, 0 de 12 337 ciclos fuera
+  de la vía, y la distancia coincide con el odómetro con un error ≤ 0,2 %.
+- `vias --captura`: las paradas de una captura respecto a su andén. Repite todas las de las sesiones
+  (3) y (4), incluida la de pasarse en Duddeston (+87,5 m).
 
 ## 2026-12-12 (5) — Andenes y geometría de la vía de `Tracks.bin`
 

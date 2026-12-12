@@ -54,6 +54,7 @@ Inventario de partida para V5 (2026-12-11). Cada punto lleva su evidencia:
 | J28 | La misma app guarda en `FullEngineData\<proveedor>\<producto>\<loco>.txt` todos los mandos de **861 locomotoras** instaladas: nombre, mínimo, máximo, valor por defecto y muescas, más el script de motor. Es el catálogo de R-03 ya hecho. | FACT (2026-12-12). Fiabilidad frente al blueprint: por comprobar. |
 | J29 | **La zona de parada es el andén de `Tracks.bin`:** la zona de `IsAtDestination` mide lo mismo que el marcador «Marker - platform» de `Networks/Tracks.bin` (5 andenes, ±4 m), y el marcador de `scenarios.db` está en su centro (≤ 5 cm). `nexus5.lab.vias` saca los andenes y la geometría de la vía de cualquier ruta. | FACT (2026-12-12, R-01). |
 | J30 | **`getNearPosition` es el centro del primer coche**, no la punta: δ ≈ 12 m por detrás en la 323 (9,9–14,0 m). Parar bien es tener el tren entero dentro del andén. | FACT (2026-12-12, R-01). Otros trenes: por medir. |
+| J31 | **El origen de `NX/NZ` flota:** cuando el tren se aleja unos 500 m, uno o los dos ejes saltan exactamente ±1024 m, a veces los dos a la vez. El seguidor de tesela lo sigue bien, pero necesita la tesela inicial. La red de `Tracks.bin` la da sin el escenario (`Red.teselas_posibles`: la única tesela que deja el punto sobre la vía). Con eso, la distancia por la vía hasta el andén coincide con el odómetro (error ≤ 0,2 %). | FACT (2026-12-12, R-01, 2 capturas de Cross City). |
 
 ---
 
