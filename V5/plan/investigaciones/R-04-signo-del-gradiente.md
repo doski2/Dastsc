@@ -23,6 +23,14 @@ varios segundos, el signo está invertido. Basta un tramo con pendiente apreciab
 2. Lo mismo con el Acela y el ICE T.
 3. ¿Depende del tren, de la cabina, del sentido de la vía o del `Reverser`?
 
+## Primer dato con juego (2026-12-12, 323, cabina delantera)
+
+En la captura `20261212T004803.jsonl` (Four Oaks → Sutton Coldfield), con `ThrottleAndBrake` y
+`Regulator` a 0 y v > 2 m/s: **758 de 814 muestras** tienen la aceleración con el **mismo signo**
+que `Gradient` (56 con el contrario). En la 323 con esta cabina, `Gradient` positivo es **bajada**:
+el signo está invertido respecto a «positivo = subida». Falta: mirar las 56 contrarias (¿freno
+dinámico, transiciones?), repetir con la otra cabina y con otro tren.
+
 ## Salida
 
 Regla en el mundo (`nucleo/mundo`) que decide el signo sola, con su calidad («aún no sé»), y el

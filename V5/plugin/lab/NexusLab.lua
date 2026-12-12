@@ -11,7 +11,7 @@
 -- Todo con pcall: un fallo se escribe en plugins/NexusLab_error.txt y no para el juego.
 -- Funciones globales con prefijo Lab_ (por si el juego carga varios plugins en el mismo estado).
 
-LAB_BUILD = "20261212b"
+LAB_BUILD = "20261212c"
 LAB_CONTRATO = "lab-1"
 
 LAB_F_CICLO = "plugins/NexusLab_ciclo.txt"
@@ -20,6 +20,11 @@ LAB_F_CONFIG = "plugins/NexusLab_config.txt"
 LAB_F_ORDEN = "plugins/NexusLab_orden.txt"
 LAB_F_ERROR = "plugins/NexusLab_error.txt"
 LAB_F_SALUDO = "plugins/NexusLab_saludo.txt"
+-- Opcionales, los escribe Python: nombres de mandos (uno por línea, de la RailDriver64.dll) y el
+-- servicio con sus paradas (servicio:<nombre> y parada:<nombre>, de Scenario.bin).
+LAB_F_MANDOS = "plugins/NexusLab_mandos.txt"
+LAB_F_PARADAS = "plugins/NexusLab_paradas.txt"
+LAB_MAX_PARADAS = 12
 
 -- Mandos que se buscan en cada tren (los de V4 y algunos más). Los que existen salen en el
 -- saludo con su mínimo y máximo, y su valor en cada ciclo (prefijo c_).
@@ -44,6 +49,7 @@ gLab = {
 	ultimaConfig = -1000, ultimaSimt = 0, ms = 0, renameOk = -1,
 	ordenSeq = -1, ordenT = -1, ordenN = 0, ordenRechazo = "", rechazoSeq = -1,
 	existentes = nil, rvSaludo = nil, inicio = 1,
+	mandosTxt = "", listaMandos = nil, servicio = nil, paradas = {},
 }
 
 -- os.clock puede no existir en el Lua del juego: entonces los tiempos salen a 0.
@@ -57,6 +63,36 @@ function Lab_num(x, fmt)
 	if n == nil then return "nil" end
 	if n ~= n then return "nan" end
 	return string.format(fmt or "%.4f", n)
+end
+
+-- Como Lab_num, pero los booleanos salen 1/0 (varias funciones del juego devuelven true/false).
+function Lab_val(x, fmt)
+	if type(x) == "boolean" then
+		if x then return "1" end
+		return "0"
+	end
+	return Lab_num(x, fmt)
+end
+
+-- Llama a una función del juego con pcall: "x" si falla (no existe aquí), si no su valor.
+function Lab_probar(fn, a1, a2)
+	local ok, r = pcall(Call, fn, a1, a2)
+	if not ok then return "x" end
+	return Lab_val(r)
+end
+
+function Lab_probarSys(fn, a1, a2)
+	local ok, r = pcall(SysCall, fn, a1, a2)
+	if not ok then return "x" end
+	return Lab_val(r)
+end
+
+function Lab_leerTodo(ruta)
+	local f = io.open(ruta, "r")
+	if not f then return nil end
+	local texto = f:read("*a")
+	f:close()
+	return texto
 end
 
 function Lab_txt(x)
@@ -92,6 +128,7 @@ end
 function Lab_leerConfig(simt)
 	if simt - gLab.ultimaConfig < 2 and simt >= gLab.ultimaConfig then return end
 	gLab.ultimaConfig = simt
+	Lab_leerExtras()
 	local c = Lab_leerPares(LAB_F_CONFIG)
 	if not c then return end
 	local n = tonumber(c.cada)
@@ -105,6 +142,58 @@ function Lab_leerConfig(simt)
 	if n then gLab.mandos = n end
 end
 
+-- Mandos de la DLL y paradas del escenario (si Python los ha dejado). Un cambio de la lista de
+-- mandos repite el saludo.
+function Lab_leerExtras()
+	local texto = Lab_leerTodo(LAB_F_MANDOS) or ""
+	if texto ~= gLab.mandosTxt then
+		gLab.mandosTxt = texto
+		local lista = {}
+		for linea in string.gfind(texto, "[^\n\r]+") do table.insert(lista, linea) end
+		if table.getn(lista) > 0 then gLab.listaMandos = lista else gLab.listaMandos = nil end
+		gLab.existentes = nil
+	end
+	local p = Lab_leerTodo(LAB_F_PARADAS)
+	gLab.servicio = nil
+	gLab.paradas = {}
+	if p then
+		for linea in string.gfind(p, "[^\n\r]+") do
+			local _, _, k, v = string.find(linea, "^([^:]+):(.*)$")
+			if k == "servicio" then gLab.servicio = v end
+			if k == "parada" and table.getn(gLab.paradas) < LAB_MAX_PARADAS then table.insert(gLab.paradas, v) end
+		end
+	end
+end
+
+-- Funciones de la API que V4 no usaba (lista de railworks-tstl-template, R-02). En el saludo
+-- (una vez) las que no cambian; en cada ciclo, Lab_extrasCiclo.
+function Lab_extrasSaludo()
+	return "|f_IsExpertMode:" .. Lab_probar("IsExpertMode") ..
+		"|f_GetIsPlayer:" .. Lab_probar("GetIsPlayer") ..
+		"|f_GetTotalMass:" .. Lab_probar("GetTotalMass") ..
+		"|f_GetIsDeadEngine:" .. Lab_probar("GetIsDeadEngine") ..
+		"|f_GetSeason:" .. Lab_probarSys("ScenarioManager:GetSeason") ..
+		"|f_PrecipTipo:" .. Lab_probarSys("WeatherController:GetCurrentPrecipitationType") ..
+		"|f_PrecipDensidad:" .. Lab_probarSys("WeatherController:GetPrecipitationDensity") ..
+		"|f_servicio:" .. Lab_txt(gLab.servicio) .. "|f_paradas:" .. table.getn(gLab.paradas)
+end
+
+function Lab_extrasCiclo()
+	local s = "|te:" .. Lab_probar("GetTractiveEffort") ..
+		"|tunel:" .. Lab_probar("GetIsInTunnel") ..
+		"|cerca_cam:" .. Lab_probar("GetIsNearCamera") ..
+		"|curv200:" .. Lab_probar("GetCurvatureAhead", 200) ..
+		"|curv_atras:" .. Lab_probar("GetCurvatureAhead", -50) ..
+		"|esc_t:" .. Lab_probarSys("ScenarioManager:GetScenarioTime")
+	-- ¿Está el tren en cada parada? (IsAtDestination: la zona que el juego acepta, R-01)
+	if gLab.servicio then
+		for i = 1, table.getn(gLab.paradas) do
+			s = s .. "|dest" .. i .. ":" .. Lab_probarSys("ScenarioManager:IsAtDestination", gLab.servicio, gLab.paradas[i])
+		end
+	end
+	return s
+end
+
 function Lab_existe(nombre)
 	local ok, r = pcall(Call, "ControlExists", nombre, 0)
 	return ok and r == 1
@@ -115,8 +204,10 @@ function Lab_saludo(rv)
 	gLab.existentes = {}
 	local linea = "lab:NexusLab|contrato:" .. LAB_CONTRATO .. "|build:" .. LAB_BUILD ..
 		"|sesion:" .. gLab.sesion .. "|rv:" .. Lab_txt(rv)
-	for i = 1, table.getn(LAB_MANDOS) do
-		local nombre = LAB_MANDOS[i]
+	local candidatos = gLab.listaMandos or LAB_MANDOS
+	linea = linea .. "|fuente_mandos:" .. (gLab.listaMandos and "dll" or "lista")
+	for i = 1, table.getn(candidatos) do
+		local nombre = candidatos[i]
 		if Lab_existe(nombre) then
 			table.insert(gLab.existentes, nombre)
 			local ok1, mn = pcall(Call, "GetControlMinimum", nombre, 0)
@@ -126,6 +217,7 @@ function Lab_saludo(rv)
 			linea = linea .. "|m_" .. nombre .. ":" .. Lab_num(mn) .. "/" .. Lab_num(mx)
 		end
 	end
+	linea = linea .. Lab_extrasSaludo()
 	local f = io.open(LAB_F_SALUDO, "w")
 	if f then f:write(linea) f:close() end
 	gLab.rvSaludo = rv
@@ -248,7 +340,7 @@ function Lab_ciclo()
 		d = d .. "|est_ok:" .. (oke and "1" or "0") .. "|est_n:" .. Lab_txt(en) ..
 			"|est_d:" .. Lab_num(ed, "%.1f") .. "|est_l:" .. Lab_num(el, "%.1f")
 
-		d = d .. Lab_carteles() .. Lab_senales()
+		d = d .. Lab_carteles() .. Lab_senales() .. Lab_extrasCiclo()
 
 		if gLab.mandos == 1 then
 			local tm = Lab_reloj()

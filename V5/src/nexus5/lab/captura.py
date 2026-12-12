@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -26,6 +27,7 @@ from typing import TextIO
 
 from nexus5.lab import rutas
 from nexus5.lab.contrato import CicloInvalido, Config, leer_ciclo, linea_config
+from nexus5.lab.dll import RailDriver
 
 SONDEO_S = 0.01
 
@@ -72,6 +74,7 @@ def capturar(
     salida: TextIO,
     segundos: float | None,
     consola: bool = True,
+    cada_segundo: Callable[[], None] | None = None,
 ) -> dict[str, int]:
     """Bucle de captura. Devuelve cuántos eventos de cada tipo se guardaron."""
     ciclo = Fichero(carpeta / rutas.CICLO)
@@ -103,6 +106,8 @@ def capturar(
                     print(f"[{nombre}] {nuevo[:200]}")
         ahora = time.monotonic()
         if ahora - ultimo_aviso >= 1.0:
+            if cada_segundo is not None:
+                cada_segundo()
             if consola:
                 print(_linea_consola(ultimo_texto, ciclos_desde_aviso / (ahora - ultimo_aviso)))
             salida.flush()
@@ -131,6 +136,31 @@ def _linea_consola(texto: str, por_segundo: float) -> str:
         if valor is not None:
             partes.append(f"{clave} {valor:g}")
     return " · ".join(partes)
+
+
+def escribir_mandos(nombres: list[str], carpeta: Path) -> None:
+    """La lista de mandos que lee el plugin en lugar de su lista fija (uno por línea)."""
+    limpios = [n for n in nombres if n and not any(c in n for c in "|:\n\r")]
+    (carpeta / rutas.MANDOS).write_text("\n".join(limpios) + "\n", encoding="utf-8")
+
+
+def _refresco_de_mandos(conexion: RailDriver, carpeta: Path) -> Callable[[], None]:
+    """Cada segundo: si cambia el tren del jugador, reescribe la lista de mandos de la DLL."""
+    estado = {"loco": ""}
+
+    def refrescar() -> None:
+        try:
+            loco = conexion.loco()
+            if loco and loco != estado["loco"]:
+                nombres = conexion.nombres()
+                if nombres:
+                    escribir_mandos(nombres, carpeta)
+                    estado["loco"] = loco
+                    print(f"Mandos de la DLL para {loco}: {len(nombres)}")
+        except OSError as fallo:
+            print(f"AVISO: no se pudo leer la DLL ({fallo})")
+
+    return refrescar
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -165,8 +195,6 @@ def main(argv: list[str] | None = None) -> None:
     # backend/core/raildriver.py). El objeto se guarda hasta el final para no soltar la DLL.
     conexion = None
     if not args.sin_raildriver:
-        from nexus5.lab.dll import RailDriver
-
         try:
             conexion = RailDriver()
             print("RailDriver64.dll conectado (SetRailDriverConnected)")
@@ -176,11 +204,15 @@ def main(argv: list[str] | None = None) -> None:
     destino = rutas.datos() / "lab"
     destino.mkdir(parents=True, exist_ok=True)
     ruta = destino / f"{datetime.now():%Y%m%dT%H%M%S}.jsonl"
+    refrescar = None
+    if conexion is not None:
+        refrescar = _refresco_de_mandos(conexion, carpeta)
+        refrescar()
     print(f"Capturando en {ruta} (Ctrl+C para parar)")
     with ruta.open("w", encoding="utf-8") as salida:
         _evento(salida, "config", linea=linea_config(config), nota=args.nota)
         try:
-            cuentas = capturar(carpeta, salida, args.segundos)
+            cuentas = capturar(carpeta, salida, args.segundos, cada_segundo=refrescar)
         except KeyboardInterrupt:
             cuentas = None
     print(f"Guardado {ruta}" + (f": {cuentas}" if cuentas else ""))

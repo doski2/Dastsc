@@ -6,17 +6,35 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-NexusLab ya funciona en el juego (build `20261212b`). Todo se ejecuta desde `V5/` (`cd V5`: si no,
-`uv run` no encuentra `nexus5`); las órdenes, solo con el tren parado.
+NexusLab va por la build `20261212c` (mandos de la DLL, funciones nuevas e `IsAtDestination`). V4
+está instalado. Todo desde `V5/` (`cd V5`).
 
-1. `herramientas\lab_instalar.ps1 -Modo estado`. Si pone V4, `-Modo lab`, y cargar el escenario.
-2. `uv run python -m nexus5.lab.captura --nota "..."` y `uv run python -m nexus5.lab.panel`.
-3. Pendiente de R-02: captura con `--escritura rename`, captura con `--sin-raildriver` (¿hace falta
-   la DLL conectada?), muescas (mandar un valor entre B1 y B2 parado) y el modo `aparte`.
-4. Conducir a mano 2 o 3 paradas anotando la distancia del HUD (R-01), una cadena de carteles
-   (R-06) y deriva en subida y bajada (R-04). Después, `resumen` sobre la captura.
-5. Con el juego abierto: buscar `CurrentSave*` (R-01, vía A).
-6. Volver a V4: `-Modo v4`.
+1. **Sin juego:** sacar de `Networks/Tracks.bin` (serz) la geometría de la vía y los andenes para
+   medir la distancia **por la vía** hasta la zona de parada (R-01). Comparar los mandos de
+   `FullEngineData` de la app (J28) con `blueprint --muescas` (R-03).
+2. **Con juego** (`lab_instalar.ps1 -Modo lab`, `escenario <dir> --lab`, `captura`): qué punto del
+   vehículo da `getNearPosition`; zonas en sentido contrario; `rename`; muescas; captura con
+   `--sin-raildriver`; una sesión con el Acela (zonas con otro tren y otra longitud).
+3. **Decidir (nueva pregunta para PREGUNTAS):** V5 depende de la app del RailDriver para que corra
+   el plugin (J27). ¿Se acepta esa dependencia, o V5 parchea los scripts por su cuenta?
+
+---
+
+## 2026-12-12 (4) — Mecanismo real del plugin y zonas de parada
+
+- **GitHub:** API Lua documentada en `railworks-tstl-template` (R-02). Funciones nuevas probadas en
+  el juego: todas responden (`GetTractiveEffort`, `GetIsInTunnel`, `GetCurvatureAhead`,
+  `IsExpertMode`, estación, lluvia…).
+- **J27:** el «plugin global» no es del juego. La app *TSClassic Raildriver and Joystick Interface*
+  parchea el script de cada locomotora (206 scripts) para cargar `Railworks_GetData_Script.lua` y
+  llamar a `getdata()`. Explica J4 y J23. **J28:** la app tiene los mandos y muescas de 861
+  locomotoras en `FullEngineData`.
+- **R-01:** `IsAtDestination` funciona desde el plugin y da la zona de cada andén (5 zonas medidas
+  en Cross City, 148–198 m). Regla: el tren entero dentro de la zona (±3 m). Pasarse un coche
+  (Duddeston, +25 m) aún carga pasajeros, pero el coche de cabeza no abre.
+- **R-04:** en la 323 (cabina delantera), `Gradient` positivo = bajada.
+- La captura escribe los mandos de la DLL para el plugin (95 en la 323) y `escenario --lab` deja el
+  servicio y las paradas.
 
 ---
 

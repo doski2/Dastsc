@@ -85,6 +85,17 @@ class RailDriver:
     def _texto(crudo: bytes | None) -> str:
         return crudo.decode("utf-8", errors="replace") if crudo else ""
 
+    def loco(self) -> str:
+        return self._texto(self._dll.GetLocoName())
+
+    def nombres(self) -> list[str]:
+        """Nombres de los mandos del tren del jugador, sin repetidos y en orden."""
+        vistos: list[str] = []
+        for nombre in dividir_mandos(self._texto(self._dll.GetControllerList())):
+            if nombre and nombre not in vistos:
+                vistos.append(nombre)
+        return vistos
+
     def catalogo(self, posicion: bool = False) -> Catalogo:
         dll = self._dll
         cat = Catalogo(loco=dividir_loco(self._texto(dll.GetLocoName())))

@@ -70,6 +70,28 @@
 | ¿Hace falta `SetRailDriverConnected`? | Sin aclarar: en todas las pruebas buenas estaba conectado (la captura lo hace al arrancar, como V4). Probar con `captura --sin-raildriver`. |
 | Prueba de muescas (punto 4) | Pendiente: mandar un valor entre muescas con el tren parado. |
 
+## Fuentes externas (GitHub, 2026-12-12)
+
+- **API Lua de RailWorks tipada:** [YoRyan/railworks-tstl-template](https://github.com/YoRyan/railworks-tstl-template),
+  `src/lib/railworks.ts` (1 352 líneas, con la documentación de cada función). Funciones que el
+  plugin aún no prueba:
+  - del vehículo/motor: `GetIsPlayer`, `GetTotalMass`, `GetCurvatureAhead(m)`, `GetIsInTunnel`,
+    `GetIsNearCamera`, `GetTractiveEffort` (0–100 %), `GetIsDeadEngine`, `IsExpertMode`,
+    `IsControlLocked`, `GetWiperValue`;
+  - `SysCall("ScenarioManager:…")`: **`IsAtDestination(servicio, parada)`** (¿está el tren en la
+    parada? daría la zona aceptada del andén, R-01), `GetScenarioTime`, `GetSeason`,
+    `ShowAlertMessageExt` (mensajes al conductor dentro del juego);
+  - `SysCall("WeatherController:…")`: tipo, densidad y velocidad de la precipitación (adherencia).
+  - Firmas confirmadas: `GetNextRestrictiveSignal(dir, min, max)` → tipo (−1 nada, 0 fin de vía),
+    estado, distancia, estado «pro»; `GetNextSpeedLimit(dir, min, max)` → tipo, m/s, distancia.
+- **[Havner/trainsim-helper](https://github.com/Havner/trainsim-helper):** no usa el plugin global, sino que
+  inyecta una llamada en el script de motor de cada loco (`trainsim-helper-engine-template.lua`).
+  Es otra vía (más invasiva). `trainsim-helper-find-values.lua` prueba unos 280 nombres de mandos de
+  muchos trenes: sirve de catálogo para R-03.
+- Ejemplos de scripts de motor que leen señales y carteles:
+  [JachyHm/RailWorksLUAscriptExamples](https://github.com/JachyHm/RailWorksLUAscriptExamples) (LZB),
+  [ArcanoxDragon/RailWorks-APM](https://github.com/ArcanoxDragon/RailWorks-APM) (ATC/ATO).
+
 ## Salida
 
 `docs/contrato-plugin.md` versión 5.0 (Fase 1) con estas cifras.

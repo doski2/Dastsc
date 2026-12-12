@@ -215,17 +215,37 @@ def _localizar(origen: Path) -> tuple[Path, str]:
     return binario, ruta_id
 
 
+def linea_paradas(servicio: Servicio) -> str:
+    """`NexusLab_paradas.txt`: el servicio y sus paradas sin repetir, en orden."""
+    lineas = [f"servicio:{servicio.nombre}"]
+    vistas: list[str] = []
+    for parada in servicio.paradas:
+        if parada.nombre and parada.nombre not in vistas:
+            vistas.append(parada.nombre)
+            lineas.append(f"parada:{parada.nombre}")
+    return "\n".join(lineas) + "\n"
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("origen", type=Path, help="carpeta del escenario o Scenario.bin")
     parser.add_argument("--db", type=Path, help="scenarios.db de V3/V4 (route_entities)")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--lab",
+        action="store_true",
+        help="dejar servicio y paradas en plugins/ para IsAtDestination del plugin (R-01)",
+    )
     args = parser.parse_args(argv)
     binario, ruta_id = _localizar(args.origen)
     destino = rutas.datos() / "serz" / ruta_id / binario.parent.name
     servicio = leer_servicio(convertir(binario, destino))
     if args.db:
         servicio = con_posiciones(servicio, args.db, ruta_id)
+    if args.lab:
+        destino_lab = rutas.plugins() / rutas.PARADAS
+        destino_lab.write_text(linea_paradas(servicio), encoding="utf-8")
+        print(f"Servicio y paradas para el plugin en {destino_lab}")
     if args.json:
         print(json.dumps(asdict(servicio), ensure_ascii=False, indent=2))
     else:

@@ -86,6 +86,140 @@ Recomendación de partida: **A + B si B existe; D como comprobación**.
   tile. Falta comprobarlo en el juego (el `resumen` cuenta los saltos).
 - Con el juego cerrado no hay ningún `CurrentSave` en disco; vía A pendiente con el juego abierto.
 
+## Primer tramo con juego (2026-12-12, Four Oaks → Sutton Coldfield)
+
+Captura `V5/datos/lab/20261212T004803.jsonl` (323, «Morning Rush Hour»):
+
+- **`NX/NZ` no van de 0 a 1 024.** Se salen del tile sin cambiar de origen (`nz` llegó a −502) y
+  luego **saltan exactamente ±1 024** de golpe: `nx` 1 019,7 → −4,1 (tile X +1) y `nz` −502,3 →
+  520,5 (tile Z −1). El origen cambia con histéresis, no justo en el borde. El seguidor (salto de
+  más de 512 m = cambio de tile) sirve igual.
+- **Tile más `NX/NZ` funciona.** Empezando en el tile del escenario (−128, 135) y con los dos
+  saltos, la posición final del tren parado cae **a 61 m del marcador de Sutton Coldfield Platform
+  2** de `scenarios.db`; la inicial, a 59 m del de Four Oaks Platform 3. Unos 60 m en los dos casos:
+  el marcador no está donde para la cabina (¿centro del andén?, tren de 144 m). Hay que medirlo en
+  más paradas.
+- Segunda parada, Wylde Green Platform 2: cabina **126 m** pasado el marcador, pero el usuario
+  confirma que **se pasó del andén y frenó de emergencia**. Con paradas buenas, la cabina queda unos
+  50–60 m más allá del marcador en el sentido de la marcha (Sutton Coldfield: 49 m en esa
+  dirección). Hipótesis: el marcador está hacia la mitad del andén; la cabina del jugador debe
+  parar ≈ media longitud del tren (72 m) o lo que diga el final del andén más allá. A confirmar en
+  más paradas bien hechas.
+- **Tabla de paradas** (distancia a lo largo de la vía, en el sentido de la marcha, y de lado):
+
+  | Parada | Odómetro | Por delante del marcador | De lado | Parada |
+  |---|---|---|---|---|
+  | Four Oaks P3 (salida) | 0 m | 59 m (en recta) | — | buena |
+  | Sutton Coldfield P2 | 2 168 m | +61,3 m | −1,0 m | buena |
+  | Wylde Green P2 | 4 353 m | +125,9 m | 0,0 m | se pasó (emergencia) |
+  | Chester Road P2 | 5 417 m | +54,6 m | +0,1 m | buena (confirmado) |
+  | Erdington P2 | 6 323 m | +31,4 m | 0,0 m | buena (confirmado) |
+
+  Los marcadores de `scenarios.db` están **sobre la vía** (0–1 m de lado): la posición
+  reconstruida es precisa al metro. Pero con paradas buenas la cabina queda entre **31 y 61 m**
+  por delante del marcador: **no hay un desplazamiento fijo**. El juego acepta una zona, no un
+  punto. `scenarios.db` solo guarda un punto por andén (`route_entities`: nombre, x, z), sin
+  longitud ni extremos.
+
+  **Siguiente paso (sin juego):** sacar de `Networks/Tracks.bin` de la ruta (serz) los marcadores
+  de andén con su longitud o sus dos extremos (V3 ya leía `Tracks.bin` en `scenario_index.py`). Con
+  el final del andén, el objetivo de parada sería «cabina antes del final menos un margen».
+- La posición inicial de `Scenario.bin` está a 120 m de la cabina con llave: es el primer vehículo
+  de la formación (la otra unidad), no el del jugador.
+- **La línea recta engaña de lejos:** del inicio al marcador hay 1 648 m en recta, pero el
+  odómetro (integrando `v`) marca 2 168 m (+32 %); la vía hace curva. De cerca (< 200 m) la recta
+  vale; de lejos hace falta la distancia por la vía.
+
+## `IsAtDestination` da la zona de la parada (2026-12-12, build `20261212c`)
+
+`SysCall("ScenarioManager:IsAtDestination", servicio, parada)` **funciona desde el plugin** (que
+corre dentro del script de la locomotora, J27) y responde **con el tren en marcha**: dice si el
+tren está dentro de la zona de la parada, no si está parado. Servicio y paradas salen de
+`Scenario.bin` (`escenario --lab` los deja en `plugins/NexusLab_paradas.txt`).
+
+Sutton Coldfield Platform 2, medida de punta a punta en el mismo sentido (captura
+`20261212T014335.jsonl`, 323 de 144,2 m):
+
+| Cambio | Cabina respecto al marcador | Velocidad |
+|---|---|---|
+| 0 → 1 (la cabeza entra) | −91,8 m | 28 mph |
+| 1 → 0 (la cola sale) | +212,1 m → cola a +67,9 m | 23 mph |
+
+Zona ≈ **[−92, +68] m** alrededor del marcador (160 m). Comprobación: entre los dos cambios el
+odómetro avanza 308 m ≈ 160 m de zona + 144 m de tren. La salida de Four Oaks dio un final de zona
+parecido (+64 m).
+
+**Regla de parada buena:** el tren entero dentro de la zona, es decir, cabina ≤ final de la zona y
+cabina − longitud ≥ principio. En Sutton Coldfield, con 144 m de tren, la cabina tiene que quedar
+entre +52 y +68 m (ventana de 16 m): las dos paradas buenas (+61,3 y +66,9 m) caen dentro. Cada
+andén tiene su zona (Erdington aceptó +31 m).
+
+**Para V5:**
+- el objetivo de frenado es el final de la zona (con margen), y `IsAtDestination` lo confirma en
+  directo;
+- las zonas se aprenden solas: la entrada da el principio y la salida, menos la longitud del tren,
+  da el final. Se guardan por ruta y andén (un `rutas/<id>/andenes.json`, Fase 1).
+- Falta: comprobar el sentido contrario, un andén donde el tren no quepa entero y si
+  `IsAtDestination` vale para paradas de paso (`Waypoint`).
+
+Segunda zona, Wylde Green Platform 2: entra con la cabina a −86,3 m y sale con la cabina a
++207,2 m (cola a +63,0 m) → zona ≈ **[−86, +63] m** (149 m). Pero la parada buena se hizo con la
+cabina a **+66 m** y `dest3` seguía a 1: 3 m más allá del final medido. O el juego cuenta «parte del
+tren dentro» (encaja con todo: entra con la cabeza, sale con la cola), o el punto de
+`getNearPosition` no es la punta de la cabina (¿centro del primer coche, ~12 m atrás?). **Pendiente:**
+medir qué punto del vehículo da `getNearPosition` (parado junto a un objeto conocido, o comparando
+`GetConsistLength` con la distancia entre las dos cabinas) antes de fijar la regla al metro.
+
+Tercera zona, Chester Road Platform 2: entra con la cabina a −87,3 m y sale con la cabina a
++206,6 m (cola a +62,4 m) → zona ≈ **[−87, +62] m** (150 m). La parada se hizo con la cabina a
++71,5 m, 9 m más allá del final medido, y el usuario confirma que **no se pasó**. Las puertas solo
+cambiaron en Sutton Coldfield, pero porque en Wylde Green y Chester Road **no las abrió**: no
+indican nada sobre la validez de la parada.
+
+Resumen de las tres zonas (todas en el mismo sentido, 323 de 144,2 m):
+
+| Andén | Zona | Parada buena (cabina) |
+|---|---|---|
+| Sutton Coldfield P2 | [−92, +68] m | +66,9 m |
+| Wylde Green P2 | [−86, +63] m | +66,0 m |
+| Chester Road P2 | [−87, +62] m | +71,5 m |
+
+Las paradas buenas quedan 0–9 m más allá del «final» medido: el final real de la zona, o el punto
+de referencia de `getNearPosition`, está desplazado unos metros respecto a lo que se supone aquí.
+**Pruebas pendientes:** abrir puertas en una parada normal y en otra 10–15 m más allá de lo normal
+(¿dónde deja de dejar?), y fijar qué punto del vehículo da `getNearPosition`.
+
+**Cuarta zona y regla (Erdington Platform 2):** entra con la cabina a −111,4 m y sale con la
+cabina a +230,6 m (cola a +86,4 m) → zona **[−111, +86] m** (198 m). Ventana de cabina para
+dejar el tren entero dentro = [principio + longitud, final]:
+
+| Andén | Zona | Ventana de cabina (144 m) | Paradas con puertas abiertas |
+|---|---|---|---|
+| Sutton Coldfield P2 | [−92, +68] | +52 … +68 | +61,3 ✔ · +66,9 ✔ |
+| Chester Road P2 | [−87, +62] | +57 … +62 | +54,6 ✔ (2 m corta) |
+| Erdington P2 | [−111, +86] | +33 … +86 | +31,4 ✔ (2 m corta) · +74,7 ✔ |
+| Wylde Green P2 | [−86, +63] | +58 … +63 | (+66,0, sin probar puertas) |
+
+Las cinco paradas con puertas abiertas caen dentro de su ventana con **±3 m**. Regla que mejor
+encaja: **el tren entero dentro de la zona de `IsAtDestination`**, con un error de medida de unos 3 m
+(punto de `getNearPosition` o longitud). Objetivo de V5: cabina 5–10 m antes del final de la zona.
+Las ventanas pueden ser muy justas (5–16 m con 144 m de tren). Para confirmarlo: parar adrede
+10–15 m más allá de la ventana y comprobar que las puertas no abren.
+
+**Prueba de pasarse (Duddeston Platform 1):** zona **[−86, +62] m** (148 m). Parada adrede con la
+cabina a **+87,5 m, 25 m más allá del final** (≈ un coche de 24 m). El usuario abrió puertas: los
+pasajeros cargaron y las puertas se cerraron solas, pero las del **coche de cabeza no se abrieron**
+(`DoorsOpenCloseLeft/Right` a 0 y `DoorInterlock` a 1 todo el rato; en las paradas buenas el juego
+hace `DoorInterlock` 1→0, `GuardBuzz` 0→1 y la puerta del lado del andén a 1).
+
+Conclusión:
+- `IsAtDestination` = 1 ⇔ alguna parte del tren en la zona;
+- el juego **acepta la parada y carga pasajeros aunque un coche quede fuera**: solo abren los
+  coches que están junto al andén;
+- la parada correcta (todas las puertas en el andén) es el tren entero dentro de la zona, que es
+  lo que cumplen las cinco paradas buenas (±3 m). Objetivo de V5: cabina 5–10 m antes del final.
+- Que no abran las puertas del coche de cabeza al abrir puertas avisa de que el tren se pasó.
+
 ## Salida
 
 Una tabla por vía con error medio y máximo a cada distancia y la decisión en un ADR: de dónde sale

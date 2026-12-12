@@ -47,9 +47,14 @@ class JuegoFalso:
             "GetConsistTotalMass": lambda: 132.0,
             "GetConsistLength": lambda: 72.0,
             "GetConsistType": lambda: 3,
+            "GetTractiveEffort": lambda: 42.0,
+            "GetIsInTunnel": lambda: 0,
+            "IsExpertMode": lambda: True,  # booleano: el plugin lo escribe como 1
         }
         if nombre in respuestas:
             return respuestas[nombre]()
+        if nombre == "GetCurvatureAhead":
+            return 1500.0 if float(args[0]) > 0 else -800.0
         if nombre == "getNearPosition":
             return (972.25, 12.0, 978.5)
         if nombre == "getFarPosition":
@@ -84,6 +89,15 @@ class JuegoFalso:
             return None
         raise AssertionError(f"llamada inesperada: {nombre}{args}")
 
+    def syscall(self, nombre: str, *args: Any) -> Any:
+        if nombre == "ScenarioManager:GetTimeOfDay":
+            return 30000.0
+        if nombre == "ScenarioManager:GetScenarioTime":
+            return 55.0
+        if nombre == "ScenarioManager:IsAtDestination":
+            return 1 if args == ("2G10", "Erdington Platform 2") else 0
+        raise AssertionError(f"SysCall inesperada: {nombre}{args}")
+
 
 class Plugin:
     def __init__(self, carpeta: Path, juego: JuegoFalso) -> None:
@@ -97,7 +111,7 @@ class Plugin:
         )
         g = lua.globals()
         g.Call = juego.call
-        g.SysCall = lambda nombre: 30000.0  # type: ignore[misc]
+        g.SysCall = juego.syscall
         lua.execute(PLUGIN.read_text(encoding="utf-8"))
         self.lua = lua
 
@@ -207,3 +221,33 @@ def test_mando_que_no_existe_no_se_escribe(plugin: Plugin) -> None:
     plugin.frames(5)
     assert plugin.ciclo().numero("orden_n") == 0
     assert plugin.juego.escritos == []
+
+
+def test_funciones_nuevas_y_paradas(plugin: Plugin) -> None:
+    (plugin.carpeta / "plugins" / rutas.PARADAS).write_text(
+        "servicio:2G10\nparada:Chester Road Platform 2\nparada:Erdington Platform 2\n",
+        encoding="utf-8",
+    )
+    plugin.frames(5)
+    c = plugin.ciclo()
+    # Lo que el juego no tiene sale «x» (GetIsNearCamera no está en el juego falso).
+    assert c.valores["te"] == 42.0 and c.valores["tunel"] == 0.0
+    assert c.valores["cerca_cam"] == "x"
+    assert c.valores["curv200"] == 1500.0 and c.valores["curv_atras"] == -800.0
+    assert c.valores["esc_t"] == 55.0
+    assert c.valores["dest1"] == 0.0 and c.valores["dest2"] == 1.0
+    saludo = (plugin.carpeta / "plugins" / rutas.SALUDO).read_text(encoding="utf-8")
+    assert "|f_IsExpertMode:1|" in saludo and "|f_servicio:2G10|f_paradas:2" in saludo
+
+
+def test_mandos_de_la_dll_sustituyen_a_la_lista(plugin: Plugin) -> None:
+    plugin.juego.mandos["Driver Blind"] = 0.0
+    (plugin.carpeta / "plugins" / rutas.MANDOS).write_text(
+        "Driver Blind\nReverser\nNoExiste\n", encoding="utf-8"
+    )
+    plugin.frames(5)
+    saludo = (plugin.carpeta / "plugins" / rutas.SALUDO).read_text(encoding="utf-8")
+    assert "|fuente_mandos:dll|" in saludo
+    assert "m_Driver Blind:" in saludo and "m_Reverser:" in saludo
+    assert "m_NoExiste" not in saludo and "m_ThrottleAndBrake" not in saludo
+    assert "c_Driver Blind" in plugin.ciclo().valores
