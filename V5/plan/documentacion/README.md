@@ -9,7 +9,7 @@ Qué documentos tendrá V5 y qué se aprovecha de `docs/` (V4). Se cierra al fin
 | `estructura.md` | Árbol, carpeta por tren y por ruta, capas de configuración, esquemas | 1 |
 | `contrato-plugin.md` | Contrato 5.0 con el plugin Lua | 1 |
 | `arquitectura.md` | Capas, una vuelta del bucle, tipos, árbitro, mando, simulador | 1 |
-| `mantenimiento.md` | CI, límites de lo que crece, dependencias, revisión periódica | 2 |
+| `mantenimiento.md` | CI, límites de lo que crece, dependencias, revisión periódica | Versión corta [ya escrita](../../docs/mantenimiento.md); se amplía en la 2 |
 | `tren-nuevo.md` | Cómo se mete un tren, paso a paso | 5 |
 | `uso.md` | Arrancar, parar (F8), dónde están los logs | 4 |
 

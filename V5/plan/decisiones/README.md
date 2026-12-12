@@ -9,3 +9,4 @@ Una decisión = un archivo numerado, con la [plantilla](0000-plantilla.md). Una 
 | [0002](0002-empezar-por-el-plugin-lua.md) | Empezar por el plugin Lua (laboratorio) y su contrato | Aceptada |
 | [0003](0003-cierre-de-la-fase-0.md) | Cierre de la Fase 0: respuestas a PREGUNTAS A–G | Aceptada |
 | [0004](0004-distancia-a-la-parada.md) | Distancia a la parada: por la vía, con la red de `Tracks.bin` | Propuesta |
+| [0005](0005-app-del-raildriver.md) | V5 depende de la app del RailDriver para ejecutar el plugin | Aceptada |

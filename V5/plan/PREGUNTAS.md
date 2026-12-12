@@ -104,6 +104,12 @@ Para la Fase L hacen falta **A, B y C**. D–G pueden esperar a la Fase 1.
   y para el catálogo de mandos** (como V4, pero en un hilo aparte) · (3) también órdenes por DLL.
 - *Recomendación:* (2). Las órdenes por DLL, solo si R-02 dice que el Lua no basta (latencia).
 
+### C.5 ¿Se acepta depender de la app del RailDriver?
+
+- El plugin solo corre en los trenes cuyo script ha parcheado esa app (J27).
+- Opciones: (1) **aceptarlo** · (2) que V5 parchee los scripts por su cuenta.
+- *Respuesta (2026-12-12):* (1), [0005](decisiones/0005-app-del-raildriver.md).
+
 ---
 
 ## D. Arquitectura

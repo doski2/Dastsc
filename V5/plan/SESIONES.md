@@ -12,8 +12,6 @@ está instalado. Todo desde `V5/` (`cd V5`).
 **Decidir (usuario):**
 1. ADR [0004](decisiones/0004-distancia-a-la-parada.md): distancia a la parada por la vía
    (Propuesta). Se acepta después de las pruebas con juego 1 y 2.
-2. Nueva pregunta para PREGUNTAS: V5 depende de la app del RailDriver para que corra el plugin
-   (J27). ¿Se acepta esa dependencia, o V5 parchea los scripts por su cuenta?
 
 **Sin juego:**
 Nada pendiente: la Fase L espera a la sesión con juego.
@@ -41,6 +39,9 @@ incluidos):
 - **Fallo encontrado y arreglado:** los puntos con `MinSpeed` > 0 son de paso, no paradas.
 - [Guion](GUION_SESION_JUEGO.md) de la próxima sesión: «Up & Down to the Valley» (323) y «A Typical
   Day» (Acela).
+- **Decidido por el usuario:** V5 depende de la app del RailDriver
+  ([0005](decisiones/0005-app-del-raildriver.md)).
+- [docs/mantenimiento.md](../docs/mantenimiento.md) (versión corta) y [deuda.md](deuda.md).
 
 ## 2026-12-12 (11) — Borrador del paquete de un tren
 

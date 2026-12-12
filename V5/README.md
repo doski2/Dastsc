@@ -5,6 +5,8 @@ Estado: **Fase L (laboratorio)**. La Fase 0 se cerró el 2026-12-11 ([decisión 
 Las herramientas del lab ya están hechas; ahora faltan las sesiones con el juego.
 
 - [plan/](plan/README.md): planificación. Para retomar, empezar por [plan/SESIONES.md](plan/SESIONES.md).
+- [docs/mantenimiento.md](docs/mantenimiento.md): qué se revisa y cuándo, y qué hacer si se actualiza
+  el juego o la app del RailDriver. La deuda está en [plan/deuda.md](plan/deuda.md).
 - V4 (`Dastsc-V4/`, `backend/`, `nexus-agent/`, `nexus-kernel/`, `lua/`) es el **oráculo**: V5 tiene
   que igualar o mejorar sus resultados en las mismas situaciones antes de sustituirlo
   ([decisión 0001](plan/decisiones/0001-desde-cero-con-v4-como-oraculo.md)).

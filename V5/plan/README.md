@@ -21,6 +21,7 @@ esté aprobado. Sigue el mismo método que funcionó en TSW6 V3 (`C:\Users\doski
 | [ideas/](ideas/) | Funciones futuras, sin compromiso | Cuando surja algo |
 | [documentacion/](documentacion/) | Qué documentación tendrá V5 y qué se migra de `docs/` | Al cerrar la arquitectura |
 | [PLAN_DE_TRABAJO.md](PLAN_DE_TRABAJO.md) | Fases, entregables y criterios de salida | Al aprobar cada fase |
+| [deuda.md](deuda.md) | Atajos pendientes de arreglar | Al crear o pagar una deuda |
 | [SESIONES.md](SESIONES.md) | Bitácora: qué se hizo y por dónde seguir | Al cerrar cada sesión |
 
 ## Principios de partida (propuestos, a debatir)

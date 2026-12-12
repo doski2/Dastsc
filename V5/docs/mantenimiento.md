@@ -1,0 +1,137 @@
+# Mantenimiento de V5
+
+**Estado:** versión corta para la Fase L (2026-12-12), adaptada de la de TSW6 V3. En la Fase 2 se
+amplía con lo que todavía no existe: capas, episodios y logs del agente.
+
+Dice qué se revisa, cuándo y con qué. Los comandos son de PowerShell, desde `V5/`. Lo pendiente de
+arreglar está en [plan/deuda.md](../plan/deuda.md).
+
+## 1. En cada cambio
+
+Aún no hay CI (deuda D1), así que se pasan a mano antes de cada commit:
+
+```powershell
+uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject.toml ; uv run pytest -q
+```
+
+Pyright necesita `-p pyproject.toml`: sin él revisa todo el repo con otra configuración.
+
+- Un fallo encontrado en el juego o en un ensayo lleva su test. Ningún test se borra ni se relaja
+  para que pase.
+- Si cambia `nexus5.lab.vias`, `itinerario` o `escenario`, se vuelven a pasar las capturas reales
+  con `itinerario --captura`. El resultado tiene que ser el mismo, o explicarse.
+- Los ficheros de `trenes/<id>/` son hoy borradores generados: se cambian en la herramienta, no a
+  mano (hasta que la Fase 1 fije el formato).
+
+## 2. En cada sesión con juego
+
+1. **Antes:** preparar el guion y pasar `nexus5.lab.ensayo` al escenario.
+2. **Al acabar:** volver a V4 y comprobarlo.
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File herramientas\lab_instalar.ps1 -Modo v4
+   powershell -ExecutionPolicy Bypass -File herramientas\lab_instalar.ps1 -Modo estado
+   ```
+
+3. **Copiar las capturas a otro disco o a la nube.** No están en git y solo se recuperan jugando
+   otra vez.
+
+   ```powershell
+   $copia = "<carpeta en otro disco o en la nube>"
+   robocopy datos\lab "$copia\lab" /E
+   robocopy datos\catalogos "$copia\catalogos" /E
+   ```
+
+   `robocopy` con `/E` añade y actualiza, pero no borra nada de la copia.
+4. **Anotar en [SESIONES](../plan/SESIONES.md)** qué se hizo, qué salió y por dónde seguir.
+
+## 3. Cuando se actualiza el juego o la app del RailDriver
+
+Es el riesgo principal ([0005](../plan/decisiones/0005-app-del-raildriver.md)). El plugin solo corre
+en los trenes que la app ha parcheado, y una actualización del juego puede devolver los scripts
+originales sin avisar.
+
+| Qué | Versión con la que funciona (2026-12-12) |
+| --- | --- |
+| Train Simulator Classic | build de Steam `22053671` |
+| TSClassic Raildriver and Joystick Interface | V3.3.0.9 |
+| Scripts de locomotora parcheados | 206 |
+
+Para ver las del momento:
+
+```powershell
+$steam = "C:\Program Files (x86)\Steam\steamapps"
+Select-String '"buildid"' "$steam\appmanifest_24010.acf"
+(Get-ChildItem "$steam\common\RailWorks\Assets" -Recurse -Filter *.rdbak).Count
+```
+
+El recuento cuenta las copias `.rdbak` que deja la app. Si el juego repone un script, la copia puede
+seguir ahí: la prueba buena es la del paso 2.
+
+Pasos, por este orden:
+
+1. Comparar las versiones con la tabla.
+2. **Que el plugin escriba:** con la 323 en un escenario y una captura corta, tiene que aparecer
+   `plugins\NexusLab_ciclo.txt`. Si no, volver a parchear el tren con la app.
+3. **Que los mandos sean los mismos:** repetir `nexus5.herramientas.tren` con `--ver` y compararlo
+   con `trenes/<id>/`. Antes hay que borrar `datos\serz`: guarda la conversión vieja.
+4. **Si se ha actualizado la app:** su carpeta lleva la versión en el nombre. Cambiar `CARPETA_APP`
+   en `src/nexus5/lab/fichas_app.py` y repetir `nexus5.lab.fichas_app --todas`.
+5. Una parada en un andén conocido y `itinerario --captura`, para ver que las distancias cuadran.
+6. Actualizar la tabla y escribir una línea en SESIONES.
+
+## 4. Al añadir un tren o una ruta
+
+Tren:
+
+- [ ] El tren tiene el script parcheado por la app.
+- [ ] `nexus5.herramientas.tren <loco> --id <id>`.
+- [ ] Medir en el juego lo que salga en `por_medir`.
+- [ ] Si el freno es «por tiempo», parar: necesita otra familia de mando (R-03).
+
+Ruta:
+
+- [ ] `nexus5.lab.vias <ruta> --guardar`.
+- [ ] `nexus5.lab.ensayo` con cada escenario que se vaya a jugar.
+
+## 5. Lo que crece
+
+| Qué | Aviso | Máximo | Al pasar el aviso |
+| --- | --- | --- | --- |
+| Módulo Python (`src/`) | 400 líneas | 600 | partirlo |
+| Test Python | 400 líneas | 800 | partir por tema |
+| Fichero Lua del plugin | 400 líneas | 800 | partir el módulo |
+| `plan/SESIONES.md` | 300 líneas | 600 | archivar lo antiguo en `plan/sesiones/AAAA-MM.md` |
+| Otros `.md` | 400 líneas | 800 | archivar lo cerrado o partir |
+
+Un límite se puede subir, aquí y con el motivo. Lo que lo pasa hoy está en la deuda. Para mirarlo:
+
+```powershell
+Get-ChildItem src,tests,plugin,plan,docs -Recurse -Include *.py,*.lua,*.md |
+  ForEach-Object { [pscustomobject]@{ Lineas = [IO.File]::ReadAllLines($_.FullName).Count; Fichero = $_.Name } } |
+  Where-Object Lineas -gt 300 | Sort-Object Lineas -Descending
+```
+
+Datos locales (`V5/datos/`, fuera de git):
+
+| Carpeta | Tamaño (2026-12-12) | Regla |
+| --- | --- | --- |
+| `lab/`, `catalogos/` | 58 MB | **No se borran.** Copia tras cada sesión (§ 2) |
+| `serz/` | 1,4 GB | Se puede borrar: las herramientas la vuelven a crear |
+| `ensayos/`, `rutas/` | 5 MB | Se pueden borrar: se repiten con `ensayo` y `vias --guardar` |
+| `plugin_respaldo/` | 72 KB | Copias del plugin que había antes de cada cambio; conservar |
+
+## 6. Dependencias
+
+- `uv.lock` fija las versiones. Se actualizan al cerrar cada fase con `uv lock --upgrade`, y después
+  se pasa todo lo de § 1.
+- Hoy no hay ninguna dependencia de ejecución. Una nueva se apunta en SESIONES con el motivo.
+
+## 7. Revisión al cerrar cada fase
+
+1. Repasar [la deuda](../plan/deuda.md): ¿algo ya se puede pagar?
+2. Mirar los tamaños (§ 5) y las versiones (§ 3).
+3. Actualizar dependencias (§ 6).
+4. Revisar los ADR que sigan en `Propuesta`.
+5. Comprobar que la copia de las capturas existe y se puede abrir.
+6. Escribir una línea en SESIONES con el resultado.
