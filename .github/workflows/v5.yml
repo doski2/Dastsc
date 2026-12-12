@@ -1,0 +1,44 @@
+# CI de V5 (ADR 0003, F.2; V5/docs/mantenimiento.md § 1). Solo mira V5/: V4 no cambia.
+# `luac -p` no va aquí: es el compilador del juego y no se puede subir. Su test se salta solo.
+name: V5
+
+on:
+  push:
+    paths: ["V5/**", ".github/workflows/v5.yml"]
+  pull_request:
+    paths: ["V5/**", ".github/workflows/v5.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: V5
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.12" }
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.13" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Instalar (versiones de uv.lock)
+        run: uv sync --locked --extra dev
+      - name: Estilo (ruff)
+        run: uv run --no-sync ruff check .
+      - name: Formato (ruff)
+        run: uv run --no-sync ruff format --check .
+      - name: Tipos (pyright estricto)
+        run: uv run --no-sync pyright -p pyproject.toml
+      - name: Tests (pytest)
+        run: uv run --no-sync pytest
