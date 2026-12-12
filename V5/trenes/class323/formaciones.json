@@ -1,0 +1,9 @@
+{
+  "esquema": "nexus5-formaciones/1",
+  "formaciones": {
+    "doble": {
+      "_doc": "dos unidades: con ella se midió fisica.json. La simple (72 m, 132 t) está sin medir",
+      "longitud_m": [140, 148]
+    }
+  }
+}

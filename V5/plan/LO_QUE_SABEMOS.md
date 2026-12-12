@@ -65,6 +65,7 @@ Inventario de partida para V5 (2026-12-11). Cada punto lleva su evidencia:
 | J39 | `os.time()` en el Lua del juego avanza de 128 en 128 segundos, por J24. Solo no sirve para distinguir dos cargas seguidas. | FACT (2026-12-12: las 52 sesiones del laboratorio son múltiplos de 128). |
 | J40 | **En la 323 se ve cuándo frena el propio tren** (AWS sin atender, hombre muerto, puertas abiertas): el mando interno `TrainBrakeControl` pide más que la palanca durante 3 ciclos o más. El AWS sin atender frena a los 3,7 s. En el Acela está sin ver: sus sistemas van desconectados. | FACT (2026-12-12, R-08, 33 310 ciclos; lo de los 3,7 s, un solo caso). |
 | J41 | **`SetControlValue` desde el plugin mueve la palanca de la 323 y el freno la sigue,** desde las dos cabinas. La palanca del HUD del juego no se mueve con ella. Cada cabina es un vehículo: al cambiar, el plugin empieza otra sesión. | FACT (2026-12-12, humo del plugin de V5; lo del HUD lo vio el usuario). |
+| J42 | **El juego no aplica las pendientes suaves.** Un coche en una pendiente de menos de un 0,75 % rueda y frena como en llano; a partir de ahí cuenta entera (0,106 m/s² por cada 1 %). Se mira coche a coche. Con esto el error al predecir la deceleración baja de 0,024 a 0,002 m/s². | FACT en la 323 (3 capturas, 8 042 puntos; ajustando con dos se predice la tercera). El umbral está entre 0,70 y 0,80. Para otros trenes y rutas, INFERENCE (R-07). |
 
 ---
 

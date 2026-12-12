@@ -70,7 +70,7 @@ De la 2 a la 9 es núcleo puro. `via/` y `mando/` no los importa `nucleo/`: los 
 | Dato | De dónde |
 | --- | --- |
 | Velocidad, deceleración filtrada | `v`, `acel` |
-| Pendiente del tren (+ = subida) | `grad` × sentido de la vía (J33) |
+| Pendiente del tren (+ = subida) | `grad` × sentido de la vía (J33), coche a coche: solo cuentan los que pasan del 0,75 % (J42) |
 | Límite vigente | El menor de vía y señal. Ya cuenta la cola (J38) |
 | Carteles y señales por delante | La lista del ciclo, en metros desde la punta |
 | Parada siguiente | `Situacion`, y `en_paradas` como comprobación del juego |

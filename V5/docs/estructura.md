@@ -59,7 +59,7 @@ V5/
     config/                   carga, valida y resuelve las capas                  hoy
     adaptadores/juego/        plugin, DLL y ficheros del juego (serz)             hoy
     adaptadores/ficheros/     lo que guardó V4 (hoy) y logs de sesión de V5       hoy, F4
-    simulador/                tren simulado y batería de pruebas                  F3
+    simulador/                tren simulado (hoy) y batería de pruebas            hoy, F3
     agente/                   el proceso en vivo                                  F4
     panel/                    página local, solo de lectura                       F4
     montaje.py                une núcleo, políticas y familia de mando            F3
@@ -82,8 +82,8 @@ El id es ASCII en minúsculas: `class323`, `acela`. Dentro hay dos clases de fic
 | `campos.json` | Nombre genérico → dato del plugin o mando, con su factor a SI | **Generado** | hoy |
 | `muescas.json` | Muescas de cada palanca, con nombre y valor | **Generado** | hoy |
 | `ajustes.json` | Lo que los ficheros del juego no dicen o dicen mal | **A mano**, con el motivo | hoy |
-| `fisica.json` | Cuánto frena cada posición, tiempos y deriva | **Medido**, revisado a mano | F3 |
-| `formaciones.json` | Qué cambia con dos unidades, o con más coches | **Medido** | F3 |
+| `fisica.json` | Cuánto frena cada posición, respuesta y resistencia | **Medido**, revisado a mano | hoy |
+| `formaciones.json` | Qué cambia con dos unidades, o con más coches | **Medido** | hoy |
 | `NOTAS.md` | Qué se sabe del tren y sus problemas | Claude y el usuario | F3 |
 | `linea_base_v4.json` | Cómo lo hacía V4 (0001, R-05) | Herramienta | hoy |
 | `tests/` | Casos propios y episodios. Hoy, `episodios_v4.json`: las frenadas de V4 | Claude y herramienta | hoy |
@@ -154,14 +154,19 @@ La familia dice **qué código** convierte «quiero frenar a 0,8 m/s²» en una 
 Solo se escribe una familia cuando hay un tren que la usa. `tuberia` entra con el Acela: no es una curva
 con otros números, porque necesita recordar el estado del freno y prever la recarga antes de la parada.
 
-**`fisica.json`** (esquema `nexus5-fisica/1`) tiene una parte común (tiempos de respuesta y deriva) y un
-bloque que depende de la familia. En SI, como todo:
+**`fisica.json`** (esquema `nexus5-fisica/1`) tiene una parte común, la respuesta del freno y la resistencia, y un
+bloque que depende de la familia. En SI, como todo. La de la 323, medida (R-07):
 
 ```json
 { "familia": "curva",
-  "curva": { "bandas_ms": [0, 10, 25],
-             "muescas": { "-0.25": [0.3, 0.3, 0.3], "-0.5": [0.6, 0.6, 0.6] } } }
+  "respuesta": { "apretar_ms3": 0.626, "soltar_ms3": 0.335 },
+  "resistencia": { "c0_ms2": 0.0068, "c2_s2_m": 0.000018, "pendiente_ms2_por_pct": 0.1057,
+                   "umbral_pendiente_pct": 0.75, "coche_m": 24 },
+  "curva": { "bandas_ms": [0], "muescas": { "-0.25": [0.375], "-0.5": [0.75], "-0.75": [1.126] } } }
 ```
+
+La curva es **solo el freno**, sin resistencia ni pendiente. El bloque `tuberia` se define con el Acela (Fase 5); sus
+cifras, en R-07:
 
 ```json
 { "familia": "tuberia",
@@ -170,9 +175,6 @@ bloque que depende de la familia. En SI, como todo:
                                "0.4": { "tuberia_pa": 310264, "decel_ms2": 0.77 } },
                "recargar": 0.0 } }
 ```
-
-Las cifras de la `curva` son **inventadas**, solo para ver la forma. Las de `tuberia` son las del Acela
-(72,5, 66,5 y 45 psi). La forma definitiva de cada bloque se fija al escribir su simulador.
 
 ### 3.4 Qué puede hacer V5 con cada tren
 

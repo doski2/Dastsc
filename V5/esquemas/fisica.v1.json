@@ -6,6 +6,8 @@
   "required": [
     "esquema",
     "familia",
+    "respuesta",
+    "resistencia",
     "curva"
   ],
   "additionalProperties": false,
@@ -21,6 +23,73 @@
         "curva"
       ],
       "description": "una familia nueva se añade aquí al crearla"
+    },
+    "respuesta": {
+      "type": "object",
+      "required": [
+        "apretar_ms3",
+        "soltar_ms3"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "apretar_ms3": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "cuánto sube la deceleración en un segundo"
+        },
+        "soltar_ms3": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "cuánto baja en un segundo"
+        }
+      }
+    },
+    "resistencia": {
+      "type": "object",
+      "required": [
+        "c0_ms2",
+        "c2_s2_m",
+        "pendiente_ms2_por_pct",
+        "umbral_pendiente_pct",
+        "coche_m"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "c0_ms2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2
+        },
+        "c2_s2_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.001
+        },
+        "pendiente_ms2_por_pct": {
+          "type": "number",
+          "minimum": 0.08,
+          "maximum": 0.12,
+          "description": "la gravedad sola da 0,098"
+        },
+        "umbral_pendiente_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "el juego no aplica la pendiente de un coche si no llega a esto (J42)"
+        },
+        "coche_m": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 40,
+          "description": "largo de un coche: la pendiente se mira coche a coche"
+        }
+      }
     },
     "curva": {
       "type": "object",

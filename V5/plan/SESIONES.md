@@ -13,8 +13,7 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
 **La Fase 2 está cerrada. Siguiente paso, sin juego (Fase 3,** [PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)**):**
-1. `fisica.json` de la 323 con lo medido en R-07 (curva, tiempos y deriva) y el simulador, comprobado contra
-   las capturas reales.
+1. ~~`fisica.json` de la 323 y el tren simulado~~: hecho (sesión 26), con 1,4 m de error máximo.
 2. Mundo, políticas, árbitro y mando por curva; los 108 episodios de V4 como batería.
 3. Con el simulador: cuándo empezar a frenar con pocas muescas (P1 de la
    [comparación](../docs/comparacion-tsw6.md)).
@@ -38,6 +37,17 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-12 (26) — Fase 3: la física de la 323 y el tren simulado (sin juego)
+
+- `fisica.json` de la 323, medida en tres capturas, y `formaciones.json` con la doble. `simulador/tren.py` la aplica y
+  `nexus5.lab.simulacion` repite las frenadas reales: 22, con 0,3 m de error mediano y 1,4 m de máximo.
+- **J42, nuevo:** el juego no aplica la pendiente de un coche si no llega al 0,75 %. Sin saberlo, el simulador fallaba
+  hasta 24 m. V5 tiene que contar la pendiente igual al calcular la frenada.
+- El freno de la 323 no tiene retraso: aprieta y suelta en línea recta. Responde antes de lo que suponía la
+  [comparación](../docs/comparacion-tsw6.md) (1–2 s).
+- 196 tests. La 323 ya solo espera a la familia `curva` del mando para poder mandar.
+- Sin medir: la unidad simple. Con ella V5 avisará de que usa la física de la doble.
 
 ## 2026-12-12 (25) — Situar sin estado dentro y cierre de la Fase 2 (sin juego)
 

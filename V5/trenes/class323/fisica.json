@@ -1,0 +1,23 @@
+{
+  "esquema": "nexus5-fisica/1",
+  "_doc": "Medido en tres capturas de la 323 doble, 264 t (R-07 § La física de la 323). Se comprueba con nexus5.lab.simulacion.",
+  "familia": "curva",
+  "respuesta": {
+    "_doc": "el cilindro sube a 1,93 bar/s y baja a 1,03 bar/s, en línea recta y sin retraso; 0,325 m/s² por bar",
+    "apretar_ms3": 0.626,
+    "soltar_ms3": 0.335
+  },
+  "resistencia": {
+    "_doc": "el juego no aplica la pendiente de un coche si no llega a 0,75 % (J42)",
+    "c0_ms2": 0.0068,
+    "c2_s2_m": 0.000018,
+    "pendiente_ms2_por_pct": 0.1057,
+    "umbral_pendiente_pct": 0.75,
+    "coche_m": 24
+  },
+  "curva": {
+    "_doc": "solo el freno, sin resistencia ni pendiente. Igual de 1 a 33 m/s: con una banda basta",
+    "bandas_ms": [0],
+    "muescas": { "-0.25": [0.375], "-0.5": [0.75], "-0.75": [1.126] }
+  }
+}

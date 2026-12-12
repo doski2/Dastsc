@@ -113,6 +113,7 @@ La meta de los dos es casi la misma: parar a ±2 m, no pasar un cartel por más 
 | N2 | Un objetivo por cada cartel visible. V3 tiene el mismo plan, pero el juego aún no le da el segundo (su R-16) | 💡 |
 | N3 | Parar ante un rojo, pidiendo que se vea varios ciclos seguidos | 💡 V3 lo aplazó (su 0012) |
 | N4 | Contar la pendiente desde el principio de la frenada, no solo al final | 💡 |
+| N6 | **Mirar si el juego aplica las pendientes suaves.** TSC ignora las de menos del 0,75 % en cada coche (J42). Al contarlo, el simulador pasó de fallar hasta 24 m a 1,4 m. En TSW6 se vería como un error que va al revés que la pendiente | 💡 |
 | N5 | Guardar lo generado separado de lo corregido a mano, para rehacer un tren sin perder nada. En V5 ya está hecho (`ajustes.json`) | 💡 |
 
 ### Sin resolver en ninguno

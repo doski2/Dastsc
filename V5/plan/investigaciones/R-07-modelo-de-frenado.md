@@ -177,6 +177,27 @@ Con `historia_freno` en `20261212T004803` y `20261212T014335`, frenadas de más 
 - INFERENCE: entre B1 y B2 hay un hueco en el umbral de inicio (0,45). Ver P1 en
   [comparacion-tsw6.md](../../docs/comparacion-tsw6.md).
 
+## La física de la 323 (2026-12-12, sin juego, tres capturas)
+
+De `20261212T004803`, `20261212T014335` y `20261212T114527` (doble, 264 t), con el freno quieto. Las cifras están en
+[fisica.json](../../trenes/class323/fisica.json).
+
+```text
+deceleración = 0,325 × cilindro (bar) + 0,0068 + 0,000018 × v² + pendiente
+```
+
+- FACT: el cilindro va a 1,15, 2,31 y 3,47 bar con B1, B2 y B3, y a 3,79 en emergencia. Sube a 1,93 bar/s y baja a
+  1,03 bar/s, **en línea recta y sin retraso**. De suelto a B2, 1,2 s; de B2 a suelto, 2,2 s.
+- FACT: solo el freno, B1 da 0,375 m/s², B2 0,750, B3 1,126 y la emergencia 1,23. Es igual de 1 a 33 m/s. Las cifras de
+  la tabla de arriba llevan dentro la pendiente.
+- FACT (J42): **la pendiente de un coche solo cuenta si llega al 0,75 %.** Con −0,33 % o +0,51 % el tren frena como en
+  llano. Se vio porque el error del primer simulador iba siempre al revés que la pendiente.
+- Sin medir: la unidad simple (72 m, 132 t) y la lluvia.
+
+**El simulador frente al tren de verdad** (`nexus5.lab.simulacion`): 22 frenadas de las tres capturas, de 5 a 37 s y de 36
+a 817 m. Error mediano de 0,3 m y máximo de 1,4 m. Las cifras salen de esas mismas capturas; ajustando solo con dos,
+la deceleración de la tercera se predice con un error típico de 0,003 a 0,008 m/s².
+
 ## Salida
 
 Esquema `fisica.json` (curva por banda de velocidad, tiempo de respuesta, factor por formación) y

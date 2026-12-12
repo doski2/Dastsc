@@ -22,6 +22,14 @@ CROSS_CITY = "00000098-0000-0000-0000-000000002021"
 FISICA: Json = {
     "esquema": "nexus5-fisica/1",
     "familia": "curva",
+    "respuesta": {"apretar_ms3": 0.6, "soltar_ms3": 0.3},
+    "resistencia": {
+        "c0_ms2": 0.01,
+        "c2_s2_m": 0.0,
+        "pendiente_ms2_por_pct": 0.098,
+        "umbral_pendiente_pct": 0.75,
+        "coche_m": 24,
+    },
     "curva": {
         "bandas_ms": [0, 20],
         "muescas": {"-0.25": [0.3, 0.3], "-0.5": [0.6, 0.6], "-0.75": [0.9, 1.0]},

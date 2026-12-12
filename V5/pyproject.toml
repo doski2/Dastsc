@@ -67,6 +67,7 @@ type = "forbidden"
 source_modules = ["nexus5.nucleo"]
 forbidden_modules = [
     "nexus5.config",
+    "nexus5.simulador",
     "nexus5.adaptadores",
     "nexus5.herramientas",
     "nexus5.lab",
@@ -79,6 +80,7 @@ source_modules = ["nexus5.config"]
 forbidden_modules = [
     "nexus5.nucleo",
     "nexus5.via",
+    "nexus5.simulador",
     "nexus5.adaptadores",
     "nexus5.herramientas",
     "nexus5.lab",
@@ -89,6 +91,12 @@ name = "La vía son cuentas: no usa nada más del paquete"
 type = "forbidden"
 source_modules = ["nexus5.via"]
 forbidden_modules = ["nexus5.config", "nexus5.adaptadores", "nexus5.herramientas", "nexus5.lab"]
+
+[[tool.importlinter.contracts]]
+name = "El simulador no sabe del juego ni de herramientas"
+type = "forbidden"
+source_modules = ["nexus5.simulador"]
+forbidden_modules = ["nexus5.adaptadores", "nexus5.herramientas", "nexus5.lab"]
 
 [[tool.importlinter.contracts]]
 name = "Producción no usa el laboratorio ni las herramientas"
