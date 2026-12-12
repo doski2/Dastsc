@@ -7,21 +7,20 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 ## Siguiente — empezar por aquí
 
 NexusLab va por la build `20261212c` (mandos de la DLL, funciones nuevas e `IsAtDestination`).
-Está instalado en el juego desde el 2026-12-12 a las 11:40, con las paradas de la prueba 1: al
-terminar hay que volver a V4. Todo desde `V5/` (`cd V5`).
+V4 está instalado en el juego. Todo desde `V5/` (`cd V5`).
 
-**Decidir (usuario):**
-1. ADR [0004](decisiones/0004-distancia-a-la-parada.md): distancia a la parada por la vía
-   (Propuesta). Se acepta después de las pruebas con juego 1 y 2.
+**Decidir (usuario):** nada pendiente. El ADR
+[0004](decisiones/0004-distancia-a-la-parada.md) (distancia a la parada por la vía) está aceptado.
 
 **Sin juego:**
-Nada pendiente: la Fase L espera a la sesión con juego.
+1. Buscar qué otros trenes tienen el mismo freno que el Acela (tubería de aire, muesca «Handle Off»),
+   con los blueprints de simulación (R-07).
+2. Guion de la próxima sesión con juego (lista de abajo). Las pruebas 1 y 2 del actual ya están.
 
-**Con juego**, siguiendo [GUION_SESION_JUEGO](GUION_SESION_JUEGO.md) (pruebas 1 y 2, comandos
-incluidos):
+**Con juego** (comandos en [GUION_SESION_JUEGO](GUION_SESION_JUEGO.md)):
 1. ~~Sentido contrario en Cross City~~: hecho (sesión 13). Queda New Street 08A (andén de 51 m).
-2. El Acela en Washington–Baltimore: δ (punto de `getNearPosition`), longitud del tren y margen
-   de parada; zonas con otro tren (ADR 0004).
+2. ~~El Acela en Washington–Baltimore~~: hecho hasta BWI (sesión 13). Queda una parada buena para el
+   margen, y 0,6 directo desde suelto (R-07).
 3. La Class 350 en Cross City: qué definición de `AWS` (repetido en el blueprint) usa el juego,
    comparando con la lista de la DLL (R-03).
 4. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
@@ -29,7 +28,7 @@ incluidos):
 
 ---
 
-## 2026-12-12 (13) — Prueba 1 con juego: sentido contrario
+## 2026-12-12 (13) — Pruebas 1 y 2 con juego: sentido contrario y Acela
 
 - Captura `20261212T114527.jsonl`: 323, 2P11, Redditch → Longbridge (4 paradas, 12,2 km). No se llegó a
   Kings Norton ni a New Street.
@@ -38,6 +37,18 @@ incluidos):
 - **J34:** la puerta de cabeza no abre si la punta pasa del final del andén, aunque sean 2,6 m.
 - **R-04 / J33:** la altura `ny` da el signo de la pendiente sin calibrar. `Gradient` viene en %, no
   en ‰.
+
+**Prueba 2 (Acela, Washington → BWI), captura `20261212T121413.jsonl`:**
+
+- **R-01 / ADR 0004:** la distancia por la vía vale también con otro tren y otra ruta (≤ 0,12 % entre 1
+  y 4 km); δ ≈ 10 m.
+- **R-04 resuelta en lo principal:** el signo de la pendiente depende del sentido de cada tramo de vía y
+  cambia a mitad de ruta.
+- **R-07 / J35:** el usuario notó que el freno «se vacía». Al pasar de 0,4 a 0,6 la tubería sube y el
+  freno se suelta; se pasó BWI por 68 m. Con 0,8 no se recarga.
+- **V4:** el perfil del Acela trataba 0,6 y 0,8 como más fuertes que 0,4. Corregido: fuera las dos.
+- `nexus5.lab.resumen` mide el signo de la pendiente con la altura, no con la deriva.
+- **Decidido por el usuario:** ADR 0004 aceptado.
 
 ## 2026-12-12 (12) — Escenarios preparados y ensayo en seco
 

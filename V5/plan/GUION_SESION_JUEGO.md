@@ -1,5 +1,8 @@
 # Guion de la próxima sesión con juego
 
+> Pruebas 1 y 2 hechas el 2026-12-12 ([SESIONES](SESIONES.md), sesión 13). Quedan New Street 08A
+> (prueba 1) y una parada buena del Acela (prueba 2).
+
 Preparado el 2026-12-12 con `nexus5.lab.ensayo`: los dos escenarios se han recorrido en seco por la
 vía y todas sus paradas tienen andén y camino. Conduces tú, sin autopiloto; NexusLab solo graba.
 
@@ -51,9 +54,11 @@ uv run python -m nexus5.lab.captura --nota "Acela, 2158"                 # Ctrl+
 **Qué hacer:**
 1. En **BWI**, entra despacio y para primero con la punta justo en el final del andén. Mira desde
    fuera cuánto queda y apúntalo: da la distancia del punto del plugin a la punta del tren.
-2. Con el tren ya en marcha y vía libre, aplica `VirtualBrake` en cada muesca unos 10 segundos (0,2,
-   0,4 y 0,6). No pases de 0,6: 0,8 es «Handle Off» y 0,99 la emergencia.
-3. «CP Avenue» y «South Limits Landover» **no son paradas**: se pasan en marcha.
+2. Frena solo con `VirtualBrake` a 0,2 y 0,4. **No pases de 0,4 a 0,6**: suelta el freno (R-07). 0,8 es
+   «Handle Off», que ni frena ni recarga. Para volver a frenar, pon 0 hasta que la tubería llegue a
+   72,5 psi.
+3. Lejos de las paradas, una vez: de 0 directo a 0,6 durante 10 segundos, y otra vez a 0.
+4. «CP Avenue» y «South Limits Landover» **no son paradas**: se pasan en marcha.
 
 **Qué se comprueba:** δ, longitud y margen con otro tren; la tesela en una ruta donde es ambigua;
 qué muesca hace qué; si los puntos con `MinSpeed` son de paso.

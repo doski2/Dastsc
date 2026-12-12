@@ -22,6 +22,59 @@
 2. Con el Acela: lo mismo en 3 bandas (dinámico frente a aire).
 3. Comparar con `brake_events.json` limpio (R-05).
 
+## El freno del Acela: se suelta solo y no vuelve (2026-12-12, prueba 2)
+
+Captura `20261212T121413.jsonl`. Presiones en psi; muescas y simulación, de los blueprints
+(`PowerCar_nd`, `AcelaPowerCarSimulation`); la mezcla, del script del motor.
+
+**Cómo es el freno (FACT, ficheros):**
+- Aire con tubería (72,5 = suelto) y depósito auxiliar, más un dinámico. El script pone siempre
+  `DynamicBrake` = 0,3 × palanca por encima de 10 (unos 4,5 m/s; las unidades, deducidas de la captura).
+- Muescas: 0 Release · 0,2 MinimalReduction · 0,4 Suppression · 0,6 FullService · **0,8
+  NeutralHandleOff** · 0,99 Emergency. El valor **no** ordena las muescas por fuerza.
+- `Effort` es solo una aguja: −70 × `TrainBrakeControl`. Marca −56 con el tren parado.
+
+**Qué hace cada muesca (FACT, captura):**
+
+| Palanca | Tubería | Cilindro | Deceleración |
+|---|---|---|---|
+| 0,2 desde suelto | 66,5 | 18,3 | 0,16–0,29 m/s² |
+| 0,4 desde suelto o 0,2 | baja 21,5 desde donde esté (45,0 en marcha) | 58,7–62,8 | 0,71–0,80 m/s² |
+| 0,6 **viniendo de 0,4** | **sube** de 45,0 a 51,0 | **cae de 58,7 a 0,4** | 0,12 m/s² |
+| 0,8 a continuación | se queda donde está | 0,4 | 0,12 m/s² |
+| 1,0 (emergencia) | 0 | 46,0 | 0,60 m/s² |
+| 0,8 tras la emergencia | se queda en 15,9 | 46,0 | 0,60 m/s² |
+
+**Lo que notó el usuario** («una vez que freno, el aire se vacía y no puedo volver a frenar si no se
+llena»), segundo a segundo antes de BWI:
+1. 1367 s: de 0,55 vuelve a 0,2. La tubería sube a 66,5 y el cilindro cae a 0,4. A 0,2 ya no
+   frena, aunque otras veces esa misma presión daba 18,3 en el cilindro.
+2. 1389 s: 0,4 frena (58,7). 1397 s: pasa a 0,6 para frenar más y **se queda sin freno**.
+3. 1408 s: 0,8, nada. 1413 s: emergencia. El tren para con la punta 68 m pasada del andén.
+
+- FACT: el depósito principal no baja de 142 en todo el viaje. No falta aire en el compresor.
+- INFERENCE: cualquier **subida** de la tubería suelta el freno del todo, y no vuelve hasta que la
+  tubería **baja** otra vez por debajo de donde estaba. Cada frenada sin recargar deja además menos
+  presión disponible (62,8 → 58,7 → 46,0).
+- FACT: se recarga solo en 0 (Release). De 37,5 a 72,5 tardó unos 5 s, y el cilindro unos 7 s en
+  vaciarse. Con 0,8 no se recarga. Después de volver a 72,5, 0,2 vuelve a dar 18,3.
+- INFERENCE: el dinámico apenas cuenta. Con 0,4 frena casi lo mismo a 45 m/s que a 19 m/s, y con el
+  cilindro vacío y la palanca a 0,6 u 0,8 solo quedan 0,12 m/s². Contradice V3 para el Acela.
+
+**Para V5:**
+- El freno de este tren no es «palanca → deceleración»: tiene memoria. Hacen falta como entradas la
+  tubería y el cilindro (`AirBrakePipePressurePSI`, `TrainBrakeCylinderPressurePSI`).
+- Muescas de servicio: 0,2 y 0,4. Nunca 0,4 → 0,6, y 0,8 no es freno.
+- Para aflojar, soltar del todo, esperar a 72,5 y volver a aplicar. Dejar esa recarga prevista antes
+  de la parada.
+- Vigilancia: palanca pidiendo freno y cilindro vacío durante más de 3 s = sin freno; avisar.
+
+**V4:** el perfil `acelaexpressexpert` trata 0,6 y 0,8 como más fuertes que 0,4. Explica el dato raro
+de R-05: en sus 46 frenadas, la mediana es 0,69 m/s² con 40 % y 0,44 con 80 %. Corregido el mismo día:
+el perfil se queda con 20 % y 40 % como servicio.
+
+Falta medir: 0,6 directo desde suelto; otros trenes con tubería de aire.
+
 ## Salida
 
 Esquema `fisica.json` (curva por banda de velocidad, tiempo de respuesta, factor por formación) y

@@ -37,12 +37,35 @@ dinámico, transiciones?), repetir con la otra cabina y con otro tren.
   capturas `20261212T014335` y `20261212T114527`, una en cada sentido de la línea), `−100·Δny/Δs`
   coincide con `grad` con un error de 0,02 como mucho, con signo incluido.
 - FACT: por tanto `GetGradient` viene en **%**, no en ‰ (el Lua de V4 lo multiplica por 10), y en la
-  323 con la cabina delantera **positivo es bajada en los dos sentidos** de la línea.
+  323 con la cabina delantera positivo fue bajada en las dos capturas. La razón está en la sección
+  siguiente.
 - FACT: en deriva cuadra en pendientes fuertes: a −1,48 % frena 0,157 m/s² (la gravedad explica
   0,145). Con menos de 0,5 % la resistencia tapa la pendiente y el método de la aceleración se
   equivoca (de ahí las muestras contrarias de `resumen`).
 - **Método propuesto:** comparar `grad` con `−Δny/Δs` al moverse el tren. Vale con tracción o con
   freno, y no hay que calibrar nada. Falta: otro tren y la otra cabina.
+
+## De qué depende el signo: del sentido de cada tramo de vía (2026-12-12, Acela)
+
+Captura `20261212T121413.jsonl`. El signo **cambia a mitad de ruta**, sin tocar nada en la cabina: en
+28 tramos de más de 300 m el valor coincide siempre con la altura, pero en 2 (973 y 477 m) con el
+signo contrario.
+
+Cruzado con la red de `Tracks.bin` (`PosicionEnVia.sentido`), por ciclos con pendiente ≥ 0,2 %:
+
+| Sentido del tren respecto al tramo | Positivo = bajada | Positivo = subida |
+|---|---|---|
+| Al revés del tramo (−1), Acela | 7659 | 3 |
+| A favor del tramo (+1), Acela | 8 | 558 |
+| Al revés (−1), 323 | 7776 | 40 |
+| A favor (+1), 323 | 7 | 22 |
+
+- FACT: `GetGradient` da la pendiente del tramo en el sentido en que está dibujado: positivo = el
+  tramo sube. Con `sentido` +1 es subida para el tren; con −1, bajada. Los pocos casos contrarios
+  son un 1 % y no se han mirado uno a uno.
+- Responde a la pregunta 3: **no depende del tren ni de la cabina**. Por eso el botón + / − de V4 no
+  puede acertar en todo el viaje.
+- **Regla para V5:** pendiente del tren (+ = subida) = `grad × sentido`. La altura `ny` la comprueba.
 
 ## Salida
 

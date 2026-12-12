@@ -1,6 +1,6 @@
 # 0004 — Distancia a la parada: por la vía, con la red de `Tracks.bin`
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada (2026-12-12, por el usuario, tras las pruebas con juego 1 y 2)
 - **Fecha:** 2026-12-12
 - **Pregunta de origen:** PREGUNTAS § C.2
 - **Investigaciones relacionadas:** R-01 (y R-02 para el plugin)
@@ -37,7 +37,9 @@
 - FACT (2026-12-12, con juego): en el sentido contrario (Redditch → Longbridge) el error frente al
   odómetro es de 0,14 % como mucho entre 1 y 4 km, y δ vuelve a salir 12 m. Si la punta pasa 2,6 m
   del final del andén, la puerta de cabeza ya no abre (J34).
-- UNKNOWN: otro tren (δ, longitud); qué hacer si el tren no cabe en el andén
+- FACT (2026-12-12, con juego): con el Acela en Washington–Baltimore, el error es de 0,12 % como mucho
+  entre 1 y 4 km, δ ≈ 10 m (la mitad de la cabeza tractora) y la tesela se resuelve bien.
+- UNKNOWN: qué hacer si el tren no cabe en el andén
   (New Street 08A mide 51 m y el tren 144 m); los desvíos en los que el camino más corto no es el que lleva el tren;
   `CurrentSave` en vivo; la precisión de lat/lon de la DLL.
 
@@ -58,7 +60,7 @@
 
 ## Decisión
 
-**Propuesta: opción 5.** En V5:
+**Opción 5.** En V5:
 
 - **Quién calcula:** el núcleo en Python. El plugin solo manda `NX/NZ` y `v`, como ya hace el
   contrato `lab-1`. La red (`Tracks.bin` y `Track Tiles`, convertidos con `serz`) se carga una vez
@@ -95,9 +97,10 @@
   sin parada automática, a la vista.
 - Sigue dependiendo de que el plugin corra (`NX/NZ`). Hoy eso pasa por la app del RailDriver
   (J27), y es una decisión aparte.
-- Antes de aceptarla hay que probar en el juego:
+- Pruebas en el juego (lo que queda se comprueba ya aceptada la decisión):
   1. ~~el sentido contrario~~: hecho el 2026-12-12 (Redditch → Longbridge);
-  2. otro tren y otra ruta (Acela en Washington–Baltimore), que da δ, la longitud y el margen;
+  2. ~~otro tren y otra ruta~~: hecho el 2026-12-12 (Acela, Washington → BWI). Falta ver el margen en
+     una parada buena: en BWI falló el freno (R-07);
   3. una parada con V5 frenando sola en la Fase 4.
 - Al empezar puede haber varias teselas posibles: hay que esperar a que el tren se mueva (hasta
   unos 300 m) o usar la posición inicial del escenario (`nexus5.lab.escenario`).

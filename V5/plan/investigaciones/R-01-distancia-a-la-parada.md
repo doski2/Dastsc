@@ -335,7 +335,23 @@ Conduce el usuario. La captura termina en marcha nada más salir de Longbridge.
 - **Andén más corto que el tren:** Redditch mide 141,8 m y el tren 144,2. De salida, la punta está
   unos 8 m antes del final y la cola fuera; el juego abre puertas y deja salir.
 
-Falta: New Street 08A (51 m), que no se ha llegado a probar, y otro tren.
+Falta: New Street 08A (51 m), que no se ha llegado a probar.
+
+## Otro tren y otra ruta (2026-12-12, con juego: prueba 2)
+
+Captura `20261212T121413.jsonl` (Acela de 204,7 m, Washington → BWI, 14 082 ciclos sin huecos). Termina
+parado en BWI; falta el tramo hasta Baltimore Penn.
+
+- **Distancia por la vía hasta BWI:** error de +0,04 % a 4 km y +0,12 % a 1 km (0,8 m a 300 m).
+- **Tesela:** la ruta donde es ambigua en el 57 % de los puntos se resuelve bien, con 58 cambios de
+  tesela seguidos.
+- **δ ≈ 10 m** (9,0 al entrar en BWI; 10,4 cuando la cola sale de Washington): la mitad de la
+  cabeza tractora. A 48 m/s no se puede medir mejor, por los 0,1 s entre ciclos.
+- `IsAtDestination` funciona también en un punto de paso con marcador («CP Avenue»).
+- **BWI:** la punta quedó unos 68 m pasada del final por un fallo del freno (R-07), así que no vale
+  para medir el margen de parada.
+- «'H' Signal Bridge» y «South Limits Landover» no tienen marcador de andén en `Tracks.bin`: son
+  puntos de paso y el itinerario los salta.
 
 ## Salida
 
@@ -345,3 +361,4 @@ Una tabla por vía con error medio y máximo a cada distancia y la decisión en 
 
 **2026-12-12:** propuesta en [0004](../decisiones/0004-distancia-a-la-parada.md): por la vía, con la
 red de `Tracks.bin`. Antes de aceptarla falta probar en el juego el sentido contrario y otro tren.
+El mismo día se hicieron las dos pruebas y el usuario la aceptó.

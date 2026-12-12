@@ -133,7 +133,8 @@ entre dos muescas) y el velocímetro con su factor difiere de `v` en 0,03 m/s co
 **Los 649 vehículos con cabina:** 377 salen con el freno completo. En el resto, lo que no es seguro
 queda en `null` y en `por_medir`:
 - **Servicio máximo:** solo se da si la muesca se llama así («FullService») o si es la última antes
-  de una emergencia conocida. En el Acela es 0,6, no 0,8, que es «NeutralHandleOff». En el ICE T las
+  de una emergencia conocida. En el Acela es 0,6, no 0,8, que es «NeutralHandleOff»
+  (en el juego, 0,6 después de 0,4 suelta el freno: ver R-07). En el ICE T las
   muescas se llaman «Dummy1»…«Dummy8» y no se sabe si la última es la emergencia.
 - **Frenos por tiempo:** al menos 61 trenes (BR 442, F7…) llevan una palanca Release · Neutral ·
   Apply que frena mientras se mantiene. El mando por curva no les vale: es otra familia de mando, a
