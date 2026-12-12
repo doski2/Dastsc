@@ -44,6 +44,13 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 | [esquemas/](esquemas/) | Qué vale en cada fichero, y `claves.json`: qué capa puede definir cada valor. |
 | [src/nexus5/config/](src/nexus5/config/) | Lo lee, lo comprueba y junta las capas. Si algo no vale, dice fichero, clave y motivo. |
 
+## Datos de V4 (Fase 2)
+
+| Pieza | Qué hace |
+|---|---|
+| `python -m nexus5.herramientas.linea_base <tren> [--ver]` | Cómo frenaba V4 con ese tren: escribe `linea_base_v4.json` y los episodios (R-05). |
+| `python -m nexus5.herramientas.linea_base --sesion <registro>` | Resumen de un registro de sesión de V4: órdenes, cambios y excesos. |
+
 ## Laboratorio (Fase L)
 
 | Pieza | Qué hace |

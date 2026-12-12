@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus5-lineabase/1",
+  "title": "trenes/<id>/linea_base_v4.json: cómo frenaba V4. Generado (0001, R-05)",
+  "type": "object",
+  "required": [
+    "esquema",
+    "tren",
+    "fuente",
+    "desde",
+    "hasta",
+    "tramos",
+    "tramos_que_no_cuadran",
+    "paradas",
+    "reducciones",
+    "no_medible"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": {}
+  },
+  "properties": {
+    "esquema": {
+      "const": "nexus5-lineabase/1"
+    },
+    "tren": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "fuente": {
+      "type": "string",
+      "minLength": 1
+    },
+    "desde": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hasta": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tramos": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tramos_que_no_cuadran": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "paradas": {
+      "type": "object",
+      "required": [
+        "n"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decel_mediana_ms2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "decel_p95_ms2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "decel_tramo_max_ms2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "con_tramo_sobre_1_ms2": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "con_emergencia": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "reducciones": {
+      "type": "object",
+      "required": [
+        "n"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decel_mediana_ms2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "decel_p95_ms2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "decel_tramo_max_ms2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "con_tramo_sobre_1_ms2": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "con_emergencia": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "no_medible": {
+      "type": "object",
+      "description": "métrica de A.3 y por qué falta",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

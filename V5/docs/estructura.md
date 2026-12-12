@@ -58,7 +58,7 @@ V5/
     via/                      red de vías, posición del tren y distancia          hoy
     config/                   carga, valida y resuelve las capas                  hoy
     adaptadores/juego/        plugin, DLL y ficheros del juego (serz)             hoy
-    adaptadores/ficheros/     logs de sesión y su lectura                         F2
+    adaptadores/ficheros/     lo que guardó V4 (hoy) y logs de sesión de V5       hoy, F4
     simulador/                tren simulado y batería de pruebas                  F3
     agente/                   el proceso en vivo                                  F4
     panel/                    página local, solo de lectura                       F4
@@ -85,8 +85,8 @@ El id es ASCII en minúsculas: `class323`, `acela`. Dentro hay dos clases de fic
 | `fisica.json` | Cuánto frena cada posición, tiempos y deriva | **Medido**, revisado a mano | F3 |
 | `formaciones.json` | Qué cambia con dos unidades, o con más coches | **Medido** | F3 |
 | `NOTAS.md` | Qué se sabe del tren y sus problemas | Claude y el usuario | F3 |
-| `linea_base_v4.json` | Cómo lo hacía V4 (0001) | Herramienta | F2 |
-| `tests/` | Casos propios y episodios recortados | Claude | F3 |
+| `linea_base_v4.json` | Cómo lo hacía V4 (0001, R-05) | Herramienta | hoy |
+| `tests/` | Casos propios y episodios. Hoy, `episodios_v4.json`: las frenadas de V4 | Claude y herramienta | hoy |
 
 Los generados se rehacen enteros con `nexus5.herramientas.tren` y **nunca se tocan a mano**. Si falta o
 falla algo, se escribe en `ajustes.json`, que se aplica encima.

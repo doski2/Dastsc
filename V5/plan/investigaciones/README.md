@@ -9,7 +9,7 @@ qué se sabe (FACT / INFERENCE / UNKNOWN), qué hay que medir y qué sale de ell
 | [R-02](R-02-contrato-plugin-lua.md) | Lua 5.0: frecuencia, `os.rename`, orden con eco | abierta | L | sí |
 | [R-03](R-03-catalogo-de-mandos-y-muescas.md) | Mandos y muescas desde DLL y blueprints | abierta | L | en parte |
 | [R-04](R-04-signo-del-gradiente.md) | Signo del gradiente sin botón | abierta | L | sí |
-| [R-05](R-05-calidad-del-oraculo-v4.md) | Cuánto vale V4 como oráculo | abierta | 0–2 | no |
+| [R-05](R-05-calidad-del-oraculo-v4.md) | Cuánto vale V4 como oráculo | cerrada | 0–2 | no |
 | [R-06](R-06-carteles-y-senales.md) | Cuántos carteles y señales se ven | abierta | L | sí |
 | [R-07](R-07-modelo-de-frenado.md) | Modelo de frenado y formación | abierta | L–3 | sí |
 | [R-08](R-08-sistemas-de-seguridad.md) | Seguridad en la v1 | abierta | 1–4 | en parte |

@@ -1,0 +1,32 @@
+{
+ "esquema": "nexus5-lineabase/1",
+ "_doc": "Generado con nexus5.herramientas.linea_base. No editar.",
+ "tren": "class323",
+ "fuente": "brake_events.json de V4 (R-05)",
+ "desde": "2026-08-06T20:56:14Z",
+ "hasta": "2026-08-13T00:12:27Z",
+ "tramos": 125,
+ "tramos_que_no_cuadran": 0,
+ "paradas": {
+  "n": 55,
+  "decel_mediana_ms2": 0.713,
+  "decel_p95_ms2": 0.937,
+  "decel_tramo_max_ms2": 1.03,
+  "con_tramo_sobre_1_ms2": 2,
+  "con_emergencia": 1
+ },
+ "reducciones": {
+  "n": 53,
+  "decel_mediana_ms2": 0.419,
+  "decel_p95_ms2": 0.8,
+  "decel_tramo_max_ms2": 1.028,
+  "con_tramo_sobre_1_ms2": 1,
+  "con_emergencia": 0
+ },
+ "no_medible": {
+  "distancia_al_punto_de_parada": "V4 no la guardó en las frenadas",
+  "carteles_pasados": "no queda ningún registro de sesión con este tren",
+  "mandos_repetidos": "no queda ningún registro de sesión con este tren",
+  "quien_frenaba": "V4 apuntaba igual las frenadas suyas y las del jugador"
+ }
+}

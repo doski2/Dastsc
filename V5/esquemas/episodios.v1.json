@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus5-episodios/1",
+  "title": "trenes/<id>/tests/episodios_v4.json: frenadas enteras de V4. Generado (0001)",
+  "type": "object",
+  "required": [
+    "esquema",
+    "tren",
+    "episodios"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": {}
+  },
+  "properties": {
+    "esquema": {
+      "const": "nexus5-episodios/1"
+    },
+    "tren": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "episodios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "clase",
+          "v0_ms",
+          "v1_ms",
+          "distancia_m",
+          "sin_medir_m",
+          "duracion_s",
+          "decel_ms2",
+          "decel_tramo_max_ms2",
+          "muescas",
+          "pendiente_abs_pct",
+          "masa_t",
+          "longitud_m"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^_": {}
+        },
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clase": {
+            "enum": [
+              "parada",
+              "reduccion"
+            ]
+          },
+          "v0_ms": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "v1_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "distancia_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "sin_medir_m": {
+            "type": "number",
+            "minimum": 0,
+            "description": "parte estimada entre dos tramos"
+          },
+          "duracion_s": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "decel_ms2": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "decel_tramo_max_ms2": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "muescas": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "la que más duró en cada tramo"
+          },
+          "pendiente_abs_pct": {
+            "type": "number",
+            "minimum": 0,
+            "description": "sin signo: el de V4 no es fiable (J33)"
+          },
+          "masa_t": {
+            "type": "number",
+            "minimum": 0
+          },
+          "longitud_m": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

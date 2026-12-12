@@ -13,8 +13,9 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
 **Siguiente paso, sin juego (Fase 2,** [PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)**):**
-1. Arnés de V4: normalizador de sus logs, línea base y episodios.
-2. Situar sin estado dentro: `BuscadorDeTesela` y `SeguidorDeItinerario` (arquitectura § 3.2).
+1. Situar sin estado dentro: `BuscadorDeTesela` y `SeguidorDeItinerario` (arquitectura § 3.2). Con eso se
+   cierra la Fase 2.
+2. Fase 3: el simulador con la 323 y su `fisica.json`.
 
 **Mientras el usuario juega:** los logs de V4 no sirven para esto (no guardan posición ni tubería). Hace
 falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
@@ -32,6 +33,15 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-12 (24) — Datos de V4: línea base y episodios (sin juego)
+
+- `adaptadores/ficheros/v4.py` lee las frenadas y los registros de V4; `herramientas/linea_base.py` saca el
+  resumen y los episodios. Dos esquemas nuevos: `lineabase` y `episodios`.
+- **R-05 cerrada.** De la 323 hay 108 frenadas enteras (55 hasta parar, mediana 0,71 m/s²). No queda ningún
+  registro de sesión con ella: dónde paraba V4 no se puede saber, y V5 se juzga ahí con las cifras de A.3.
+- El único registro (ACS-64) da 303 órdenes para 16 cambios: P5, medido.
+- `frenadas_v4` usa el mismo lector. 185 tests. La CI de la configuración (`2515af0`), en verde.
 
 ## 2026-12-12 (23) — Configuración por capas (sin juego)
 

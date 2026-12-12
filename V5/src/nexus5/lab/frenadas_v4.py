@@ -16,18 +16,9 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
-from nexus5.adaptadores.juego import rutas
-
-FICHERO_V4 = rutas.V5.parent / "backend" / "data" / "brake_events.json"
-
-
-def es_prueba(evento: Mapping[str, Any]) -> bool:
-    loco = str(evento.get("loco") or "")
-    return (
-        loco in ("", "DETECTING...") or "test" in loco.lower() or evento.get("profile") == "unknown"
-    )
+from nexus5.adaptadores.ficheros.v4 import FRENADAS, es_prueba, leer_eventos
 
 
 def banda(velocidad_ms: float) -> str:
@@ -86,10 +77,10 @@ def agrupar(eventos: Iterable[Mapping[str, Any]]) -> list[Grupo]:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("--fichero", type=Path, default=FICHERO_V4)
+    parser.add_argument("--fichero", type=Path, default=FRENADAS)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
-    eventos = cast(list[dict[str, Any]], json.loads(args.fichero.read_text(encoding="utf-8")))
+    eventos = leer_eventos(args.fichero)
     grupos = agrupar(eventos)
     if args.json:
         print(json.dumps([asdict(g) for g in grupos], ensure_ascii=False, indent=2))

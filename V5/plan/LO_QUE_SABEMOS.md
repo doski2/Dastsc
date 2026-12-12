@@ -135,7 +135,7 @@ Cada punto tiene su investigación en [investigaciones/](investigaciones/README.
 2. Qué permite el Lua 5.0 del juego para un contrato fiable: frecuencia, `os.rename`, eco de órdenes (R-02).
 3. Cómo sacar mandos, muescas y rangos de cada tren sin escribirlos a mano (R-03).
 4. Cómo saber el signo del gradiente sin botón (R-04).
-5. Cuánto vale V4 como oráculo con tan pocos logs (R-05).
+5. ~~Cuánto vale V4 como oráculo con tan pocos logs~~: solo para la suavidad, no para dónde para (R-05, cerrada).
 6. Cuántos carteles y señales se pueden ver por delante (R-06).
 7. Qué modelo de frenado basta para cada tipo de freno, y cómo entra la formación (R-07).
 8. Qué sistemas de seguridad hay que respetar en la v1 (AWS, TPWS, DSD, PZB…) (R-08).
