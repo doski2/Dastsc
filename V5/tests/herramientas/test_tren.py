@@ -55,9 +55,9 @@ def test_combinada_como_la_323() -> None:
 
 
 def test_servicio_maximo_no_es_handle_off() -> None:
-    """Como el Acela: sin nombres, los pone el mando interno, y 0,8 no es freno de servicio."""
+    """Sin nombres, los pone el mando interno, y «Handle Off» no es freno de servicio."""
     valores = [0, 0.2, 0.4, 0.6, 0.8, 0.99]
-    nombres = ["Release", "MinimalReduction", "Suppression", "FullService", "NeutralHandleOff"]
+    nombres = ["Release", "MinimalReduction", "InitialReduction", "FullService", "NeutralHandleOff"]
     nombres.append("Emergency")
     virtual = Mando("VirtualBrake", 0, 1, [("", v) for v in valores], 0.8, None, True)
     interno = Mando("TrainBrakeControl", 0, 1, list(zip(nombres, valores, strict=True)), 0.8)
@@ -68,6 +68,21 @@ def test_servicio_maximo_no_es_handle_off() -> None:
         [TRACCION, virtual, Mando("TrainBrakeControl", 0, 1, sin_full, 0.8)], F_SEPARADA
     )
     assert freno["servicio_maximo"] == 0.6
+
+
+def test_servicio_maximo_mas_alla_de_suppression_se_mide() -> None:
+    """Como el Acela: de «Suppression» a «FullService» el freno se suelta (R-07)."""
+    nombres = ["Release", "MinimalReduction", "Suppression", "FullService", "Emergency"]
+    mando = Mando(
+        "VirtualBrake", 0, 1, list(zip(nombres, [0, 0.2, 0.4, 0.6, 1], strict=True)), 0, None, True
+    )
+    freno, medir = _freno([TRACCION, mando], F_SEPARADA)
+    assert freno["servicio_maximo"] is None
+    assert "servicio máximo de VirtualBrake" in medir
+    sin_full = [m for m in mando.muescas if m[0] != "FullService"]
+    ultima = Mando("VirtualBrake", 0, 1, sin_full, 0, None, True)
+    freno, _ = _freno([TRACCION, ultima], F_SEPARADA)
+    assert freno["servicio_maximo"] == 0.4
 
 
 def test_sin_emergencia_conocida_no_hay_servicio_maximo() -> None:

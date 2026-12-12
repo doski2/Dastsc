@@ -75,6 +75,33 @@ el perfil se queda con 20 % y 40 % como servicio.
 
 Falta medir: 0,6 directo desde suelto; otros trenes con tubería de aire.
 
+## Qué otros trenes llevan ese freno (2026-12-12, sin juego)
+
+`python -m nexus5.lab.frenos --todas` clasifica los 649 vehículos con cabina por los nombres de las
+muescas de `TrainBrakeControl`:
+
+| Familia | Vehículos | Qué es |
+|---|---|---|
+| `proporcional` | 551 | «GraduatedSelfLap…» o «Direct»: la posición dice cuánto frena |
+| `suppression` | 59 | Americanos (Acela, P42DC, P32AC, MP36PH, GP38, SD70…) y dos alemanas de terceros (GR-BR143 y GR-BR151) |
+| `por_tiempo` | 28 | «Apply» con «Hold» o «Running», por el mando interno |
+| `otra` | 6 | F40PH de Caltrain y Class 456 |
+| `sin_nombres` | 5 | |
+
+- FACT: solo los dos vehículos del Acela (normal y ND) tienen exactamente sus muescas.
+- FACT: otros 21 tienen también un servicio más allá de «Suppression»: «ContinuousService» (P42DC,
+  P32AC, GP7, GenSet, SD70MAC Academy). UNKNOWN si ahí se suelta el freno: son los primeros a medir.
+- FACT: 40 tienen «Handle Off» (los dos del Acela incluidos). En dos, GR-BR143 y GR-BR151, está
+  **entre** soltar y frenar (0,2).
+- FACT: la 323 es `proporcional`, y en las capturas `20261212T014335` y `20261212T114527` afloja bien: al
+  bajar de 0,5 a 0,25 el cilindro queda siempre en 1,15 bar. Su simulación coincide con la del Acela
+  en tipo de freno, `GraduatedRelease`, `ProportionalBrake` y `TripleValve`.
+- INFERENCE: el comportamiento lo decide el nombre de la muesca, no esos ajustes. Se apoya en dos
+  trenes medidos.
+- En `nexus5.herramientas.tren`, una posición más allá de «Suppression» ya no se da como servicio
+  máximo: queda en `null` y por medir. Pasan de 377 a 373 los vehículos con el freno completo.
+- V4: ningún otro perfil repite el fallo. Los de P42, P32, MP36, SD70 y ES44 no tienen muescas de freno.
+
 ## Salida
 
 Esquema `fisica.json` (curva por banda de velocidad, tiempo de respuesta, factor por formación) y

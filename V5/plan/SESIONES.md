@@ -13,9 +13,7 @@ V4 está instalado en el juego. Todo desde `V5/` (`cd V5`).
 [0004](decisiones/0004-distancia-a-la-parada.md) (distancia a la parada por la vía) está aceptado.
 
 **Sin juego:**
-1. Buscar qué otros trenes tienen el mismo freno que el Acela (tubería de aire, muesca «Handle Off»),
-   con los blueprints de simulación (R-07).
-2. Guion de la próxima sesión con juego (lista de abajo). Las pruebas 1 y 2 del actual ya están.
+1. Guion de la próxima sesión con juego (lista de abajo). Las pruebas 1 y 2 del actual ya están.
 
 **Con juego** (comandos en [GUION_SESION_JUEGO](GUION_SESION_JUEGO.md)):
 1. ~~Sentido contrario en Cross City~~: hecho (sesión 13). Queda New Street 08A (andén de 51 m).
@@ -24,9 +22,19 @@ V4 está instalado en el juego. Todo desde `V5/` (`cd V5`).
 3. La Class 350 en Cross City: qué definición de `AWS` (repetido en el blueprint) usa el juego,
    comparando con la lista de la DLL (R-03).
 4. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
-5. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
+5. Un tren con «ContinuousService» después de «Suppression» (P42DC de Washington–Baltimore): si al
+   pasar de una a otra se suelta el freno (R-07).
+6. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
 
 ---
+
+## 2026-12-12 (14) — Qué trenes frenan como el Acela (sin juego)
+
+- `nexus5.lab.frenos`: familia de freno de cada tren por los nombres de sus muescas. De 649 con cabina,
+  551 son proporcionales y 59 tienen «Suppression»; solo el Acela tiene exactamente sus muescas.
+- 21 más tienen un servicio más allá de «Suppression»: por medir, empezando por la P42DC.
+- `nexus5.herramientas.tren` ya no da 0,6 como servicio máximo del Acela: lo deja por medir.
+- V4: ningún otro perfil tiene el fallo.
 
 ## 2026-12-12 (13) — Pruebas 1 y 2 con juego: sentido contrario y Acela
 

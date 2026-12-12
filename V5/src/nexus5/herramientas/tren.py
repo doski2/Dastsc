@@ -149,6 +149,14 @@ def _con_nombres_internos(muescas: list[Muesca], interno: Mando | None) -> list[
     return suyas
 
 
+def _pasa_de_suppression(muescas: list[Muesca], valor: float, sentido: int) -> bool:
+    """Si la posición está más allá de «Suppression». En el Acela, ir de una a otra suelta el freno
+    (R-07, J35): el valor no dice cuánto frena y hay que medirlo."""
+    return any(
+        m.nombre.lower() == "suppression" and valor * sentido > m.valor * sentido for m in muescas
+    )
+
+
 def _servicio_maximo(
     mando: Mando,
     muescas: list[Muesca],
@@ -164,7 +172,7 @@ def _servicio_maximo(
     """
     nombrada = next((m.valor for m in muescas if _SERVICIO_MAXIMO.search(m.nombre)), None)
     if nombrada is not None:
-        return nombrada
+        return None if _pasa_de_suppression(muescas, nombrada, sentido) else nombrada
     if emergencia is None or suelto is None or mando.en_muesca is False:
         return None
     frenan = [
@@ -173,7 +181,10 @@ def _servicio_maximo(
         if suelto * sentido + TOLERANCIA < m.valor * sentido < emergencia * sentido - TOLERANCIA
         and not _NO_FRENA_NORMAL.search(m.nombre)
     ]
-    return max(frenan, key=lambda v: v * sentido) if frenan else None
+    if not frenan:
+        return None
+    maximo = max(frenan, key=lambda v: v * sentido)
+    return None if _pasa_de_suppression(muescas, maximo, sentido) else maximo
 
 
 def _freno(mando: Mando, muescas: list[Muesca], f: Funciones, medir: list[str]) -> Json:
