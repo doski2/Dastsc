@@ -7,17 +7,29 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 ## Siguiente — empezar por aquí
 
 NexusLab va por la build `20261212c` (mandos de la DLL, funciones nuevas e `IsAtDestination`). V4
-está instalado. Todo desde `V5/` (`cd V5`).
+está instalado. Todo desde `V5/` (`cd V5`). Último commit de la sesión: `e7bd22a`.
 
-1. **Decidir (usuario):** ADR [0004](decisiones/0004-distancia-a-la-parada.md), distancia a la
-   parada por la vía (Propuesta). **Sin juego:** R-03 punto 3, reconocer el freno de servicio y la
-   tracción de cada tren a partir de su catálogo de mandos.
-2. **Con juego** (`lab_instalar.ps1 -Modo lab`, `escenario <dir> --lab`, `captura`; luego
-   `itinerario <escenario> --captura`): lo que pide 0004 (sentido contrario, Acela con δ y
-   longitud); la Class 350 en Cross City (qué `AWS` usa el juego, R-03); `rename`; muescas;
-   captura con `--sin-raildriver`.
-3. **Decidir (nueva pregunta para PREGUNTAS):** V5 depende de la app del RailDriver para que corra
-   el plugin (J27). ¿Se acepta esa dependencia, o V5 parchea los scripts por su cuenta?
+**Decidir (usuario):**
+1. ADR [0004](decisiones/0004-distancia-a-la-parada.md): distancia a la parada por la vía
+   (Propuesta). Se acepta después de las pruebas con juego 1 y 2.
+2. Nueva pregunta para PREGUNTAS: V5 depende de la app del RailDriver para que corra el plugin
+   (J27). ¿Se acepta esa dependencia, o V5 parchea los scripts por su cuenta?
+
+**Sin juego:**
+1. R-03, punto 3: reconocer el freno de servicio y la tracción de cada tren a partir de su
+   catálogo de mandos (`blueprint.mandos`, `fichas_app`), sin escribirlo a mano.
+2. R-03, Salida: borrador de `herramientas.tren <loco>` (`campos.json` y `muescas.json`).
+3. Preparar las pruebas con juego: escenario de vuelta desde New Street (sentido contrario) y un
+   escenario del Acela (`escenario <dir> --lab`, convertir su ruta con `vias --guardar`).
+
+**Con juego** (`lab_instalar.ps1 -Modo lab`, `escenario <dir> --lab`, `captura`; al terminar,
+`itinerario <escenario> --captura` y volver a instalar V4):
+1. Sentido contrario en Cross City (vuelta de New Street, Sutton Coldfield Platform 1): ADR 0004.
+2. El Acela en Washington–Baltimore: δ (punto de `getNearPosition`), longitud del tren y margen
+   de parada; zonas con otro tren (ADR 0004).
+3. La Class 350 en Cross City: qué definición de `AWS` (repetido en el blueprint) usa el juego,
+   comparando con la lista de la DLL (R-03).
+4. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
 
 ---
 
