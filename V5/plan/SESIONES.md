@@ -16,9 +16,7 @@ está instalado. Todo desde `V5/` (`cd V5`). Último commit de la sesión: `e7bd
    (J27). ¿Se acepta esa dependencia, o V5 parchea los scripts por su cuenta?
 
 **Sin juego:**
-1. R-03, Salida: borrador de `herramientas.tren <loco>` (`campos.json` y `muescas.json`), con
-   `blueprint.mandos` y `funciones.reconocer`.
-2. Preparar las pruebas con juego: escenario de vuelta desde New Street (sentido contrario) y un
+1. Preparar las pruebas con juego: escenario de vuelta desde New Street (sentido contrario) y un
    escenario del Acela (`escenario <dir> --lab`, convertir su ruta con `vias --guardar`).
 
 **Con juego** (`lab_instalar.ps1 -Modo lab`, `escenario <dir> --lab`, `captura`; al terminar,
@@ -28,9 +26,21 @@ está instalado. Todo desde `V5/` (`cd V5`). Último commit de la sesión: `e7bd
    de parada; zonas con otro tren (ADR 0004).
 3. La Class 350 en Cross City: qué definición de `AWS` (repetido en el blueprint) usa el juego,
    comparando con la lista de la DLL (R-03).
-4. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
+4. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
+5. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
 
 ---
+
+## 2026-12-12 (11) — Borrador del paquete de un tren
+
+- `nexus5.herramientas.tren <loco> --id <id>`: genera `tren.json`, `campos.json` y `muescas.json`
+  desde los ficheros del juego, con la lista `por_medir`. `--ver` lo enseña sin escribir.
+- Primer paquete: `trenes/class323/`. Coincide con las capturas del lab (21 836 ciclos, sin campos
+  que falten).
+- De los 649 vehículos con cabina, 377 salen con el freno completo. El servicio máximo y la
+  emergencia quedan en `null` si no son seguros.
+- **Para la Fase 1:** al menos 61 trenes frenan por tiempo (Release · Neutral · Apply), no por
+  posición. Necesitan otra familia de mando.
 
 ## 2026-12-12 (10) — Tracción y freno de servicio de cada tren
 

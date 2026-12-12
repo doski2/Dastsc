@@ -101,8 +101,8 @@ Comprobaciones:
   emergencia es la muesca −1 de la combinada.
 
 Dudas que la herramienta avisa (66 vehículos):
-- 36 coches con cabina copiada pero sin ninguna palanca (intermedios de las Class 395, 375 y 390…): no se
-  conducen desde ellos.
+- 36 coches con cabina copiada pero sin ninguna palanca (intermedios de las Class
+  395, 375 y 390…): no se conducen desde ellos.
 - **16 combinadas 0..1 sin neutro** (Class 166, y 375 y 377 antiguas): las muescas se llaman
   «Dummy». El neutro hay que medirlo en el juego o leerlo del script.
 - 7 motores cuyo mapa está repetido con contenidos distintos (BR101, SD40): cómo elige el juego es
@@ -116,5 +116,29 @@ virtual igual que en el interno (R-02, muescas).
 
 ## Salida
 
-Herramienta `herramientas.tren <loco>` que genera `trenes/<id>/campos.json` y `muescas.json`
-(borrador revisable), y la lista de lo que sigue haciendo falta medir a mano.
+`python -m nexus5.herramientas.tren <loco> --id <id>` (2026-12-12) genera en `V5/trenes/<id>/`:
+
+- `tren.json`: vehículos, mandos de tracción y freno (sentido, suelto, servicio máximo y emergencia)
+  y `por_medir`, la lista de lo que sigue haciendo falta medir a mano;
+- `campos.json`: nombre genérico con unidad → dato del plugin o mando del tren, con su factor;
+- `muescas.json`: muescas de los mandos de conducción, con nombre y valor.
+
+El esquema es `/0` (borrador): el definitivo se decide en la Fase 1 (`docs/estructura.md`).
+
+**Class 323** (`trenes/class323/`, sus 4 vehículos con cabina dan lo mismo): sale completa. Frente a
+las dos últimas capturas del lab (21 836 ciclos con llave) no falta ningún campo en ningún ciclo,
+los rangos son los de la DLL, la palanca está en una muesca del fichero el 98 % del tiempo (el resto,
+entre dos muescas) y el velocímetro con su factor difiere de `v` en 0,03 m/s como mucho.
+
+**Los 649 vehículos con cabina:** 377 salen con el freno completo. En el resto, lo que no es seguro
+queda en `null` y en `por_medir`:
+- **Servicio máximo:** solo se da si la muesca se llama así («FullService») o si es la última antes
+  de una emergencia conocida. En el Acela es 0,6, no 0,8, que es «NeutralHandleOff». En el ICE T las
+  muescas se llaman «Dummy1»…«Dummy8» y no se sabe si la última es la emergencia.
+- **Frenos por tiempo:** al menos 61 trenes (BR 442, F7…) llevan una palanca Release · Neutral ·
+  Apply que frena mientras se mantiene. El mando por curva no les vale: es otra familia de mando, a
+  tener en cuenta en la Fase 1.
+- La unidad de `TractiveEffort` y `Effort` no está en los ficheros.
+
+INFERENCE: en el Acela los nombres de muesca son los del mando interno (`TrainBrakeControl`), porque
+los seis valores son idénticos. Una muesca fuera del rango del mando se recorta al límite.

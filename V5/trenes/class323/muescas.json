@@ -1,0 +1,74 @@
+{
+  "esquema": "nexus5-muescas/0",
+  "_doc": "Borrador generado con nexus5.herramientas.tren desde el blueprint (R-03).",
+  "mandos": {
+    "ThrottleAndBrake": {
+      "minimo": -1.0,
+      "maximo": 1.0,
+      "defecto": -0.75,
+      "continuo": false,
+      "muescas": [
+        {
+          "valor": -1.0,
+          "nombre": "Emergency"
+        },
+        {
+          "valor": -0.75,
+          "nombre": "Brake 3"
+        },
+        {
+          "valor": -0.5,
+          "nombre": "Brake 2"
+        },
+        {
+          "valor": -0.25,
+          "nombre": "Brake 1"
+        },
+        {
+          "valor": 0.0,
+          "nombre": "Off"
+        },
+        {
+          "valor": 0.25,
+          "nombre": "Power 1"
+        },
+        {
+          "valor": 0.5,
+          "nombre": "Power 2"
+        },
+        {
+          "valor": 0.75,
+          "nombre": "Power 3"
+        },
+        {
+          "valor": 1.0,
+          "nombre": "Power 4"
+        }
+      ]
+    },
+    "UserVirtualReverser": {
+      "minimo": 0.0,
+      "maximo": 1.0,
+      "defecto": 1.0,
+      "continuo": false,
+      "muescas": [
+        {
+          "valor": 0.0,
+          "nombre": "Reverse"
+        },
+        {
+          "valor": 0.33,
+          "nombre": "Neutral"
+        },
+        {
+          "valor": 0.66,
+          "nombre": "Forward"
+        },
+        {
+          "valor": 1.0,
+          "nombre": "Off"
+        }
+      ]
+    }
+  }
+}

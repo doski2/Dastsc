@@ -1,0 +1,61 @@
+{
+  "esquema": "nexus5-campos/0",
+  "_doc": "Borrador generado con nexus5.herramientas.tren desde el blueprint (R-03).",
+  "campos": {
+    "velocidad_ms": {
+      "plugin": "v"
+    },
+    "aceleracion_ms2": {
+      "plugin": "acel"
+    },
+    "gradiente": {
+      "plugin": "grad"
+    },
+    "masa_t": {
+      "plugin": "masa"
+    },
+    "longitud_m": {
+      "plugin": "long"
+    },
+    "tiempo_s": {
+      "plugin": "simt"
+    },
+    "hora_s": {
+      "plugin": "hora"
+    },
+    "mando_freno": {
+      "mando": "ThrottleAndBrake"
+    },
+    "cilindro_pa": {
+      "mando": "TrainBrakeCylinderPressureBAR",
+      "factor": 100000.0
+    },
+    "tuberia_pa": {
+      "mando": "BrakePipePressureBAR",
+      "factor": 100000.0
+    },
+    "deposito_pa": {
+      "mando": "MainReservoirPressureBAR",
+      "factor": 100000.0
+    },
+    "velocimetro_ms": {
+      "mando": "SpeedometerMPH",
+      "factor": 0.44704
+    },
+    "amperios": {
+      "mando": "Ammeter"
+    },
+    "puertas_izquierda": {
+      "mando": "DoorsOpenCloseLeft"
+    },
+    "puertas_derecha": {
+      "mando": "DoorsOpenCloseRight"
+    },
+    "aws_rearme": {
+      "mando": "AWSReset"
+    },
+    "aws_aviso": {
+      "mando": "AWSWarnCount"
+    }
+  }
+}
