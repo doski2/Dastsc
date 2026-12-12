@@ -9,6 +9,7 @@ Cada línea del JSONL es un evento:
 - `{"tipo": "saludo", ...}` cuando cambia `NexusLab_saludo.txt`
 - `{"tipo": "ilegible", "t": ..., "linea": ..., "motivo": ...}` si la línea estaba a medias
 - `{"tipo": "error_plugin", ...}` si aparece `NexusLab_error.txt`
+- `{"tipo": "dll", "t": ..., "valores": {...}}` si el plugin se calla: los mandos leídos por la DLL
 - `{"tipo": "config", ...}` con la configuración escrita al empezar
 
 Se guarda la línea cruda para poder volver a leerla con otro contrato. Nada se borra.
@@ -30,6 +31,10 @@ from nexus5.lab.contrato import CicloInvalido, Config, leer_ciclo, linea_config
 from nexus5.lab.dll import RailDriver
 
 SONDEO_S = 0.01
+SILENCIO_S = 2.0
+"""Sin ciclos durante este tiempo, se graban los mandos por la DLL (P42DC, 2026-12-12: el plugin
+se calló a los 0,5 s y la prueba se perdió entera)."""
+CADA_DLL_S = 0.1
 
 
 @dataclass
@@ -75,16 +80,20 @@ def capturar(
     segundos: float | None,
     consola: bool = True,
     cada_segundo: Callable[[], None] | None = None,
+    leer_dll: Callable[[], dict[str, float]] | None = None,
 ) -> dict[str, int]:
     """Bucle de captura. Devuelve cuántos eventos de cada tipo se guardaron."""
     ciclo = Fichero(carpeta / rutas.CICLO)
     saludo = Fichero(carpeta / rutas.SALUDO)
     error = Fichero(carpeta / rutas.ERROR)
-    cuentas = {"ciclo": 0, "ilegible": 0, "saludo": 0, "error_plugin": 0}
+    cuentas = {"ciclo": 0, "ilegible": 0, "saludo": 0, "error_plugin": 0, "dll": 0}
     inicio = time.monotonic()
     ultimo_aviso = inicio
     ciclos_desde_aviso = 0
     ultimo_texto = ""
+    ultimo_ciclo = inicio
+    ultima_dll = inicio
+    valores_dll: dict[str, float] = {}
     while segundos is None or time.monotonic() - inicio < segundos:
         texto = ciclo.nuevo()
         if texto is not None:
@@ -94,6 +103,7 @@ def capturar(
                 cuentas["ciclo"] += 1
                 ciclos_desde_aviso += 1
                 ultimo_texto = texto
+                ultimo_ciclo = time.monotonic()
             except CicloInvalido as motivo:
                 _evento(salida, "ilegible", linea=texto, motivo=str(motivo))
                 cuentas["ilegible"] += 1
@@ -105,11 +115,24 @@ def capturar(
                 if consola:
                     print(f"[{nombre}] {nuevo[:200]}")
         ahora = time.monotonic()
+        callado = ahora - ultimo_ciclo >= SILENCIO_S
+        if callado and leer_dll is not None and ahora - ultima_dll >= CADA_DLL_S:
+            ultima_dll = ahora
+            valores = leer_dll()
+            if valores and valores != valores_dll:  # en pausa no cambia nada: no se graba
+                _evento(salida, "dll", valores=valores)
+                cuentas["dll"] += 1
+                valores_dll = valores
         if ahora - ultimo_aviso >= 1.0:
             if cada_segundo is not None:
                 cada_segundo()
             if consola:
                 print(_linea_consola(ultimo_texto, ciclos_desde_aviso / (ahora - ultimo_aviso)))
+                if callado:
+                    print(
+                        f"*** EL PLUGIN LLEVA {ahora - ultimo_ciclo:.0f} s CALLADO "
+                        f"(normal en pausa) · muestras por la DLL: {cuentas['dll']} ***"
+                    )
             salida.flush()
             ultimo_aviso = ahora
             ciclos_desde_aviso = 0
@@ -163,6 +186,16 @@ def _refresco_de_mandos(conexion: RailDriver, carpeta: Path) -> Callable[[], Non
     return refrescar
 
 
+def _lector_dll(conexion: RailDriver) -> Callable[[], dict[str, float]]:
+    def leer() -> dict[str, float]:
+        try:
+            return conexion.valores(posicion=True)
+        except OSError:
+            return {}  # `_refresco_de_mandos` ya avisa del fallo
+
+    return leer
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("--segundos", type=float, default=None, help="por defecto, hasta Ctrl+C")
@@ -205,14 +238,18 @@ def main(argv: list[str] | None = None) -> None:
     destino.mkdir(parents=True, exist_ok=True)
     ruta = destino / f"{datetime.now():%Y%m%dT%H%M%S}.jsonl"
     refrescar = None
+    leer_dll = None
     if conexion is not None:
         refrescar = _refresco_de_mandos(conexion, carpeta)
         refrescar()
+        leer_dll = _lector_dll(conexion)
     print(f"Capturando en {ruta} (Ctrl+C para parar)")
     with ruta.open("w", encoding="utf-8") as salida:
         _evento(salida, "config", linea=linea_config(config), nota=args.nota)
         try:
-            cuentas = capturar(carpeta, salida, args.segundos, cada_segundo=refrescar)
+            cuentas = capturar(
+                carpeta, salida, args.segundos, cada_segundo=refrescar, leer_dll=leer_dll
+            )
         except KeyboardInterrupt:
             cuentas = None
     print(f"Guardado {ruta}" + (f": {cuentas}" if cuentas else ""))

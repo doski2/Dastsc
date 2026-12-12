@@ -28,6 +28,7 @@ class JuegoFalso:
     def __init__(self) -> None:
         self.simt = 100.0
         self.llave = 1
+        self.jugador = 1
         self.mandos: dict[str, float] = {
             "ThrottleAndBrake": 0.0,
             "TrainBrakeCylinderPressureBAR": 0.0,
@@ -39,6 +40,7 @@ class JuegoFalso:
         respuestas: dict[str, Callable[[], Any]] = {
             "GetSimulationTime": lambda: self.simt,
             "GetIsEngineWithKey": lambda: self.llave,
+            "GetIsPlayer": lambda: self.jugador,
             "GetRVNumber": lambda: "323210_64010",
             "GetSpeed": lambda: 12.5,
             "GetAcceleration": lambda: -0.1,
@@ -170,6 +172,34 @@ def test_vehiculo_sin_llave_no_escribe(plugin: Plugin) -> None:
     plugin.frames(5)
     c = plugin.ciclo()
     assert c.llave and c.seq == 1 and "v" in c.valores
+
+
+def test_sigue_escribiendo_si_pierde_la_llave(plugin: Plugin) -> None:
+    # P42DC, 2026-12-12: cuatro ciclos y silencio, con el tren del jugador en marcha.
+    plugin.frames(5)
+    plugin.juego.llave = 0
+    plugin.frames(5)
+    c = plugin.ciclo()
+    assert c.seq == 2 and not c.llave and c.numero("v") == 12.5
+    # Sin la llave no se manda nada al tren.
+    orden = plugin.carpeta / "plugins" / rutas.ORDEN
+    orden.write_text(linea_orden(7, c.sesion, 999.0, {"Reverser": 0.0}), encoding="utf-8")
+    plugin.frames(5)
+    assert plugin.ciclo().seq == 3 and plugin.juego.escritos == []
+    # Si deja de ser el tren del jugador, se calla.
+    plugin.juego.jugador = 0
+    plugin.frames(20)
+    assert plugin.ciclo().seq == 3
+
+
+def test_cede_si_otro_vehiculo_tiene_la_llave(plugin: Plugin) -> None:
+    plugin.frames(5)
+    plugin.juego.llave = 0
+    ruta = plugin.carpeta / "plugins" / rutas.CICLO
+    otro = ruta.read_text(encoding="utf-8").replace(plugin.ciclo().sesion, "otra-1")
+    ruta.write_text(otro, encoding="utf-8")
+    plugin.frames(20)
+    assert ruta.read_text(encoding="utf-8") == otro
 
 
 def test_config_y_rename(plugin: Plugin) -> None:

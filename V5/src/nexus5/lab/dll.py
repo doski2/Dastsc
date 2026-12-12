@@ -96,6 +96,18 @@ class RailDriver:
                 vistos.append(nombre)
         return vistos
 
+    def valores(self, posicion: bool = False) -> dict[str, float]:
+        """Solo el valor de cada mando: lectura rápida, para repetirla varias veces por segundo."""
+        dll = self._dll
+        valores: dict[str, float] = {}
+        for i, nombre in enumerate(dividir_mandos(self._texto(dll.GetControllerList()))):
+            if nombre and nombre not in valores:
+                valores[nombre] = round(float(dll.GetControllerValue(i, VALOR)), 5)
+        if posicion and valores:
+            for i, nombre in VIRTUALES.items():
+                valores[f"v_{nombre}"] = round(float(dll.GetControllerValue(i, VALOR)), 6)
+        return valores
+
     def catalogo(self, posicion: bool = False) -> Catalogo:
         dll = self._dll
         cat = Catalogo(loco=dividir_loco(self._texto(dll.GetLocoName())))
