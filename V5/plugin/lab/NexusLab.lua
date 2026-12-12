@@ -11,7 +11,7 @@
 -- Todo con pcall: un fallo se escribe en plugins/NexusLab_error.txt y no para el juego.
 -- Funciones globales con prefijo Lab_ (por si el juego carga varios plugins en el mismo estado).
 
-LAB_BUILD = "20261212c"
+LAB_BUILD = "20261212d"
 LAB_CONTRATO = "lab-1"
 
 LAB_F_CICLO = "plugins/NexusLab_ciclo.txt"
@@ -24,7 +24,7 @@ LAB_F_SALUDO = "plugins/NexusLab_saludo.txt"
 -- servicio con sus paradas (servicio:<nombre> y parada:<nombre>, de Scenario.bin).
 LAB_F_MANDOS = "plugins/NexusLab_mandos.txt"
 LAB_F_PARADAS = "plugins/NexusLab_paradas.txt"
-LAB_MAX_PARADAS = 12
+LAB_MAX_PARADAS = 30
 
 -- Mandos que se buscan en cada tren (los de V4 y algunos más). Los que existen salen en el
 -- saludo con su mínimo y máximo, y su valor en cada ciclo (prefijo c_).

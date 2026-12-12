@@ -6,25 +6,25 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-NexusLab va por la build `20261212c` (mandos de la DLL, funciones nuevas e `IsAtDestination`).
-V4 está instalado en el juego. Todo desde `V5/` (`cd V5`).
+NexusLab va por la build `20261212d` (vigila hasta 30 paradas; antes, 12).
+NexusLab está instalado en el juego (2026-12-12) para las pruebas 3 a 5: al terminar hay que volver a
+V4. Todo desde `V5/` (`cd V5`).
 
 **Decidir (usuario):** nada pendiente. El ADR
 [0004](decisiones/0004-distancia-a-la-parada.md) (distancia a la parada por la vía) está aceptado.
 
-**Sin juego:**
-1. Guion de la próxima sesión con juego (lista de abajo). Las pruebas 1 y 2 del actual ya están.
+**Sin juego:** nada pendiente de la Fase L. Faltan los resultados de las tres pruebas de abajo.
 
-**Con juego** (comandos en [GUION_SESION_JUEGO](GUION_SESION_JUEGO.md)):
-1. ~~Sentido contrario en Cross City~~: hecho (sesión 13). Queda New Street 08A (andén de 51 m).
-2. ~~El Acela en Washington–Baltimore~~: hecho hasta BWI (sesión 13). Queda una parada buena para el
-   margen, y 0,6 directo desde suelto (R-07).
-3. La Class 350 en Cross City: qué definición de `AWS` (repetido en el blueprint) usa el juego,
+**Con juego**, siguiendo [GUION_SESION_JUEGO](GUION_SESION_JUEGO.md) (comandos incluidos):
+1. Prueba 3: la P42DC en conducción rápida, más allá de «Suppression» (R-07).
+2. Prueba 4: el Acela de Baltimore a BWI, una parada buena (ADR 0004).
+3. Prueba 5: la 323 sencilla hasta New Street 08A, andén de 51 m (R-01, R-07).
+
+**Con juego, más adelante** (sin guion):
+1. La Class 350 en Cross City: qué definición de `AWS` (repetido en el blueprint) usa el juego,
    comparando con la lista de la DLL (R-03).
-4. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
-5. Un tren con «ContinuousService» después de «Suppression» (P42DC de Washington–Baltimore): si al
-   pasar de una a otra se suelta el freno (R-07).
-6. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
+2. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
+3. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
 
 ---
 
@@ -35,6 +35,10 @@ V4 está instalado en el juego. Todo desde `V5/` (`cd V5`).
 - 21 más tienen un servicio más allá de «Suppression»: por medir, empezando por la P42DC.
 - `nexus5.herramientas.tren` ya no da 0,6 como servicio máximo del Acela: lo deja por medir.
 - V4: ningún otro perfil tiene el fallo.
+- [Guion](GUION_SESION_JUEGO.md) nuevo con las pruebas 3, 4 y 5. Los dos escenarios se han ensayado en
+  seco. Para la P42DC no hay escenario de jugador en Washington–Baltimore: va en conducción rápida.
+- **Fallo encontrado y arreglado** al preparar el guion: NexusLab solo vigilaba las 12 primeras paradas
+  del servicio y New Street 08A es la 14.ª. Ahora, hasta 30 (build `20261212d`).
 
 ## 2026-12-12 (13) — Pruebas 1 y 2 con juego: sentido contrario y Acela
 

@@ -240,6 +240,17 @@ def test_funciones_nuevas_y_paradas(plugin: Plugin) -> None:
     assert "|f_IsExpertMode:1|" in saludo and "|f_servicio:2G10|f_paradas:2" in saludo
 
 
+def test_vigila_un_servicio_de_29_paradas(plugin: Plugin) -> None:
+    """El más largo de los escenarios instalados. New Street 08A es la 14.ª en «Snow Joke»."""
+    nombres = [f"Parada {i}" for i in range(1, 29)] + ["Erdington Platform 2"]
+    (plugin.carpeta / "plugins" / rutas.PARADAS).write_text(
+        "servicio:2G10\n" + "".join(f"parada:{n}\n" for n in nombres), encoding="utf-8"
+    )
+    plugin.frames(5)
+    c = plugin.ciclo()
+    assert c.valores["dest28"] == 0.0 and c.valores["dest29"] == 1.0
+
+
 def test_mandos_de_la_dll_sustituyen_a_la_lista(plugin: Plugin) -> None:
     plugin.juego.mandos["Driver Blind"] = 0.0
     (plugin.carpeta / "plugins" / rutas.MANDOS).write_text(
