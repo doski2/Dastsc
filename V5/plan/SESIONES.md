@@ -9,16 +9,26 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 NexusLab va por la build `20261212c` (mandos de la DLL, funciones nuevas e `IsAtDestination`). V4
 está instalado. Todo desde `V5/` (`cd V5`).
 
-1. **Sin juego:** sacar de `Networks/Tracks.bin` (serz) la geometría de la vía y los andenes para
-   medir la distancia **por la vía** hasta la zona de parada (R-01). Comparar los mandos de
-   `FullEngineData` de la app (J28) con `blueprint --muescas` (R-03).
-2. **Con juego** (`lab_instalar.ps1 -Modo lab`, `escenario <dir> --lab`, `captura`): qué punto del
-   vehículo da `getNearPosition`; zonas en sentido contrario; `rename`; muescas; captura con
-   `--sin-raildriver`; una sesión con el Acela (zonas con otro tren y otra longitud).
+1. **Sin juego:** topología de la red de `Tracks.bin` (qué tramo sigue a cuál) para medir la
+   distancia **por la vía** del tren al andén (R-01). Comparar los mandos de `FullEngineData` de la
+   app (J28) con `blueprint --muescas` (R-03).
+2. **Con juego** (`lab_instalar.ps1 -Modo lab`, `escenario <dir> --lab`, `captura`): zonas en
+   sentido contrario; `rename`; muescas; captura con `--sin-raildriver`; una sesión con el Acela
+   (zonas con otro tren y otra longitud).
 3. **Decidir (nueva pregunta para PREGUNTAS):** V5 depende de la app del RailDriver para que corra
    el plugin (J27). ¿Se acepta esa dependencia, o V5 parchea los scripts por su cuenta?
 
 ---
+
+## 2026-12-12 (5) — Andenes y geometría de la vía de `Tracks.bin`
+
+- `nexus5.lab.vias` (con tests): convierte `Networks/Tracks.bin` y las `Track Tiles` con serz y saca
+  la geometría de la vía (rectas y arcos exactos, clotoides por la cuerda) y los andenes, uniendo los
+  trozos de continuación. Cross City: 196 marcadores en `datos/rutas/<id>/andenes.json`.
+- **J29:** la zona de `IsAtDestination` es el andén de `Tracks.bin`; el marcador de `scenarios.db`
+  está en su centro (≤ 5 cm en 5 andenes).
+- **J30:** `getNearPosition` es el centro del primer coche (δ ≈ 12 m en la 323). Ventanas de parada en
+  R-01; las paradas de la sesión (4) cuadran.
 
 ## 2026-12-12 (4) — Mecanismo real del plugin y zonas de parada
 

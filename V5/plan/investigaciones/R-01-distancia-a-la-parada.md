@@ -220,6 +220,42 @@ Conclusión:
   lo que cumplen las cinco paradas buenas (±3 m). Objetivo de V5: cabina 5–10 m antes del final.
 - Que no abran las puertas del coche de cabeza al abrir puertas avisa de que el tren se pasó.
 
+## Andenes de `Tracks.bin` (2026-12-12, sin juego)
+
+`python -m nexus5.lab.vias <ruta> --guardar` convierte con serz `Networks/Tracks.bin` y las
+`Track Tiles` (291 en Cross City) y escribe `datos/rutas/<id>/andenes.json` (196 marcadores: 79
+«platform», 93 «destination», 24 «siding»).
+
+- **Andén:** `Network-cTrackMarkerProperty` dentro de cada `Network-cTrackRibbon`, con `_start` y
+  `_end` en metros del tramo. Si el andén sigue en otro tramo, el trozo de continuación no lleva
+  nombre: su `cOwnedEntity` remite al `d:id` del primero.
+- **Geometría:** cada tesela lleva los tramos como recta, arco o clotoide (`StartPos`,
+  `StartTangent`, `Length`, `Curvature`, `CurveSign`). Con `a0 = atan2(tz, tx)` y giro
+  `c = -Curvature·CurveSign`: `x += (sen a − sen a0)/c`, `z −= (cos a − cos a0)/c`. Los 651 arcos
+  cierran con su tramo siguiente a ≤ 5 mm. Las clotoides se aproximan por la cuerda (≈ 1,3 m de
+  error a mitad, exactas en los extremos).
+
+| Andén | Longitud `Tracks.bin` | Zona `IsAtDestination` | Centro − marcador `scenarios.db` |
+|---|---|---|---|
+| Sutton Coldfield P2 | 164,2 m | 160 m | 0,03 m |
+| Wylde Green P2 | 149,0 m | 149 m | 0,00 m |
+| Chester Road P2 | 150,7 m | 150 m | 0,04 m |
+| Erdington P2 | 198,1 m | 198 m | 0,03 m |
+| Duddeston P1 (2 trozos) | 149,1 m | 148 m | 0,05 m |
+
+Conclusiones:
+- **la zona de `IsAtDestination` es el andén de `Tracks.bin`**, y el marcador de `scenarios.db` está
+  en su centro medido por la vía;
+- con los extremos del andén y la posición del tren, `getNearPosition` resulta ser el **centro del
+  primer coche**: δ ≈ 12 m por detrás de la punta en la 323 (9,9–14,0 m en los 5 andenes). Las zonas
+  de la tabla de arriba se midieron tomando ese punto como «cabina»;
+- ventanas de parada (centro del primer coche, tren entero dentro del andén ± 2 m): Sutton 50…70,
+  Erdington 33…87, Chester 57…63, Duddeston 51…63. Las paradas buenas caen dentro; la de Duddeston
+  (+87,5) deja la punta 25 m fuera, que es lo que se vio con las puertas.
+
+Falta: la **distancia por la vía** desde el tren hasta el andén. Hace falta la topología de la red
+(qué tramo sigue a cuál, `Network-cTrackNode`) y situar el tren en un tramo.
+
 ## Salida
 
 Una tabla por vía con error medio y máximo a cada distancia y la decisión en un ADR: de dónde sale
