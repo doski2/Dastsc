@@ -30,6 +30,8 @@ Pyright necesita `-p pyproject.toml`: sin él revisa todo el repo con otra confi
 ## 2. En cada sesión con juego
 
 1. **Antes:** preparar el guion y pasar `nexus5.lab.ensayo` al escenario.
+   **En cabina, antes de conducir:** la consola de la captura tiene que dar unos 10 ciclos/s. Si avisa de
+   que el plugin está callado sin estar en pausa, ver § 3b.
 2. **Al acabar:** volver a V4 y comprobarlo.
 
    ```powershell
@@ -85,13 +87,28 @@ Pasos, por este orden:
 5. Una parada en un andén conocido y `itinerario --captura`, para ver que las distancias cuadran.
 6. Actualizar la tabla y escribir una línea en SESIONES.
 
+## 3b. Si el plugin calla
+
+Con la P42DC no escribió nada en una conducción entera (2026-12-12, R-02). La captura lo avisa y pasa a
+leer la DLL tras 2 segundos, así que la prueba no se pierde: hay mandos, velocidad y presiones, pero
+no posición, carteles ni señales.
+
+1. ¿El juego está en pausa o en un menú? Entonces es normal.
+2. ¿El tren está parcheado? Tiene que haber un `.rdbak` junto a su script (§ 3).
+3. `plugins\NexusLab_error.txt`: un fallo de Lua. Va a un test.
+4. `plugins\NexusLab_diag.txt`: qué contesta el juego sobre la llave a cada vehículo que no la tiene.
+   La captura lo borra al empezar.
+5. Los cambios del plugin solo valen al cargar otra vez el escenario, y los de la captura, al
+   volver a lanzarla.
+
 ## 4. Al añadir un tren o una ruta
 
 Tren:
 
 - [ ] El tren tiene el script parcheado por la app.
 - [ ] `nexus5.herramientas.tren <loco> --id <id>`.
-- [ ] Medir en el juego lo que salga en `por_medir`.
+- [ ] Comprobar que el plugin escribe con él (§ 3b).
+- [ ] Medir en el juego lo que salga en `por_medir`. El freno, con `nexus5.lab.historia_freno`.
 - [ ] Si el freno es «por tiempo», parar: necesita otra familia de mando (R-03).
 
 Ruta:
@@ -121,10 +138,10 @@ Datos locales (`V5/datos/`, fuera de git):
 
 | Carpeta | Tamaño (2026-12-12) | Regla |
 | --- | --- | --- |
-| `lab/`, `catalogos/` | 58 MB | **No se borran.** Copia tras cada sesión (§ 2) |
+| `lab/`, `catalogos/` | 140 MB | **No se borran.** Copia tras cada sesión (§ 2) |
 | `serz/` | 1,4 GB | Se puede borrar: las herramientas la vuelven a crear |
 | `ensayos/`, `rutas/` | 5 MB | Se pueden borrar: se repiten con `ensayo` y `vias --guardar` |
-| `plugin_respaldo/` | 72 KB | Copias del plugin que había antes de cada cambio; conservar |
+| `plugin_respaldo/` | 144 KB | Copias del plugin que había antes de cada cambio; conservar |
 
 ## 6. Dependencias
 

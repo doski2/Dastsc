@@ -31,7 +31,7 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 |---|---|
 | [plugin/lab/NexusLab.lua](plugin/lab/NexusLab.lua) | Plugin de lab (Lua 5.0, contrato `lab-1`). Escribe `plugins\NexusLab_ciclo.txt` cada N frames y aplica órdenes con `seq`, sesión y caducidad, con eco. |
 | [herramientas/lab_instalar.ps1](herramientas/lab_instalar.ps1) | Instala o quita el plugin. Modos: `estado`, `lab` (sustituye al de V4 y guarda copia), `v4` (vuelve a V4), `aparte` (prueba si el juego carga otro `.lua`) y `quitar`. |
-| `python -m nexus5.lab.captura` | Guarda cada ciclo (y saludo, errores, config) en `datos/lab/<fecha>.jsonl`. |
+| `python -m nexus5.lab.captura` | Guarda cada ciclo (y saludo, errores, config) en `datos/lab/<fecha>.jsonl`. Si el plugin calla, avisa y graba los mandos por la DLL. |
 | `python -m nexus5.lab.panel` | Panel de solo lectura en <http://127.0.0.1:8766>, con tablas y series de 120 s. |
 | `python -m nexus5.lab.resumen <captura>` | Métricas para R-01, R-02, R-04 y R-06. |
 | `python -m nexus5.lab.historia_freno <captura>` | Qué hicieron la tubería, el cilindro y la deceleración en cada posición del freno. Vale para capturas del plugin y de la DLL (R-07). |
@@ -40,6 +40,7 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 | `python -m nexus5.lab.escenario <escenario>` | Servicio del jugador, paradas y posición inicial con `serz.exe`. Con `--db`, añade las distancias a los andenes (R-01). |
 | `python -m nexus5.lab.blueprint <bin> [--muescas] [--seguir]` | Valores de un blueprint, y mandos con sus muescas (R-03). |
 | `python -m nexus5.lab.funciones <loco>` | Qué mando es la tracción y cuál el freno de servicio, y sus dudas. Con `--todas`, el resumen (R-03). |
+| `python -m nexus5.lab.frenos --todas` | Familia de freno de cada tren por los nombres de sus muescas (R-07). |
 | `python -m nexus5.herramientas.tren <loco> --id <id>` | Borrador de `trenes/<id>/` (`tren.json`, `campos.json`, `muescas.json`) y lo que falta por medir. `--ver` no escribe (R-03). |
 | `python -m nexus5.lab.ensayo <escenario>` | Recorre el servicio en seco por la vía antes de jugar: caminos, andenes y tesela (R-01). |
 | `python -m nexus5.lab.frenadas_v4` | Resumen de `backend/data/brake_events.json` sin las frenadas de prueba (R-05, R-07). |

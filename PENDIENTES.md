@@ -65,6 +65,11 @@ simulador.
 - [ ] Sin tocar: el plan cuenta el 99 % (emergencia) como muesca de servicio, pero luego no lo
       manda. Y el asistente de captura sigue pidiendo 60 % y 80 % en este tren.
 
+### P42DC (2026-12-12, visto con NexusLab; V5 R-02)
+
+- [ ] Comprobar si V4 recibe datos con la P42DC en conducción rápida. NexusLab se quedó mudo y la causa
+      probable es `GetIsEngineWithKey`, la misma condición que usa el Lua de V4.
+
 ### A tener en cuenta
 
 - Las frenadas aprendidas (`backend/data/brake_events.json`) ya no están en git: solo viven en

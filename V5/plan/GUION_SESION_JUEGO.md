@@ -1,12 +1,12 @@
 # Guion de la próxima sesión con juego
 
-Preparado el 2026-12-12. Las pruebas 1 y 2 de ese día ya están hechas ([SESIONES](SESIONES.md),
-sesión 13). Estas son las tres siguientes, de la más corta a la más larga: **cada una vale por
+Preparado el 2026-12-12. Las pruebas 1, 2 y 3 ya están hechas ([SESIONES](SESIONES.md), sesiones 13 y
+15; el freno de la P42DC, en [R-07](investigaciones/R-07-modelo-de-frenado.md)). Estas son las tres siguientes, de la más corta a la más larga: **cada una vale por
 separado**, así que se puede parar después de cualquiera.
 
 | Prueba | Tren y sitio | Tiempo | Qué responde |
 | --- | --- | --- | --- |
-| 3 | P42DC, conducción rápida en Washington–Baltimore | ~10 min | ¿Se suelta el freno más allá de «Suppression»? (R-07) |
+| 3b | P42DC, conducción rápida en Washington–Baltimore | ~1 min | ¿Por qué calla el plugin con este tren? (R-02) |
 | 4 | Acela, Baltimore → BWI | ~15 min | Parada buena con otro tren (ADR 0004) y 0,6 directo (R-07) |
 | 5 | 323 **sencilla**, New Street → New Street 08A | ~45 min | Andén más corto que el tren (R-01) y una unidad frente a dos (R-07) |
 
@@ -28,32 +28,29 @@ $nieve = "$rutas\00000098-0000-0000-0000-000000002021\Scenarios\f3b59899-6fff-44
 Si cierras la ventana de PowerShell, hay que repetir las cuatro últimas líneas. En cada prueba, el
 primer comando va **antes** de cargar el escenario, y el segundo, ya en cabina.
 
-## Prueba 3 — El freno de la P42DC
+## Prueba 3b — Por qué calla el plugin con la P42DC
 
-- **Dónde:** conducción rápida (Quick Drive), ruta Washington–Baltimore, locomotora «[WB] GE P42DC».
-  Vale cualquier composición; mejor una con coches («Empire Builder» o «Silver Star»). Con buen
-  tiempo y desde cualquier estación.
+- **Dónde:** como la prueba 3: conducción rápida, ruta Washington–Baltimore, «[WB] GE P42DC» con coches.
 
 ```powershell
 Remove-Item "$plugins\NexusLab_paradas.txt" -ErrorAction SilentlyContinue   # aquí no hay servicio
-uv run python -m nexus5.lab.captura --nota "P42DC, freno"                   # Ctrl+C al acabar
+uv run python -m nexus5.lab.captura --nota "P42DC, diagnóstico de la llave"  # Ctrl+C al acabar
 ```
 
-**Qué hacer**, con vía libre y lejos de estaciones, a unas 40 mph y con la tracción a 0. La palanca
-es la del freno de tren (`TrainBrakeControl`, de 0 a 1). No hace falta clavar el valor: la captura
-guarda el que sea.
+**Qué hacer:** arranca la grabadora ya en cabina, deja el juego **sin pausa** un minuto y mueve un poco el
+tren. La consola dirá «EL PLUGIN LLEVA … CALLADO»: aquí es lo esperado.
 
-1. **Aflojar a medias:** 0 → 0,5 durante 10 segundos → 0,3 durante 10 segundos → 0. Espera en 0 hasta que
-   la tubería deje de subir.
-2. **Más allá de «Suppression»:** vuelve a 40 mph. 0 → 0,75 durante 10 segundos → **0,9** durante 10 segundos → 0.
-   Espera otra vez a que cargue.
-3. Para el tren con 0,5 y corta la captura.
+**Qué se comprueba**, en `$plugins\NexusLab_diag.txt` (queda también en la captura, eventos `diag`):
 
-Zonas de la palanca: 0–0,16 suelta · 0,17–0,72 gradual · 0,73–0,83 «Suppression» · 0,84–0,95
-«ContinuousService» · desde 0,96, emergencia.
+| Qué sale | Qué significa |
+| --- | --- |
+| Líneas con `jugador:1` y `llave:0` (o un fallo, `llave_ok:0`) | Era la llave: hay que elegir el vehículo que escribe de otra forma |
+| Solo líneas con `jugador:0` | El juego no trata a esa loco como la del jugador |
+| No existe el fichero | No es la llave: el juego no llama a `getdata()` o no deja escribir |
+| La consola da ciclos | Esta vez la llave ha llegado: comparar con la captura de la prueba 3 |
 
-**Qué se comprueba:** si en el paso 2 el cilindro cae al pasar de 0,75 a 0,9, como en el Acela. La
-respuesta vale en principio para los 21 vehículos con esa forma.
+**En las pruebas 4 y 5 hace falta el plugin**, porque la posición sale de él. Antes de mover el tren, la
+consola tiene que dar unos 10 ciclos/s. Si no, para y mira «Si algo falla».
 
 ## Prueba 4 — Parada buena del Acela
 
@@ -104,6 +101,7 @@ igual que dos (R-07).
 ```powershell
 powershell -ExecutionPolicy Bypass -File herramientas\lab_instalar.ps1 -Modo v4
 uv run python -m nexus5.lab.resumen datos\lab\<captura>.jsonl
+uv run python -m nexus5.lab.historia_freno datos\lab\<captura>.jsonl
 uv run python -m nexus5.lab.itinerario $acela --captura datos\lab\<captura>.jsonl
 uv run python -m nexus5.lab.itinerario $nieve --captura datos\lab\<captura>.jsonl
 ```
@@ -116,6 +114,8 @@ Los cambios de plugin valen al cargar un escenario nuevo. Las capturas quedan en
 
 - **No se crea `NexusLab_ciclo.txt`:** mira que la app del RailDriver esté abierta, y vuelve a cargar
   el escenario.
+- **«EL PLUGIN LLEVA … CALLADO»:** en pausa es normal. Con el juego en marcha, la captura sigue con la
+  DLL: vale para medir el freno, pero no da posición ni carteles.
 - **La palanca no responde:** repite `-Modo lab`, que borra las órdenes viejas de V4.
 - **El Acela o la P42DC no frenan:** palanca a 0, espera a que suba la tubería y frena de nuevo. Si no
   hay sitio, emergencia.

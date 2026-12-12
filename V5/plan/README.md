@@ -1,10 +1,9 @@
 # Planificación de Nexus V5
 
-Esta carpeta es el punto de partida para **diseñar desde cero** la próxima base del proyecto, sin
-escribir código todavía. Aquí se debate, se investiga y se decide; el código llegará cuando el plan
-esté aprobado. Sigue el mismo método que funcionó en TSW6 V3 (`C:\Users\doski\TSW6\V3\plan\`).
+Esta carpeta es el punto de partida para **diseñar desde cero** la próxima base del proyecto. Aquí se
+debate, se investiga y se decide. De momento solo hay código de laboratorio. Sigue el mismo método que funcionó en TSW6 V3 (`C:\Users\doski\TSW6\V3\plan\`).
 
-> Estado: **borrador para debate** (creado 2026-12-11). Nada está decidido salvo lo que figure como
+> Estado: **Fase L en curso** (Fase 0 cerrada el 2026-12-11). Nada está decidido salvo lo que figure como
 > `Aceptada` en [decisiones/](decisiones/).
 >
 > **Dónde vive:** carpeta `V5/` de este repo (PREGUNTAS § D.1). Las rutas `src/`, `docs/`, `plugin/`
@@ -22,7 +21,8 @@ esté aprobado. Sigue el mismo método que funcionó en TSW6 V3 (`C:\Users\doski
 | [documentacion/](documentacion/) | Qué documentación tendrá V5 y qué se migra de `docs/` | Al cerrar la arquitectura |
 | [PLAN_DE_TRABAJO.md](PLAN_DE_TRABAJO.md) | Fases, entregables y criterios de salida | Al aprobar cada fase |
 | [deuda.md](deuda.md) | Atajos pendientes de arreglar | Al crear o pagar una deuda |
-| [SESIONES.md](SESIONES.md) | Bitácora: qué se hizo y por dónde seguir | Al cerrar cada sesión |
+| [SESIONES.md](SESIONES.md) | Bitácora: qué se hizo y por dónde seguir. Las antiguas, en [sesiones/](sesiones/) | Al cerrar cada sesión |
+| [GUION_SESION_JUEGO.md](GUION_SESION_JUEGO.md) | Las próximas pruebas con juego, paso a paso | Al preparar o hacer una prueba |
 
 ## Principios de partida (propuestos, a debatir)
 
