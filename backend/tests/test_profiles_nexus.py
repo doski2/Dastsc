@@ -108,6 +108,17 @@ class TestNexusProfiles(unittest.TestCase):
         self.assertIn("OFF", [n["label"] for n in resolved["specs"]["notches_throttle_brake"]])
         self.assertNotIn("S7", brake_labels)
 
+    def test_acela_service_notches_stop_at_40(self):
+        """0.8 es «Handle Off» (no frena) y pasar de 0.4 a 0.6 suelta el freno (V5, R-07)."""
+        base = self.manager.get_by_id("acelaexpressexpert")
+        assert base is not None
+        service = [
+            n["value"]
+            for n in base["specs"]["notches_throttle_brake"]
+            if -0.99 < n["value"] < 0
+        ]
+        self.assertEqual(sorted(service), [-0.4, -0.2])
+
     def test_class350_inherits_high_speed_not_icet_notches(self):
         base = self.manager.get_by_id("class350_expert_wcml")
         self.assertIsNotNone(base)

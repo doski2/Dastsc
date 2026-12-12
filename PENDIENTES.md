@@ -13,7 +13,7 @@ simulador.
 
 | Suite | Resultado |
 | --- | --- |
-| `backend` (unittest) | 213 OK (`npm run test:backend`; también con `-W error::DeprecationWarning`) |
+| `backend` (unittest) | 214 OK (`npm run test:backend`; también con `-W error::DeprecationWarning`) |
 | `nexus-agent` (vitest 5) | 102 OK |
 | `nexus-kernel` (vitest 5) | 48 OK |
 | `Dastsc-V4` (vitest 5 + jsdom) | 34 OK (`npm run test:v4`) |
@@ -54,6 +54,16 @@ simulador.
       no está (2026-12-11), pero falta saber por qué se quedó.
 - [ ] **`brake_events.json` no guarda nada desde el 2026-08-17.** El aprendizaje solo se activa
       con `isFullTrainProfile` (`useAgent.ts:119`); ver si es eso u otra cosa.
+
+### Freno del Acela (2026-12-12, medido con NexusLab; V5 R-07)
+
+- [x] **Perfil:** fuera las muescas 60 % y 80 %. 0,8 es «Handle Off» (ni frena ni recarga) y pasar de
+      0,4 a 0,6 sube la tubería y suelta el freno. AUTO podía elegir 80 %, y 60 % era su muesca moderada.
+- [ ] Probar AUTO con el Acela en el simulador: solo debe mandar 20 % y 40 %.
+- [ ] Sin tocar: bajar de 40 % a 20 % también suelta el freno del todo hasta recargar en 0. Ver si
+      AUTO lo hace.
+- [ ] Sin tocar: el plan cuenta el 99 % (emergencia) como muesca de servicio, pero luego no lo
+      manda. Y el asistente de captura sigue pidiendo 60 % y 80 % en este tren.
 
 ### A tener en cuenta
 
