@@ -12,7 +12,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from nexus5.lab.contrato import leer_pares
+from nexus5.adaptadores.juego.pares import leer_pares
 from nexus5.via.geometria import Anden, Punto2
 from nexus5.via.itinerario import EN_MARCHA_MS, PARADO_MS
 from nexus5.via.posicion import Seguidor, SeguidorTile

@@ -1,0 +1,14 @@
+contrato:5.0
+sesion:1797099520-15067-323219_64019;Dest=6
+gen:1
+cada:5
+carteles:8
+senales:4
+leer:ThrottleAndBrake
+leer:TrainBrakeControl
+leer:Driver Blind 
+escribir:-0.75/0/ThrottleAndBrake
+servicio:2G10
+parada:Chester Road Platform 2
+parada:Erdington Platform 2
+fin:1

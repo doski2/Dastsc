@@ -13,11 +13,12 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
 **Siguiente paso, sin juego (Fase 2,** [PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)**):**
-1. Plugin `plugin/NexusV5.lua` con el contrato 5.0, su lector en `adaptadores/juego/` y los tests con `lupa`.
-2. Esquemas y `config/` (estructura § 3 y § 8).
-3. Arnés de V4: normalizador de sus logs, línea base y episodios.
-4. Situar sin estado dentro: `BuscadorDeTesela` y `SeguidorDeItinerario` (arquitectura § 3.2).
-5. Con juego: humo del plugin (30 s de ciclos y una orden que **mueva** una palanca).
+1. Esquemas y `config/` (estructura § 3 y § 8).
+2. Arnés de V4: normalizador de sus logs, línea base y episodios.
+3. Situar sin estado dentro: `BuscadorDeTesela` y `SeguidorDeItinerario` (arquitectura § 3.2).
+4. **Con juego, 5 minutos (cierra la parte del plugin):** con la 323 parada en cabina. Antes de cargar el escenario,
+   `lab_instalar.ps1 -Modo v5`; ya en cabina, `python -m nexus5.herramientas.humo class323 --mover --cabina`. Al
+   acabar, `-Modo v4`.
 
 **Mientras el usuario juega:** los logs de V4 no sirven para esto (no guardan posición ni tubería). Hace
 falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
@@ -35,6 +36,14 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-12 (22) — Fase 2: el plugin de V5
+
+- `plugin/NexusV5.lua` y su lado de Python (`adaptadores/juego/contrato.py` y `enlace.py`), con el contrato 5.0. El tipo
+  `Lectura` estrena `nucleo/`.
+- Los mismos ficheros de ejemplo (`tests/fixtures/contrato/`) prueban los dos lados: 148 tests.
+- Un fallo cazado por los tests: un tirón del juego de más de 1 s se tomaba por un cambio de cabina.
+- `lab_instalar.ps1 -Modo v5` y la prueba de humo, listos. **En el juego sigue puesto V4:** no se ha instalado nada.
 
 ## 2026-12-12 (21) — Fase 2: el código, en sus capas
 

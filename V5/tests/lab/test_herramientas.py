@@ -13,8 +13,8 @@ import pytest
 
 from nexus5.adaptadores.juego import rutas
 from nexus5.adaptadores.juego.escenario import leer_servicio
+from nexus5.adaptadores.juego.pares import leer_pares
 from nexus5.lab.captura import capturar
-from nexus5.lab.contrato import leer_pares
 from nexus5.lab.escenario import con_posiciones
 from nexus5.lab.frenadas_v4 import agrupar, es_prueba
 from nexus5.lab.orden import mandar, parsear_mandos

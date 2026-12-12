@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  Instala o quita el plugin de laboratorio de Nexus V5 (NexusLab) en RailWorks\plugins.
+  Pone en RailWorks\plugins el plugin de laboratorio (NexusLab), el de V5 (NexusV5) o el de V4.
 
 .DESCRIPTION
   Modos:
@@ -8,6 +8,7 @@
     lab      Pone NexusLab.lua como Railworks_GetData_Script.lua (el nombre que carga el juego
              con V4). Guarda antes el que hubiera en V5\datos\plugin_respaldo\. V4 deja de
              recibir telemetría hasta volver con -Modo v4.
+    v5       Igual que lab, pero con NexusV5.lua, el plugin de producción de V5.
     v4       Vuelve a poner el Lua de V4 del repo (lua\Railworks_GetData_Script.lua).
     aparte   Prueba de R-02: copia NexusLab.lua como plugins\NexusLab.lua sin tocar el de V4.
              Si aparece plugins\NexusLab_ciclo.txt, el juego carga cualquier .lua de plugins.
@@ -22,7 +23,7 @@
 #>
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('estado', 'lab', 'v4', 'aparte', 'quitar')]
+    [ValidateSet('estado', 'lab', 'v5', 'v4', 'aparte', 'quitar')]
     [string]$Modo,
     [string]$RailWorks = $(if ($env:NEXUS_RAILWORKS_DIR) { $env:NEXUS_RAILWORKS_DIR } else { 'C:\Program Files (x86)\Steam\steamapps\common\RailWorks' })
 )
@@ -35,6 +36,7 @@ $Luac = Join-Path $RailWorks 'luac.exe'
 $Destino = Join-Path $Plugins 'Railworks_GetData_Script.lua'
 $Aparte = Join-Path $Plugins 'NexusLab.lua'
 $Lab = Join-Path $V5 'plugin\lab\NexusLab.lua'
+$Prod = Join-Path $V5 'plugin\NexusV5.lua'
 $LuaV4 = Join-Path $Repo 'lua\Railworks_GetData_Script.lua'
 $Respaldo = Join-Path $V5 'datos\plugin_respaldo'
 
@@ -58,22 +60,35 @@ function Clear-OrdenesV4 {
 
 function Clear-Lab {
     Get-ChildItem $Plugins -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -like 'NexusLab_*' -or $_.Name -like 'NexusSonda_*' } | ForEach-Object {
+        Where-Object { $_.Name -like 'NexusLab_*' -or $_.Name -like 'NexusSonda_*' -or $_.Name -like 'NexusV5_*' } | ForEach-Object {
         Remove-Item $_.FullName -Force
         Write-Output "Borrado $($_.Name)"
     }
 }
 
+function Install-Plugin([string]$Origen) {
+    Test-Lua $Origen
+    if ((Test-Path $Destino) -and ((Get-Huella $Destino) -ne (Get-Huella $Origen))) {
+        New-Item -ItemType Directory -Force $Respaldo | Out-Null
+        $copia = Join-Path $Respaldo ("Railworks_GetData_Script_{0:yyyyMMddTHHmmss}.lua" -f (Get-Date))
+        Copy-Item $Destino $copia
+        Write-Output "Respaldo del plugin anterior: $copia"
+    }
+    Clear-OrdenesV4
+    Copy-Item $Origen $Destino -Force
+}
+
 function Show-Estado {
     $h = Get-Huella $Destino
-    $quien = 'otro (ni V4 del repo ni el lab)'
+    $quien = 'otro (ni V4, ni el lab, ni V5 del repo)'
     if ($h -eq '') { $quien = 'ninguno' }
     elseif ($h -eq (Get-Huella $Lab)) { $quien = 'LAB (NexusLab)' }
+    elseif ($h -eq (Get-Huella $Prod)) { $quien = 'V5 (NexusV5)' }
     elseif ($h -eq (Get-Huella $LuaV4)) { $quien = 'V4 (lua\ del repo)' }
     Write-Output "Railworks_GetData_Script.lua: $quien"
     if (Test-Path $Aparte) { Write-Output 'plugins\NexusLab.lua: presente (modo aparte)' }
     Get-ChildItem $Plugins -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -like 'NexusLab_*' -or $_.Name -like 'NexusSonda_*' -or $_.Name -in 'SendCommand.txt', 'NexusApplyCommands.flag', 'GetData.txt', 'GetData_Error.txt' } |
+        Where-Object { $_.Name -like 'NexusLab_*' -or $_.Name -like 'NexusSonda_*' -or $_.Name -like 'NexusV5_*' -or $_.Name -in 'SendCommand.txt', 'NexusApplyCommands.flag', 'GetData.txt', 'GetData_Error.txt' } |
         ForEach-Object { Write-Output ("  {0,-28} {1:yyyy-MM-dd HH:mm:ss}" -f $_.Name, $_.LastWriteTime) }
     if (Get-Process -Name 'RailWorks*' -ErrorAction SilentlyContinue) {
         Write-Output 'El juego está abierto: los cambios valen al cargar un escenario nuevo.'
@@ -85,16 +100,13 @@ if (-not (Test-Path $Plugins)) { throw "No existe $Plugins (usa -RailWorks o NEX
 switch ($Modo) {
     'estado' { Show-Estado }
     'lab' {
-        Test-Lua $Lab
-        if ((Test-Path $Destino) -and ((Get-Huella $Destino) -ne (Get-Huella $Lab))) {
-            New-Item -ItemType Directory -Force $Respaldo | Out-Null
-            $copia = Join-Path $Respaldo ("Railworks_GetData_Script_{0:yyyyMMddTHHmmss}.lua" -f (Get-Date))
-            Copy-Item $Destino $copia
-            Write-Output "Respaldo del plugin anterior: $copia"
-        }
-        Clear-OrdenesV4
-        Copy-Item $Lab $Destino -Force
+        Install-Plugin $Lab
         Write-Output 'Instalado NexusLab. Carga un escenario y entra en cabina; luego: python -m nexus5.lab.captura'
+        Show-Estado
+    }
+    'v5' {
+        Install-Plugin $Prod
+        Write-Output 'Instalado NexusV5. Carga un escenario y entra en cabina; luego: python -m nexus5.herramientas.humo <tren>'
         Show-Estado
     }
     'v4' {

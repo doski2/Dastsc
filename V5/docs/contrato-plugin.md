@@ -64,7 +64,7 @@ El juego ejecuta una copia del plugin por vehículo (J23). Solo trabaja la que t
 (`GetIsEngineWithKey() == 1`); las demás callan.
 
 ```text
-contrato:5.0|build:20261215a|sesion:1797099520-15067-2022|rv:2022|config:0|rechazo:|fin:1
+contrato:5.0|build:20261215a|sesion:1797099520-15067-2022|rv:2022|config:0|rechazo:|rechazo_gen:0|fin:1
 ```
 
 - `sesion` identifica esta carga del escenario y este vehículo: `os.time()`, milésimas de `os.clock()` y
@@ -72,7 +72,9 @@ contrato:5.0|build:20261215a|sesion:1797099520-15067-2022|rv:2022|config:0|recha
 - **Una sesión nueva lo reinicia todo:** Python vuelve a reconocer el tren, la formación y el escenario, y manda
   otra configuración. Pasa al cargar un escenario y, como cada vehículo tiene su copia, también al cambiar
   de cabina (INFERENCE: sin probar en el juego).
-- `config` es la última generación aceptada (0 = ninguna), y `rechazo`, por qué no se aceptó la última.
+- `config` es la última generación aceptada (0 = ninguna); `rechazo`, por qué no se aceptó la última que
+  llegó, y `rechazo_gen`, cuál era. Al cargar es normal `rechazo:sesion`: el fichero de la vez anterior.
+- Si el vehículo pierde la llave más de 1 s y la recupera (vuelta a la primera cabina), empieza otra sesión.
 
 **Sin configuración,** el plugin da solo los datos comunes del § 6.1 y no acepta órdenes. Con eso Python ya sabe
 que está vivo y puede reconocer el escenario (hora de inicio y número de vehículo, R-09).
@@ -144,12 +146,13 @@ Una línea, unos 3 000 caracteres como mucho (FACT: 2 949 de mediana en el labor
 | --- | --- |
 | `l<i>_t`, `l<i>_v`, `l<i>_d` | Cartel *i*: tipo (1 vía, 2 cartel, 3 señal), m/s y metros |
 | `s<i>_r`, `s<i>_e`, `s<i>_p`, `s<i>_d` | Señal *i*: resultado, estado básico, estado «pro» y metros |
-| `en_paradas` | Números de las paradas de la configuración en cuya zona está el tren (`3`, o vacío) |
+| `en_paradas` | Números de las paradas de la configuración en cuya zona está el tren (`3`, `3/7` o vacío) |
 | `c_<mando>` | Valor de cada mando de `leer`, leído **después** de aplicar la orden |
 | `orden_*` | Cómo va la última orden (§ 7.3) |
 
 - Un dato que el juego no da sale como `nil`, y uno que falla, como `x`. Nunca como 0.
 - «Sin límite» es un número enorme (3,4·10³⁸, J25). Python lo convierte en «no hay» al leerlo.
+- La lista de carteles y la de señales acaban donde no hay más: no sale una entrada vacía.
 - El plugin **no** quita carteles repetidos ni elige el más restrictivo: eso es decidir.
 - Se quita lo que el laboratorio probó y no sirve: `GetNextStation` (J9) y `getFarPosition` (J10).
 
@@ -241,6 +244,10 @@ Reglas del Lua: 5.0 (sin `%`, `#` ni `string.gmatch`), todo dentro de `pcall`, y
 
 **Humo en el juego,** para cerrar la Fase 2: saludo, 30 s de ciclos, una orden que **mueva de verdad** el freno con
 el tren parado, una orden fuera de rango rechazada y un cambio de cabina.
+
+**Hecho el 2026-12-12,** sin probar aún en el juego: el plugin (`build` `20261212a`), los dos lados con sus tests y la
+prueba de humo, `python -m nexus5.herramientas.humo <tren> --mover --cabina`. Al programarlo se añadió `rechazo_gen` y
+se precisó cómo acaban las listas y qué pasa al recuperar la llave.
 
 ## 11. Dudas contestadas
 

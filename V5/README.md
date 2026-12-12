@@ -28,12 +28,19 @@ uv run pytest -q
 uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject.toml ; uv run lint-imports
 ```
 
+## Plugin de producción (Fase 2)
+
+| Pieza | Qué hace |
+|---|---|
+| [plugin/NexusV5.lua](plugin/NexusV5.lua) | Lee el tren y aplica las órdenes de Python ([contrato 5.0](docs/contrato-plugin.md)). Se instala con `lab_instalar.ps1 -Modo v5`. |
+| `python -m nexus5.herramientas.humo <tren> [--mover] [--cabina]` | Prueba corta en el juego: ciclos, configuración, mover el freno con el tren parado y cambio de cabina. |
+
 ## Laboratorio (Fase L)
 
 | Pieza | Qué hace |
 |---|---|
 | [plugin/lab/NexusLab.lua](plugin/lab/NexusLab.lua) | Plugin de lab (Lua 5.0, contrato `lab-1`). Escribe `plugins\NexusLab_ciclo.txt` cada N frames y aplica órdenes con `seq`, sesión y caducidad, con eco. |
-| [herramientas/lab_instalar.ps1](herramientas/lab_instalar.ps1) | Instala o quita el plugin. Modos: `estado`, `lab` (sustituye al de V4 y guarda copia), `v4` (vuelve a V4), `aparte` (prueba si el juego carga otro `.lua`) y `quitar`. |
+| [herramientas/lab_instalar.ps1](herramientas/lab_instalar.ps1) | Instala o quita el plugin. Modos: `estado`, `lab` y `v5` (sustituyen al de V4 y guardan copia), `v4` (vuelve a V4), `aparte` (prueba si el juego carga otro `.lua`) y `quitar`. |
 | `python -m nexus5.lab.captura` | Guarda cada ciclo (y saludo, errores, config) en `datos/lab/<fecha>.jsonl`. Si el plugin calla, avisa y graba los mandos por la DLL. |
 | `python -m nexus5.lab.panel` | Panel de solo lectura en <http://127.0.0.1:8766>, con tablas y series de 120 s. |
 | `python -m nexus5.lab.resumen <captura>` | Métricas para R-01, R-02, R-04 y R-06. |

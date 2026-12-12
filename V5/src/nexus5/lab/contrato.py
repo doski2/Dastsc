@@ -16,21 +16,13 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from nexus5.adaptadores.juego.pares import ENTERO_EXACTO_LUA, leer_pares
+
 CONTRATO = "lab-1"
 """Versión del contrato que entiende este módulo."""
 
 Valor = float | str
 """Un valor del ciclo: número si se puede leer como tal, texto si no."""
-
-
-def leer_pares(linea: str) -> dict[str, str]:
-    """Separa una línea `a:1|b:x:y` en `{"a": "1", "b": "x:y"}`. Ignora trozos sin `:`."""
-    pares: dict[str, str] = {}
-    for trozo in linea.replace("\r", "").replace("\n", "|").split("|"):
-        clave, sep, valor = trozo.partition(":")
-        if sep and clave:
-            pares[clave] = valor
-    return pares
 
 
 def a_valor(texto: str) -> Valor:
@@ -154,11 +146,6 @@ def linea_config(config: Config) -> str:
         f"cada:{config.cada}|escritura:{config.escritura}|carteles:{config.carteles}"
         f"|senales:{config.senales}|mandos:{1 if config.mandos else 0}"
     )
-
-
-ENTERO_EXACTO_LUA = 2**24
-"""El Lua del juego guarda los números en float de 32 bits (2026-12-12: una orden con seq
-1031966337 volvió como 1031966336). Los enteros solo son exactos por debajo de 2**24."""
 
 
 def linea_orden(seq: int, sesion: str, caduca: float, mandos: Mapping[str, float]) -> str:

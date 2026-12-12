@@ -47,7 +47,7 @@ V5/
     usuario.toml            preferencias del usuario                              F3
   plugin/
     lab/NexusLab.lua        laboratorio                                           hoy
-    NexusV5.lua             producción: lee y aplica órdenes                      F2
+    NexusV5.lua             producción: lee y aplica órdenes                      hoy
   herramientas/             scripts de PowerShell: poner y quitar plugins         hoy
   trenes/<id>/              un tren (§ 3)                                         hoy (class323)
   rutas/<id>/               ajustes de una ruta, solo si hacen falta (§ 4)        cuando haya uno

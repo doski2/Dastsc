@@ -56,9 +56,15 @@ venvPath = "."
 venv = ".venv"
 
 # ---------------------------------------------------------------- capas
-# docs/estructura.md § 7. `nucleo`, `politicas` y `mando` se añaden al crearlos (Fase 3).
+# docs/estructura.md § 7. `politicas` y `mando` se añaden al crearlos (Fase 3).
 [tool.importlinter]
 root_package = "nexus5"
+
+[[tool.importlinter.contracts]]
+name = "El núcleo no sabe de trenes, del juego ni del disco"
+type = "forbidden"
+source_modules = ["nexus5.nucleo"]
+forbidden_modules = ["nexus5.adaptadores", "nexus5.herramientas", "nexus5.lab"]
 
 [[tool.importlinter.contracts]]
 name = "La vía son cuentas: no usa nada más del paquete"
