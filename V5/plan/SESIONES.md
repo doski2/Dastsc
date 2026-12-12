@@ -13,9 +13,8 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
 **Siguiente paso, sin juego (Fase 2,** [PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)**):**
-1. Esquemas y `config/` (estructura § 3 y § 8).
-2. Arnés de V4: normalizador de sus logs, línea base y episodios.
-3. Situar sin estado dentro: `BuscadorDeTesela` y `SeguidorDeItinerario` (arquitectura § 3.2).
+1. Arnés de V4: normalizador de sus logs, línea base y episodios.
+2. Situar sin estado dentro: `BuscadorDeTesela` y `SeguidorDeItinerario` (arquitectura § 3.2).
 
 **Mientras el usuario juega:** los logs de V4 no sirven para esto (no guardan posición ni tubería). Hace
 falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
@@ -33,6 +32,22 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-12 (23) — Configuración por capas (sin juego)
+
+- `esquemas/` (nueve esquemas y `claves.json`), `src/nexus5/config/` y `config/usuario.toml`. Adaptado de
+  TSW6 V3; lo propio de V5 son los ajustes a mano sobre lo generado y los niveles «mira» y «manda».
+- La 323 pasa a `/1` con familia `curva`, y `ajustes.json` pone el centro a punta (12 m, J30) y cómo se nota
+  que frena sola (R-08). Está en «mira»: solo le falta `fisica.json` (Fase 3).
+- **Comprobado con los 649 vehículos con cabina:** salen las mismas familias que en R-07 (516 · 42 · 61 · 30)
+  y cargan 647. Los otros dos son versiones del BR 261 Gravita: el mínimo de su palanca (−1) no es una
+  muesca. Hará falta un ajuste si algún día se usa.
+- Un JSON con una clave repetida o con `NaN` es un error: los dos pasarían el esquema sin decir nada.
+- `por_medir` ya no pide el signo del gradiente: lo da la altura (J33).
+- `humo` usa el mismo cargador. 177 tests.
+- **Deuda D5 pagada.** La CI del push anterior (`be885da`), en verde.
+- Dato del humo: los centros de las dos cabinas de la 323 doble (144,2 m) están a 117,9 m, así que la punta
+  queda como mucho a 13,2 m de cada uno. Cuadra con los 12 m de J30 (INFERENCE: con la vía recta).
 
 ## 2026-12-12 (22) — Fase 2: el plugin de V5
 

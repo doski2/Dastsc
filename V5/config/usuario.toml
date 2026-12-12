@@ -1,0 +1,9 @@
+# Preferencias. Se leen al empezar una sesión; lo que no esté aquí usa el valor de
+# src/nexus5/config/defecto.py. Lo que se puede poner: esquemas/usuario.v1.json.
+esquema = "nexus5-usuario/1"
+
+[frenado]
+margen_parada_m = 5.0      # la punta, a 5 m del final del andén (0004)
+
+[panel]
+puerto = 8767

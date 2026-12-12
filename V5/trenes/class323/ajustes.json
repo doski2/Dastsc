@@ -1,0 +1,19 @@
+{
+  "esquema": "nexus5-ajustes/1",
+  "ajustes": [
+    {
+      "clave": "tren.parada.centro_a_punta_m",
+      "valor": 12.0,
+      "motivo": "del centro del primer vehículo a la punta: 9,9–14,0 m en cinco andenes y 11,1–12,7 m por la zona de paso",
+      "fuente": "R-01, J30"
+    },
+    {
+      "clave": "tren.seguridad",
+      "valor": [
+        { "sistema": "freno del tren", "interno_mayor_que_palanca": "TrainBrakeControl" }
+      ],
+      "motivo": "si el tren frena por su cuenta, el mando interno pide más que la palanca; hace falta verlo 3 ciclos seguidos",
+      "fuente": "R-08"
+    }
+  ]
+}

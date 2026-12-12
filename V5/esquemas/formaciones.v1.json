@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus5-formaciones/1",
+  "title": "trenes/<id>/formaciones.json: qué cambia con cada formación (§ 3.5)",
+  "type": "object",
+  "required": [
+    "esquema",
+    "formaciones"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": {}
+  },
+  "properties": {
+    "esquema": {
+      "const": "nexus5-formaciones/1"
+    },
+    "formaciones": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z_][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "longitud_m"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^_": {}
+        },
+        "properties": {
+          "longitud_m": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "masa_t": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "fisica": {
+            "type": "object",
+            "required": [],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^_": {}
+            },
+            "properties": {
+              "factor_freno": {
+                "type": "number",
+                "minimum": 0.2,
+                "maximum": 2
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

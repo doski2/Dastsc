@@ -1,0 +1,78 @@
+{
+  "esquema": "nexus5-claves/1",
+  "_doc": "Qué capas pueden definir cada clave. Manda el prefijo más largo; una clave que no encaja con ninguno es un error. Los valores por defecto del código siempre pueden.",
+  "claves": {
+    "sesion": {
+      "capas": [
+        "sesion"
+      ],
+      "doc": "lo leído al empezar: longitud, masa, servicio"
+    },
+    "tren": {
+      "capas": [
+        "tren"
+      ],
+      "doc": "tren.json con sus ajustes"
+    },
+    "campos": {
+      "capas": [
+        "tren"
+      ],
+      "doc": "campos.json con sus ajustes"
+    },
+    "muescas": {
+      "capas": [
+        "tren"
+      ],
+      "doc": "muescas.json con sus ajustes"
+    },
+    "fisica": {
+      "capas": [
+        "tren"
+      ],
+      "doc": "fisica.json: una preferencia no puede pisar la física"
+    },
+    "fisica.factor_freno": {
+      "capas": [
+        "formacion"
+      ],
+      "doc": "cuánto frena esta formación respecto a fisica.json"
+    },
+    "ruta": {
+      "capas": [
+        "ruta"
+      ],
+      "doc": "ruta.json"
+    },
+    "frenado.margen_parada_m": {
+      "capas": [
+        "usuario"
+      ],
+      "doc": "la punta, a estos metros del final del andén (0004)"
+    },
+    "frenado.margen_senal_m": {
+      "capas": [
+        "usuario"
+      ],
+      "doc": "parar a estos metros de una señal en rojo (0007)"
+    },
+    "frenado.exceso_limite_ms": {
+      "capas": [
+        "usuario"
+      ],
+      "doc": "cuánto se pasa del límite antes de frenar"
+    },
+    "frenado.decel_inicio_ms2": {
+      "capas": [
+        "usuario"
+      ],
+      "doc": "se empieza a frenar cuando hace falta esto"
+    },
+    "panel.puerto": {
+      "capas": [
+        "usuario"
+      ],
+      "doc": "puerto de la página local"
+    }
+  }
+}

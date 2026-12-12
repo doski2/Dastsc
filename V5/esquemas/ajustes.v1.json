@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus5-ajustes/1",
+  "title": "trenes/<id>/ajustes.json: lo que los ficheros del juego no dicen. A mano (§ 3.2)",
+  "type": "object",
+  "required": [
+    "esquema",
+    "ajustes"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": {}
+  },
+  "properties": {
+    "esquema": {
+      "const": "nexus5-ajustes/1"
+    },
+    "ajustes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "clave",
+          "valor",
+          "motivo",
+          "fuente"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^_": {}
+        },
+        "properties": {
+          "clave": {
+            "type": "string",
+            "pattern": "^(tren|campos|muescas)\\..+"
+          },
+          "valor": {},
+          "motivo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fuente": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

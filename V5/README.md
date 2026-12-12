@@ -35,6 +35,15 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 | [plugin/NexusV5.lua](plugin/NexusV5.lua) | Lee el tren y aplica las órdenes de Python ([contrato 5.0](docs/contrato-plugin.md)). Se instala con `lab_instalar.ps1 -Modo v5`. |
 | `python -m nexus5.herramientas.humo <tren> [--mover] [--cabina]` | Prueba corta en el juego: ciclos, configuración, mover el freno con el tren parado y cambio de cabina. |
 
+## Configuración (Fase 2)
+
+| Fichero | Qué es |
+|---|---|
+| [config/usuario.toml](config/usuario.toml) | Las preferencias. Se leen al empezar una sesión. |
+| [trenes/class323/](trenes/class323/) | Un tren: tres ficheros generados y `ajustes.json`, el único que se escribe a mano ([estructura § 3](docs/estructura.md#3-carpeta-de-un-tren-trenesid)). |
+| [esquemas/](esquemas/) | Qué vale en cada fichero, y `claves.json`: qué capa puede definir cada valor. |
+| [src/nexus5/config/](src/nexus5/config/) | Lo lee, lo comprueba y junta las capas. Si algo no vale, dice fichero, clave y motivo. |
+
 ## Laboratorio (Fase L)
 
 | Pieza | Qué hace |
@@ -51,7 +60,7 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 | `python -m nexus5.herramientas.blueprint <bin> [--muescas] [--seguir]` | Valores de un blueprint, y mandos con sus muescas (R-03). |
 | `python -m nexus5.herramientas.funciones <loco>` | Qué mando es la tracción y cuál el freno de servicio, y sus dudas. Con `--todas`, el resumen (R-03). |
 | `python -m nexus5.herramientas.frenos --todas` | Familia de freno de cada tren por los nombres de sus muescas (R-07). |
-| `python -m nexus5.herramientas.tren <loco> --id <id>` | Borrador de `trenes/<id>/` (`tren.json`, `campos.json`, `muescas.json`) y lo que falta por medir. `--ver` no escribe (R-03). |
+| `python -m nexus5.herramientas.tren <loco> --id <id>` | Genera `trenes/<id>/` (`tren.json`, `campos.json`, `muescas.json`) y lo que falta por medir. `--ver` no escribe (R-03). |
 | `python -m nexus5.lab.ensayo <escenario>` | Recorre el servicio en seco por la vía antes de jugar: caminos, andenes y tesela (R-01). |
 | `python -m nexus5.lab.frenadas_v4` | Resumen de `backend/data/brake_events.json` sin las frenadas de prueba (R-05, R-07). |
 

@@ -1,12 +1,13 @@
-"""Borrador del paquete de un tren desde los ficheros del juego (R-03).
+"""Genera el paquete de un tren desde los ficheros del juego (R-03, estructura.md § 3).
 
     python -m nexus5.herramientas.tren "Class 323 DMS" --id class323     # escribe trenes/class323/
     python -m nexus5.herramientas.tren "Class 323 DMS" --ver             # solo lo enseña
     python -m nexus5.herramientas.tren --todas                           # comprueba las 861
 
-Escribe tres ficheros en `V5/trenes/<id>/`, sin pisar los que haya (salvo con `--forzar`):
+Escribe tres ficheros en `V5/trenes/<id>/`, sin pisar los que haya (salvo con `--forzar`). No se
+tocan a mano: lo que digan mal se corrige en `ajustes.json`, que esta herramienta no toca.
 
-- `tren.json`: vehículos, mandos de tracción y freno (sentido, neutro, emergencia) y `por_medir`,
+- `tren.json`: vehículos, familia, mandos de tracción y freno (neutro, emergencia…) y `por_medir`,
   la lista de lo que los ficheros del juego no dicen.
 - `campos.json`: nombre genérico con unidad → de dónde sale (dato del plugin o mando del tren).
 - `muescas.json`: las muescas de los mandos de conducción, con su nombre y valor.
@@ -28,6 +29,9 @@ from pathlib import Path
 from typing import Any
 
 from nexus5.adaptadores.juego import rutas
+from nexus5.config.errores import ErrorDeConfig
+from nexus5.config.tren import ajustes_que_sobran, cargar_tren
+from nexus5.herramientas import frenos
 from nexus5.herramientas import mapa_teclas as mt
 from nexus5.herramientas.blueprint import Mando, mandos
 from nexus5.herramientas.fichas_app import FICHAS, blueprint_xml, leer_ficha
@@ -45,7 +49,7 @@ _DEL_PLUGIN = {
     "tiempo_s": "simt",
     "hora_s": "hora",
 }
-"""Datos que el plugin da en todos los trenes (contrato `lab-1`)."""
+"""Datos que el plugin da en todos los trenes (contrato 5.0)."""
 
 _DE_MANDOS: dict[str, tuple[tuple[str, float | None], ...]] = {
     "cilindro_pa": (
@@ -80,7 +84,6 @@ Son nombres habituales de TSC; si un tren usa otro, el campo no sale y queda en 
 _NECESARIOS = ("cilindro_pa",)
 
 _MEDIR_SIEMPRE = (
-    "signo del gradiente (R-04)",
     "distancia del centro del primer coche a la punta del tren (J30)",
     "frenada de cada muesca según la velocidad (R-07)",
 )
@@ -220,6 +223,18 @@ def _freno(mando: Mando, muescas: list[Muesca], f: Funciones, medir: list[str]) 
     return salida
 
 
+_FAMILIAS = {frenos.PROPORCIONAL: "curva", frenos.SUPPRESSION: "tuberia"}
+
+
+def familia_de(freno: Json | None, interno: Mando | None) -> str | None:
+    """Qué código frena este tren (R-07 § Familias): manda la palanca, y luego el mando interno."""
+    if freno is None:
+        return None
+    if freno.get("por_tiempo"):
+        return "por_tiempo"
+    return _FAMILIAS.get(frenos.clasificar(interno.muescas).familia) if interno else None
+
+
 def campos_de(nombres: dict[str, Mando], f: Funciones, medir: list[str]) -> Json:
     campos: Json = {campo: {"plugin": dato} for campo, dato in _DEL_PLUGIN.items()}
     if f.freno:
@@ -281,6 +296,10 @@ def paquete(lista: list[Mando], f: Funciones) -> dict[str, Json]:
     ):
         if nombre:
             tren["mandos"][papel] = {"control": nombre}
+    familia = familia_de(tren["mandos"].get("freno"), nombres.get(frenos.MANDO))
+    if familia is None:
+        medir.append("familia de freno sin reconocer (R-07)")
+    tren = {"familia": familia} | tren
     campos = campos_de(nombres, f, medir)
     tren["por_medir"] = list(dict.fromkeys([*medir, *_MEDIR_SIEMPRE]))
     return {
@@ -326,8 +345,8 @@ def completar(grupo: list[Vehiculo], id_: str) -> dict[str, Json]:
     salida: dict[str, Json] = {}
     for tipo, contenido in grupo[0].ficheros.items():
         cabecera: Json = {
-            "esquema": f"nexus5-{tipo}/0",
-            "_doc": "Borrador generado con nexus5.herramientas.tren desde el blueprint (R-03).",
+            "esquema": f"nexus5-{tipo}/1",
+            "_doc": "Generado con nexus5.herramientas.tren. No editar: se corrige en ajustes.json.",
         }
         if tipo == "tren":
             cabecera |= {
@@ -414,6 +433,12 @@ def main(argv: list[str] | None = None) -> None:
         escribir(ficheros, carpeta, forzar=args.forzar)
     except FileExistsError as error:
         p.error(str(error))
+    try:
+        cargar_tren(id_)  # con los ajustes que ya tuviera
+        for clave in ajustes_que_sobran(carpeta):
+            print(f"El ajuste {clave} ya sobra: el fichero del juego dice lo mismo")
+    except ErrorDeConfig as error:
+        print(f"AVISO: no se puede cargar tal como está: {error}")
     print(f"Escrito {carpeta} ({len(grupos[0])} vehículos). Falta medir:")
     for motivo in ficheros["tren"]["por_medir"]:
         print(f"- {motivo}")

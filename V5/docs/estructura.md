@@ -42,9 +42,9 @@ V5/
     arquitectura.md           capas, una vuelta del bucle, tipos                  F1
     mantenimiento.md          qué se revisa y cuándo                              hoy
   plan/                     preguntas, ADR, investigaciones y bitácora            hoy
-  esquemas/                 JSON Schema de cada fichero de datos, y claves.json   F2
+  esquemas/                 JSON Schema de cada fichero de datos, y claves.json   hoy
   config/
-    usuario.toml            preferencias del usuario                              F3
+    usuario.toml            preferencias del usuario                              hoy
   plugin/
     lab/NexusLab.lua        laboratorio                                           hoy
     NexusV5.lua             producción: lee y aplica órdenes                      hoy
@@ -56,7 +56,7 @@ V5/
     politicas/                cartel, señal y andén                               F3
     mando/curva/              «quiero −0,8 m/s²» → posición de la palanca         F3
     via/                      red de vías, posición del tren y distancia          hoy
-    config/                   carga, valida y resuelve las capas                  F2
+    config/                   carga, valida y resuelve las capas                  hoy
     adaptadores/juego/        plugin, DLL y ficheros del juego (serz)             hoy
     adaptadores/ficheros/     logs de sesión y su lectura                         F2
     simulador/                tren simulado y batería de pruebas                  F3
@@ -78,10 +78,10 @@ El id es ASCII en minúsculas: `class323`, `acela`. Dentro hay dos clases de fic
 
 | Fichero | Qué es | Quién lo escribe | Hoy |
 | --- | --- | --- | --- |
-| `tren.json` | Vehículos que lo forman, mandos de tracción y freno, familia | **Generado** | borrador |
-| `campos.json` | Nombre genérico → dato del plugin o mando, con su factor a SI | **Generado** | borrador |
-| `muescas.json` | Muescas de cada palanca, con nombre y valor | **Generado** | borrador |
-| `ajustes.json` | Lo que los ficheros del juego no dicen o dicen mal | **A mano**, con el motivo | F2 |
+| `tren.json` | Vehículos que lo forman, mandos de tracción y freno, familia | **Generado** | hoy |
+| `campos.json` | Nombre genérico → dato del plugin o mando, con su factor a SI | **Generado** | hoy |
+| `muescas.json` | Muescas de cada palanca, con nombre y valor | **Generado** | hoy |
+| `ajustes.json` | Lo que los ficheros del juego no dicen o dicen mal | **A mano**, con el motivo | hoy |
 | `fisica.json` | Cuánto frena cada posición, tiempos y deriva | **Medido**, revisado a mano | F3 |
 | `formaciones.json` | Qué cambia con dos unidades, o con más coches | **Medido** | F3 |
 | `NOTAS.md` | Qué se sabe del tren y sus problemas | Claude y el usuario | F3 |
@@ -100,7 +100,7 @@ error de datos.
 
 ### 3.2 `tren.json` y `ajustes.json`
 
-`tren.json` (esquema `nexus5-tren/1`) es el borrador actual más la familia de mando:
+`tren.json` (esquema `nexus5-tren/1`):
 
 ```json
 {
@@ -133,6 +133,10 @@ error de datos.
 ```
 
 Si al regenerar un tren el fichero del juego ya da ese valor, la herramienta avisa de que el ajuste sobra.
+
+Al cargar también se comprueba que los ficheros cuadran entre sí: cada posición del freno existe en la
+palanca, y de suelto a servicio máximo y a emergencia siempre se frena más. Así el servicio máximo nunca
+puede ser la emergencia por error.
 
 ### 3.3 Familias de mando
 

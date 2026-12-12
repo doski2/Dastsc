@@ -112,6 +112,8 @@ Tren:
 - [ ] El tren tiene el script parcheado por la app.
 - [ ] `nexus5.herramientas.tren <loco> --id <id>`.
 - [ ] Comprobar que el plugin escribe con él (§ 3b).
+- [ ] Lo que falte o esté mal, en `ajustes.json`, con su motivo y su fuente. Los otros tres no se tocan.
+- [ ] `uv run pytest tests/config`: carga todos los trenes y dice fichero, clave y motivo si algo no vale.
 - [ ] Medir en el juego lo que salga en `por_medir`. El freno, con `nexus5.lab.historia_freno`.
 - [ ] Si el freno es «por tiempo», parar: necesita otra familia de mando (R-03).
 

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus5-muescas/1",
+  "title": "trenes/<id>/muescas.json: posiciones de cada palanca. Generado (§ 3)",
+  "type": "object",
+  "required": [
+    "esquema",
+    "mandos"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": {}
+  },
+  "properties": {
+    "esquema": {
+      "const": "nexus5-muescas/1"
+    },
+    "mandos": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "minimo",
+          "maximo",
+          "continuo",
+          "muescas"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^_": {}
+        },
+        "properties": {
+          "minimo": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "maximo": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "defecto": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "continuo": {
+            "type": "boolean",
+            "description": "la palanca se queda donde se deje"
+          },
+          "muescas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "valor",
+                "nombre"
+              ],
+              "additionalProperties": false,
+              "patternProperties": {
+                "^_": {}
+              },
+              "properties": {
+                "valor": {
+                  "type": "number"
+                },
+                "nombre": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

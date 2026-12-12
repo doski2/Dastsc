@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus5-campos/1",
+  "title": "trenes/<id>/campos.json: nombre genérico y de dónde sale. Generado (§ 3)",
+  "type": "object",
+  "required": [
+    "esquema",
+    "campos"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": {}
+  },
+  "properties": {
+    "esquema": {
+      "const": "nexus5-campos/1"
+    },
+    "campos": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "description": "lista cerrada: un nombre nuevo se añade aquí y vale para todos",
+      "properties": {
+        "velocidad_ms": {
+          "$ref": "#/$defs/campo"
+        },
+        "aceleracion_ms2": {
+          "$ref": "#/$defs/campo"
+        },
+        "gradiente": {
+          "$ref": "#/$defs/campo"
+        },
+        "masa_t": {
+          "$ref": "#/$defs/campo"
+        },
+        "longitud_m": {
+          "$ref": "#/$defs/campo"
+        },
+        "tiempo_s": {
+          "$ref": "#/$defs/campo"
+        },
+        "hora_s": {
+          "$ref": "#/$defs/campo"
+        },
+        "mando_freno": {
+          "$ref": "#/$defs/campo"
+        },
+        "mando_traccion": {
+          "$ref": "#/$defs/campo"
+        },
+        "cilindro_pa": {
+          "$ref": "#/$defs/campo"
+        },
+        "tuberia_pa": {
+          "$ref": "#/$defs/campo"
+        },
+        "deposito_pa": {
+          "$ref": "#/$defs/campo"
+        },
+        "velocimetro_ms": {
+          "$ref": "#/$defs/campo"
+        },
+        "amperios": {
+          "$ref": "#/$defs/campo"
+        },
+        "esfuerzo": {
+          "$ref": "#/$defs/campo"
+        },
+        "puertas_izquierda": {
+          "$ref": "#/$defs/campo"
+        },
+        "puertas_derecha": {
+          "$ref": "#/$defs/campo"
+        },
+        "aws_rearme": {
+          "$ref": "#/$defs/campo"
+        },
+        "aws_aviso": {
+          "$ref": "#/$defs/campo"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "campo": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "plugin"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^_": {}
+          },
+          "properties": {
+            "plugin": {
+              "type": "string",
+              "minLength": 1
+            },
+            "factor": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "mando"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^_": {}
+          },
+          "properties": {
+            "mando": {
+              "type": "string",
+              "minLength": 1
+            },
+            "factor": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

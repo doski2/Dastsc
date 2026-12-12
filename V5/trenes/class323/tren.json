@@ -1,6 +1,6 @@
 {
-  "esquema": "nexus5-tren/0",
-  "_doc": "Borrador generado con nexus5.herramientas.tren desde el blueprint (R-03).",
+  "esquema": "nexus5-tren/1",
+  "_doc": "Generado con nexus5.herramientas.tren. No editar: se corrige en ajustes.json.",
   "id": "class323",
   "nombre": "[CC] Class 323 DMS(A)",
   "vehiculos": [
@@ -21,6 +21,7 @@
       "blueprint": "assets\\DTG\\CrossCity\\RailVehicles\\Electric\\Class323\\Engine\\Class_323_DMSB_nd.bin"
     }
   ],
+  "familia": "curva",
   "mapa_de_teclas": "XC_Class323_Expert",
   "mandos": {
     "freno": {
@@ -41,7 +42,6 @@
     }
   },
   "por_medir": [
-    "signo del gradiente (R-04)",
     "distancia del centro del primer coche a la punta del tren (J30)",
     "frenada de cada muesca según la velocidad (R-07)"
   ]

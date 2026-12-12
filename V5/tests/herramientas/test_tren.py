@@ -16,6 +16,7 @@ from nexus5.herramientas.tren import (
     agrupar,
     completar,
     escribir,
+    familia_de,
     identificador,
     muescas_de,
     paquete,
@@ -47,11 +48,25 @@ def _freno(lista: list[Mando], f: Funciones) -> tuple[Json, list[str]]:
 
 
 def test_combinada_como_la_323() -> None:
-    freno, medir = _freno(
-        [COMBINADA, Mando("TrainBrakeCylinderPressureBAR", 0, 7, [])], F_COMBINADA
-    )
+    interno = Mando("TrainBrakeControl", 0, 1, [("Release", 0), ("GraduatedSelfLap", 0.1)])
+    cilindro = Mando("TrainBrakeCylinderPressureBAR", 0, 7, [])
+    freno, medir = _freno([COMBINADA, cilindro, interno], F_COMBINADA)
     assert (freno["suelto"], freno["servicio_maximo"], freno["emergencia"]) == (0, -0.75, -1)
-    assert len(medir) == 3  # solo lo que nunca dicen los ficheros
+    assert len(medir) == 2  # solo lo que nunca dicen los ficheros
+
+
+def test_familia_manda_la_palanca_y_luego_el_mando_interno() -> None:
+    def interno(*nombres: str) -> Mando:
+        return Mando("TrainBrakeControl", 0, 1, [(n, i / 10) for i, n in enumerate(nombres)])
+
+    proporcional = interno("Release", "GraduatedSelfLap")
+    assert familia_de({}, proporcional) == "curva"
+    assert familia_de({}, interno("Release", "Suppression", "Emergency")) == "tuberia"
+    assert familia_de({"por_tiempo": True}, proporcional) == "por_tiempo"
+    # La palanca va por posición y el mando interno por tiempo: no cuadran.
+    assert familia_de({}, interno("Release", "Hold", "Apply")) is None
+    assert familia_de({}, None) is None
+    assert familia_de(None, proporcional) is None
 
 
 def test_servicio_maximo_no_es_handle_off() -> None:

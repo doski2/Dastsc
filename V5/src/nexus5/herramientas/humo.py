@@ -19,12 +19,13 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
-from pathlib import Path
-from typing import Any, TextIO
+from typing import TextIO
 
 from nexus5.adaptadores.juego import rutas
 from nexus5.adaptadores.juego.contrato import Config, OrdenTexto, Rango, Saludo
 from nexus5.adaptadores.juego.enlace import Enlace, primer_seq
+from nexus5.config.errores import ErrorDeConfig
+from nexus5.config.tren import PaqueteTren, cargar_tren
 from nexus5.nucleo.lectura import Lectura
 
 PARADO_MS = 0.05
@@ -48,24 +49,19 @@ class TrenDePrueba:
     """Muescas que frenan sin ser emergencia, de menos a más freno."""
 
 
-def cargar_tren(carpeta: Path) -> TrenDePrueba:
-    def leer(nombre: str) -> dict[str, Any]:
-        return json.loads((carpeta / nombre).read_text(encoding="utf-8"))
-
-    freno = leer("tren.json")["mandos"]["freno"]
-    campos = leer("campos.json")["campos"]
-    control, suelto, servicio = freno["control"], freno["suelto"], freno["servicio_maximo"]
-    if suelto is None or servicio is None:
-        raise Fallo(f"{carpeta.name}: falta el freno suelto o el servicio máximo en tren.json")
+def tren_de_prueba(p: PaqueteTren) -> TrenDePrueba:
+    freno = p.freno
+    if freno is None or freno["suelto"] is None or freno["servicio_maximo"] is None:
+        raise Fallo(f"{p.id}: falta el freno suelto o el servicio máximo en tren.json")
+    suelto, servicio = freno["suelto"], freno["servicio_maximo"]
     bajo, alto = sorted((suelto, servicio))
-    muescas = [m["valor"] for m in leer("muescas.json")["mandos"][control]["muescas"]]
-    mandos = [control, *(c["mando"] for c in campos.values() if "mando" in c)]
+    muescas = [m["valor"] for m in p.muescas[freno["control"]]["muescas"]]
     return TrenDePrueba(
-        leer=tuple(dict.fromkeys(mandos)),
-        freno=control,
+        leer=p.mandos_que_leer(),
+        freno=freno["control"],
         suelto=suelto,
         servicio=servicio,
-        emergencia=freno.get("emergencia"),
+        emergencia=freno["emergencia"],
         muescas=tuple(
             sorted(
                 (m for m in muescas if bajo <= m <= alto and m != suelto),
@@ -236,7 +232,7 @@ def main(argv: list[str] | None = None) -> int:
     destino.parent.mkdir(parents=True, exist_ok=True)
     with destino.open("w", encoding="utf-8") as salida:
         try:
-            tren = cargar_tren(rutas.V5 / "trenes" / args.tren)
+            tren = tren_de_prueba(cargar_tren(args.tren))
             humo = Humo(Enlace(rutas.plugins()), tren, salida=salida)
             sesion = humo.configurar().sesion
             humo.medir()
@@ -244,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
                 humo.mover()
             if args.cabina:
                 humo.cabina(sesion)
-        except Fallo as fallo:
+        except (Fallo, ErrorDeConfig) as fallo:
             print(f"✘ {fallo}")
             return 1
     print(f"Todo bien. Ciclos en {destino}")

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus5-claves/1",
+  "title": "esquemas/claves.json: quién puede definir cada clave (§ 8)",
+  "type": "object",
+  "required": [
+    "esquema",
+    "claves"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": {}
+  },
+  "properties": {
+    "esquema": {
+      "const": "nexus5-claves/1"
+    },
+    "claves": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "capas",
+          "doc"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^_": {}
+        },
+        "properties": {
+          "capas": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "sesion",
+                "formacion",
+                "tren",
+                "ruta",
+                "usuario"
+              ]
+            }
+          },
+          "doc": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

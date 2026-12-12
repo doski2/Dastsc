@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus5-ruta/1",
+  "title": "rutas/<id>/ruta.json: correcciones medidas de una ruta (§ 4)",
+  "type": "object",
+  "required": [
+    "esquema",
+    "id",
+    "carpeta",
+    "nombre"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": {}
+  },
+  "properties": {
+    "esquema": {
+      "const": "nexus5-ruta/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "carpeta": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+    },
+    "nombre": {
+      "type": "string",
+      "minLength": 1
+    },
+    "andenes": {
+      "type": "object",
+      "description": "por el nombre del marcador en Tracks.bin",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "ajuste_parada_m",
+          "motivo"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^_": {}
+        },
+        "properties": {
+          "ajuste_parada_m": {
+            "type": "number",
+            "minimum": -50,
+            "maximum": 50
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

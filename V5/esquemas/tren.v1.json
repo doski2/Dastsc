@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus5-tren/1",
+  "title": "trenes/<id>/tren.json: vehículos, mandos y familia. Generado (estructura.md § 3.2)",
+  "type": "object",
+  "required": [
+    "esquema",
+    "id",
+    "nombre",
+    "familia",
+    "vehiculos",
+    "mandos"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": {}
+  },
+  "properties": {
+    "esquema": {
+      "const": "nexus5-tren/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "nombre": {
+      "type": "string",
+      "minLength": 1
+    },
+    "familia": {
+      "enum": [
+        "curva",
+        "tuberia",
+        "por_tiempo",
+        null
+      ],
+      "description": "null: no se reconoce y V5 solo mira"
+    },
+    "vehiculos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "nombre",
+          "blueprint"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^_": {}
+        },
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1
+          },
+          "blueprint": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "mapa_de_teclas": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mandos": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "freno": {
+          "type": "object",
+          "required": [
+            "control",
+            "sentido",
+            "suelto",
+            "servicio_maximo",
+            "emergencia",
+            "combinada"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^_": {}
+          },
+          "properties": {
+            "control": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sentido": {
+              "enum": [
+                -1,
+                1
+              ]
+            },
+            "suelto": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "servicio_maximo": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "emergencia": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "combinada": {
+              "type": "boolean"
+            },
+            "por_tiempo": {
+              "type": "boolean"
+            }
+          }
+        },
+        "traccion": {
+          "type": "object",
+          "required": [
+            "control",
+            "sentido",
+            "suelto"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^_": {}
+          },
+          "properties": {
+            "control": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sentido": {
+              "enum": [
+                -1,
+                1
+              ]
+            },
+            "suelto": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "dinamico": {
+          "type": "object",
+          "required": [
+            "control"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^_": {}
+          },
+          "properties": {
+            "control": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "freno_loco": {
+          "type": "object",
+          "required": [
+            "control"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^_": {}
+          },
+          "properties": {
+            "control": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "inversor": {
+          "type": "object",
+          "required": [
+            "control"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^_": {}
+          },
+          "properties": {
+            "control": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "emergencia": {
+          "type": "object",
+          "required": [
+            "control"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^_": {}
+          },
+          "properties": {
+            "control": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "parada": {
+      "type": "object",
+      "required": [
+        "centro_a_punta_m"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "centro_a_punta_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "del centro del primer vehículo a la punta (J30)"
+        }
+      }
+    },
+    "seguridad": {
+      "type": "array",
+      "description": "cómo se nota que frena el propio tren (R-08)",
+      "items": {
+        "type": "object",
+        "required": [
+          "sistema",
+          "interno_mayor_que_palanca"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^_": {}
+        },
+        "properties": {
+          "sistema": {
+            "type": "string",
+            "minLength": 1
+          },
+          "interno_mayor_que_palanca": {
+            "type": "string",
+            "minLength": 1,
+            "description": "mando interno que entonces pide más que la palanca"
+          }
+        }
+      }
+    },
+    "por_medir": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus5-usuario/1",
+  "title": "config/usuario.toml: preferencias del usuario (§ 8)",
+  "type": "object",
+  "required": [
+    "esquema"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": {}
+  },
+  "properties": {
+    "esquema": {
+      "const": "nexus5-usuario/1"
+    },
+    "frenado": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "margen_parada_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "margen_senal_m": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 200
+        },
+        "exceso_limite_ms": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.447
+        },
+        "decel_inicio_ms2": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 0.8
+        }
+      }
+    },
+    "panel": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^_": {}
+      },
+      "properties": {
+        "puerto": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 65535
+        }
+      }
+    }
+  }
+}

@@ -20,7 +20,8 @@ import pytest
 from nexus5.adaptadores.juego import rutas
 from nexus5.adaptadores.juego.contrato import Config, OrdenTexto, Rango, Saludo, texto_config
 from nexus5.adaptadores.juego.enlace import CICLO, CONFIG, ERROR, ORDEN, SALUDO, Enlace
-from nexus5.herramientas.humo import Fallo, Humo, cargar_tren
+from nexus5.config.tren import cargar_tren
+from nexus5.herramientas.humo import Fallo, Humo, tren_de_prueba
 from nexus5.nucleo.lectura import Lectura
 
 lupa = pytest.importorskip("lupa")
@@ -444,7 +445,7 @@ class Reloj:
 
 def _humo(partida: Partida) -> tuple[Humo, list[str]]:
     reloj, dicho = Reloj(partida), list[str]()
-    tren = cargar_tren(rutas.V5 / "trenes" / "class323")
+    tren = tren_de_prueba(cargar_tren("class323"))
     for mando in tren.leer:
         partida.juego.mandos.setdefault(mando, 0.0)
     partida.juego.respuestas["GetSpeed"] = 0.001
