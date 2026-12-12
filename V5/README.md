@@ -1,7 +1,7 @@
 # Nexus V5 — base nueva desde cero (Train Simulator Classic)
 
 Versión nueva del proyecto, empezada desde cero con lo aprendido en Nexus V4 y en TSW6 V3.
-Estado: **el núcleo conduce la 323 en el simulador; falta situarlo en la vía real (Fase 3)**. La Fase 1 se cerró el 2026-12-12 ([decisión 0007](plan/decisiones/0007-seguridad-y-cesion.md)) con
+Estado: **Fase 3 cerrada: el núcleo conduce la 323 por la vía real de Cross City, sin el juego**. La Fase 1 se cerró el 2026-12-12 ([decisión 0007](plan/decisiones/0007-seguridad-y-cesion.md)) con
 tres documentos aprobados: [estructura](docs/estructura.md), [contrato con el plugin](docs/contrato-plugin.md) y
 [arquitectura](docs/arquitectura.md).
 
@@ -59,7 +59,9 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 | [src/nexus5/politicas/](src/nexus5/politicas/) | Carteles, límite vigente, señales en rojo, andén y avisos. |
 | [src/nexus5/mando/curva/](src/nexus5/mando/curva/) | De deceleración a muesca, para trenes como la 323. |
 | `python -m nexus5.simulador.bateria <tren> [--completa] [--fallos]` | El núcleo conduce el tren simulado: andenes, carteles, rojos, cuestas y las frenadas de V4. Dice si cumple la A.3. |
-| `python -m nexus5.lab.repeticion <tren> <captura>…` | Pasa una captura real por el núcleo: cuándo habría frenado V5 y por qué. |
+| `python -m nexus5.lab.repeticion <tren> <captura>…` | Pasa una captura real por el núcleo: cuándo habría frenado V5 y por qué. Con `--escenario`, también en los andenes. |
+| [src/nexus5/situador.py](src/nexus5/situador.py) | Dónde está el tren en la vía, a qué distancia está la parada y si V5 se puede fiar ([0004](plan/decisiones/0004-distancia-a-la-parada.md)). |
+| `python -m nexus5.lab.conducir <tren> <escenario> [--mph 60] [--llano]` | V5 hace un servicio entero por la vía real, con el tren simulado, y dice dónde para en cada andén. |
 
 ## Laboratorio (Fase L)
 

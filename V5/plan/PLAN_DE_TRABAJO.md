@@ -114,6 +114,7 @@ Tres documentos, como en TSW6, que el usuario aprueba antes de escribir código:
 - **Salida:** en el simulador, la 323 cumple A.3 y **iguala o mejora la línea base de V4**
   en lo que se puede comparar, la suavidad (R-05);
   cobertura del núcleo ≥ 90 %.
+- **Cumplida el 2026-12-12** (sesiones 26 a 28 de la [bitácora](SESIONES.md)).
 
 ## Fase 4 — Juego real con la 323
 

@@ -10,7 +10,8 @@ recibe el `Estado` del ciclo anterior y devuelve el nuevo.
 - un punto de paso queda hecho al pasarlo;
 - si la captura empieza a mitad de servicio, la primera parada es la más cercana por delante.
 
-Es una regla del laboratorio, sin el juego: V5 podrá preguntar al juego (`IsAtDestination`, J29).
+Si el tren dice cómo están las puertas, manda eso en vez de los 20 s: la parada queda hecha cuando
+se han abierto y se han vuelto a cerrar (arquitectura.md § 4).
 """
 
 from __future__ import annotations
@@ -52,7 +53,11 @@ class Estado:
     hasta: HastaAnden | None
     """Distancia por la vía a su andén (`None` si no se llega o no hay andén)."""
     parado_desde: float | None
-    """Hora (de la captura) desde la que el tren está parado en el andén de la etapa."""
+    """Hora desde la que el tren está parado en el andén de la etapa."""
+    abrio: bool = False
+    """En esta parada ya se han abierto las puertas."""
+    hecha: bool = False
+    """La etapa siguiente ya está hecha: el tren solo tiene que arrancar."""
 
 
 def _sincronizar(etapas: Sequence[Etapa], red: Red, pos: PosicionEnVia) -> int:
@@ -75,13 +80,18 @@ def seguir(
     pos: PosicionEnVia,
     v: float,
     t: float,
+    puertas_cerradas: bool | None = None,
 ) -> Estado:
-    """La parada siguiente en este ciclo. `antes` es el estado del anterior; `None`, al empezar."""
+    """La parada siguiente en este ciclo. `antes` es el estado del anterior; `None`, al empezar.
+
+    `puertas_cerradas`: `None` si el tren no lo dice."""
+    abrio = antes is not None and antes.abrio
+    hecha = antes is not None and antes.hecha
     indice = antes.indice if antes is not None else _sincronizar(etapas, red, pos)
     parado_desde = antes.parado_desde if antes is not None else None
     for i in range(indice, len(etapas)):
         if i != indice:
-            parado_desde = None  # lo parado era en el andén anterior
+            parado_desde, abrio, hecha = None, False, False  # era del andén anterior
         etapa = etapas[i]
         if etapa.anden is None:
             continue
@@ -93,8 +103,14 @@ def seguir(
             if abs(v) < PARADO_MS and en_anden:
                 parado_desde = t if parado_desde is None else parado_desde
             elif abs(v) > EN_MARCHA_MS and parado_desde is not None:
-                if t - parado_desde >= PARADA_MINIMA_S:
-                    continue  # ha parado y arranca: hecha
+                if hecha:
+                    continue  # ha parado y arranca
                 parado_desde = None
-        return Estado(i, h, parado_desde)
+            if parado_desde is not None:
+                abrio = abrio or puertas_cerradas is False
+                if puertas_cerradas is None:
+                    hecha = hecha or t - parado_desde >= PARADA_MINIMA_S
+                else:
+                    hecha = abrio and puertas_cerradas
+        return Estado(i, h, parado_desde, abrio, hecha)
     return Estado(len(etapas), None, None)

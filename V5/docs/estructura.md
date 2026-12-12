@@ -62,6 +62,7 @@ V5/
     simulador/                tren simulado y batería de pruebas                  hoy
     agente/                   el proceso en vivo                                  F4
     panel/                    página local, solo de lectura                       F4
+    situador.py               dónde está el tren y a qué distancia está la parada   hoy
     montaje.py                une núcleo, políticas y familia de mando            hoy
     herramientas/             generar un tren, informes, límites                  hoy
     lab/                      capturas y análisis de laboratorio                  hoy
@@ -254,6 +255,7 @@ via, config: las usan los demás y no dependen de nadie del paquete
 - `nucleo/` recibe ya construidas las políticas y la familia de mando. No lee ficheros ni sabe del juego.
 - `politicas/` y `mando/` no leen ficheros ni se conocen entre sí.
 - `via/` son cuentas sobre la red de vías ya leída: ni `serz` ni disco.
+- `situador.py` une `via/` con lo que pide el núcleo. No conoce nada más del paquete.
 - `adaptadores/` es lo único que habla con el plugin, la DLL y el disco.
 - Lo comprueba `import-linter` en la CI desde la Fase 2.
 

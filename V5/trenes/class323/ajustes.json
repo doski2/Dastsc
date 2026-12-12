@@ -2,6 +2,12 @@
   "esquema": "nexus5-ajustes/1",
   "ajustes": [
     {
+      "clave": "campos.puertas_cerradas",
+      "valor": { "mando": "DoorInterlock" },
+      "motivo": "1 con todas cerradas; los mandos de las puertas no cambian en la otra cabina",
+      "fuente": "R-01, J34"
+    },
+    {
       "clave": "tren.parada.centro_a_punta_m",
       "valor": 12.0,
       "motivo": "del centro del primer vehículo a la punta: 9,9–14,0 m en cinco andenes y 11,1–12,7 m por la zona de paso",

@@ -12,13 +12,12 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 - **V4 está puesto en el juego.** Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`.
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
-**La Fase 2 está cerrada. Siguiente paso, sin juego (Fase 3,** [PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)**):**
-1. ~~`fisica.json` de la 323 y el tren simulado~~: hecho (sesión 26), con 1,4 m de error máximo.
-2. ~~Mundo, políticas, árbitro y mando por curva; los 108 episodios de V4 como batería; P1~~: hecho (sesión 27).
-3. **Situar de verdad:** el núcleo recibe la parada y la cuesta de cada coche de un `Situador`, que hoy solo existe en el
-   simulador. Falta el de `via/`, con la calidad de la distancia (las cinco condiciones de la
-   [0004](decisiones/0004-distancia-a-la-parada.md)) y las puertas para saber que una parada está hecha.
-4. Con eso, pasar las capturas reales también con andenes (`nexus5.lab.repeticion`) y cerrar la fase.
+**La Fase 3 está cerrada. Siguiente paso, la Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)), **empezando por «solo mirando»:**
+1. El proceso en vivo (`agente/`): lee al plugin, pasa cada ciclo por `paso` y escribe los dos logs. No manda nada. Se
+   puede escribir y probar sin el juego, con las capturas.
+2. Saber qué escenario está cargado (R-09): sin él no hay andenes.
+3. Avisar de las paradas que no tienen marcador en la ruta. Hoy se saltan en silencio (en Cross City no hay ninguna).
+4. Con eso, una sesión en el juego conduciendo el usuario.
 
 **Por ver la próxima vez que V5 esté puesto en el juego:** que con un ciclo cada 3 fotogramas lleguen unos 10
 por segundo (el cambio se hizo después del humo).
@@ -39,6 +38,22 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-12 (28) — V5 sabe dónde está en la vía real; cierre de la Fase 3 (sin juego)
+
+- **`situador.py`:** une la red de vías con el núcleo: parada siguiente, distancia con su calidad (las cinco condiciones de la
+  0004), parada hecha por las puertas (`DoorInterlock`) y pendiente de cada coche.
+- **Con dos capturas reales de Cross City:** distancia `buena` en todas las aproximaciones, salvo en las que el tren fue de
+  verdad por otra vía (Barnt Green 4) o ya se había pasado. Cada ciclo, 0,3 ms; el peor, 39.
+- **Dos fallos que solo salían con datos reales:** las clotoides finales se dibujaban rectas y V5 perdía Chester Road durante
+  1,7 s en plena frenada (J44); y la pendiente se lee en la punta, no en el centro del coche (J43).
+- **`lab/conducir.py`, nuevo:** V5 hace un servicio entero por la vía real con el tren simulado, leyendo lo mismo que en el juego.
+  Todos los servicios de la 323 que salen de un andén (5): **57 de 57 paradas, de 0,2 a 1,7 m antes del punto**. En otras 5
+  el tren no cabe o no hay sitio, y avisa.
+- **`lab/repeticion.py --escenario`:** las capturas, también con andenes. Habría empezado a frenar a 430–460 m con 45 mph.
+- **Ojo:** el camino es el más corto, no el que pondrían las agujas; los límites y las cuestas de `conducir` son inventados; y el
+  tren es el simulado. Lo que falle por eso saldrá en la Fase 4.
+- import-linter: 10 contratos. 296 tests.
 
 ## 2026-12-12 (27) — El cerebro de V5 conduce en el simulador (sin juego)
 

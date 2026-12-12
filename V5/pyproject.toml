@@ -69,6 +69,7 @@ forbidden_modules = [
     "nexus5.politicas",
     "nexus5.mando",
     "nexus5.montaje",
+    "nexus5.situador",
     "nexus5.config",
     "nexus5.simulador",
     "nexus5.adaptadores",
@@ -83,6 +84,7 @@ source_modules = ["nexus5.politicas"]
 forbidden_modules = [
     "nexus5.mando",
     "nexus5.montaje",
+    "nexus5.situador",
     "nexus5.config",
     "nexus5.via",
     "nexus5.simulador",
@@ -98,6 +100,7 @@ source_modules = ["nexus5.mando"]
 forbidden_modules = [
     "nexus5.politicas",
     "nexus5.montaje",
+    "nexus5.situador",
     "nexus5.config",
     "nexus5.via",
     "nexus5.simulador",
@@ -135,6 +138,21 @@ name = "La vía son cuentas: no usa nada más del paquete"
 type = "forbidden"
 source_modules = ["nexus5.via"]
 forbidden_modules = ["nexus5.config", "nexus5.adaptadores", "nexus5.herramientas", "nexus5.lab"]
+
+[[tool.importlinter.contracts]]
+name = "Quien sitúa el tren solo conoce la vía y el núcleo"
+type = "forbidden"
+source_modules = ["nexus5.situador"]
+forbidden_modules = [
+    "nexus5.politicas",
+    "nexus5.mando",
+    "nexus5.montaje",
+    "nexus5.config",
+    "nexus5.simulador",
+    "nexus5.adaptadores",
+    "nexus5.herramientas",
+    "nexus5.lab",
+]
 
 [[tool.importlinter.contracts]]
 name = "El simulador no sabe del juego ni de herramientas"

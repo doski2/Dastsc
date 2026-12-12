@@ -1,9 +1,11 @@
 """Pasa una captura real por el núcleo: qué habría hecho V5 (arquitectura.md § 10).
 
     python -m nexus5.lab.repeticion class323 datos/lab/<captura>.jsonl [otra.jsonl …]
+    python -m nexus5.lab.repeticion class323 <captura> --escenario <carpeta del escenario>
 
 No dice si V5 conduce bien, porque el tren hizo lo que mandó el jugador: dice cuándo habría empezado
-a frenar, por qué, y si falla con datos de verdad. Sin paradas: las capturas no dicen cuál tocaba.
+a frenar, por qué, y si falla con datos de verdad. Las paradas salen del escenario que se jugó; sin
+él no se sabe cuál tocaba.
 El eco de las órdenes no se imita; por eso cada intervención se mira por separado.
 """
 
@@ -18,14 +20,15 @@ from typing import Any
 
 from nexus5.config.carga import Cargado, cargar
 from nexus5.lab.contrato import Ciclo, CicloInvalido, leer_ciclo
+from nexus5.lab.itinerario import cargar as cargar_escenario
 from nexus5.lab.resumen import leer_captura
-from nexus5.montaje import montar
+from nexus5.montaje import montar, situador_via
 from nexus5.nucleo.cesion import MemoriaCesion
 from nexus5.nucleo.envio import MemoriaEnvio
 from nexus5.nucleo.lectura import CartelLeido, Lectura, SenalLeida
 from nexus5.nucleo.medidas import Medidas
 from nexus5.nucleo.mundo import Situacion
-from nexus5.nucleo.paso import Memoria, Piezas, paso
+from nexus5.nucleo.paso import Memoria, Piezas, Situador, paso
 from nexus5.nucleo.tipos import Modo
 
 COMUNES = ("v", "acel", "nx", "ny", "nz", "grad", "masa", "long", "hora", "lim_via", "lim_senal")
@@ -138,9 +141,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     p.add_argument("tren", help="carpeta de trenes/ (p. ej. class323)")
     p.add_argument("capturas", nargs="+", type=Path)
+    p.add_argument("--escenario", type=Path, help="el que se jugaba: pone los andenes")
     args = p.parse_args(argv)
     cargado: Cargado = cargar(args.tren, sesion={"longitud_m": 144.2})
-    piezas = montar(cargado, SinSituar())
+    situador: Situador = SinSituar()
+    if args.escenario is not None:
+        etapas, red = cargar_escenario(args.escenario)
+        situador = situador_via(cargado, red, etapas)
+    piezas = montar(cargado, situador)
     for f in args.capturas:
         print(informe(f.name, repetir(lecturas(f), piezas)))
 

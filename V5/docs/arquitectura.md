@@ -37,7 +37,7 @@ Con cada ciclo nuevo del plugin, 10 por segundo:
 | --- | --- | --- | --- |
 | 1 | Leer | Texto del ciclo → `Lectura` | `adaptadores/juego/` |
 | 2 | Normalizar | Nombres genéricos y SI → `Medidas` | `nucleo/` con `campos.json` |
-| 3 | Situar | Posición en la vía, sentido y distancia a la parada → `Situacion` | `via/` |
+| 3 | Situar | Posición en la vía, sentido y distancia a la parada → `Situacion` | `situador.py`, con `via/` |
 | 4 | Mundo | Junta todo, filtra y marca la calidad → `EstadoMundo` | `nucleo/` |
 | 5 | Políticas | Cada una propone objetivos y avisos | `politicas/` |
 | 6 | Árbitro | Elige el objetivo más exigente → `Decision` | `nucleo/` |
@@ -64,6 +64,12 @@ De la 2 a la 9 es núcleo puro. `via/` y `mando/` no los importa `nucleo/`: los 
   `via.itinerario.seguir` reciben el estado del ciclo anterior y devuelven el nuevo.
 - Da la distancia con su **calidad**: `buena`, `dudosa` o `ninguna`, con las cinco condiciones de la 0004. Solo con
   `buena` hay objetivo de andén.
+- La distancia va de la **punta** del tren al final del andén: el juego da el centro del primer coche (J30).
+- **En un desvío** las dos ramas casi se tocan. Se sigue la que cuadra con el odómetro, no la más cercana, que cambia
+  de un ciclo a otro. Si el tren va de verdad por la que no llega al andén, la calidad pasa a `ninguna`.
+- **Unos ciclos sueltos lejos de la vía** (hasta 30) no sueltan una frenada: la distancia sigue con el odómetro.
+- **Si empieza dentro de un andén,** de ahí se sale: no para en él.
+- **La pendiente de cada coche** es la que leyó la punta al pasar por donde está ahora ese coche (J43).
 
 ### 3.3 Mundo
 

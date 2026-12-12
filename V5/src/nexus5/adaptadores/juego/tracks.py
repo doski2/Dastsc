@@ -42,15 +42,23 @@ def _far(nodo: ET.Element) -> Punto2:
 def _segmento(s: ET.Element) -> Segmento:
     inicio = s.find("StartPos/cFarVector2")
     tx, tz = (float(v) for v in (s.findtext("StartTangent") or "1 0").split()[:2])
-    giro = 0.0
+    giro = cambio = 0.0
+    signo = float(s.findtext("CurveSign") or 1)
     if s.tag == "cCurveArc":
-        giro = -float(s.findtext("Curvature") or 0) * float(s.findtext("CurveSign") or 1)
+        giro = -float(s.findtext("Curvature") or 0) * signo
+    elif s.tag == "cCurveEasement":
+        # La curvatura vale Sharpness por la distancia al punto recto: L0 al empezar, y crece o
+        # mengua según TraversalSign, que también invierte el lado.
+        cambio = -float(s.findtext("Sharpness") or 0) * signo
+        marcha = float(s.findtext("TraversalSign") or 1)
+        giro = cambio * marcha * float(s.findtext("L0") or 0)
     return Segmento(
         s.tag,
         float(s.findtext("Length") or 0),
         _far(inicio) if inicio is not None else (0.0, 0.0),
         (tx, tz),
         giro,
+        cambio,
     )
 
 

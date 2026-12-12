@@ -27,6 +27,14 @@ PARADO_FIN_S = 25.0
 
 
 @dataclass(frozen=True, slots=True)
+class LeidoEnLaVia:
+    """Lo que el plugin lee por estar en un sitio de verdad: se añade a lo que pone el simulador."""
+
+    datos: Mapping[str, float]
+    mandos: Mapping[str, float]
+
+
+@dataclass(frozen=True, slots=True)
 class Muestra:
     t_s: float
     x_m: float
@@ -69,8 +77,11 @@ def simular(
     margen_parada_m: float,
     semilla: int = 0,
     al_ciclo: Callable[[Traza], None] | None = None,
+    en_la_via: Callable[[float, float, float], LeidoEnLaVia] | None = None,
 ) -> Resultado:
-    """`piezas` tiene que llevar el situador de este escenario (`SituadorSim(esc)`)."""
+    """`piezas` tiene que llevar el situador de este escenario (`SituadorSim(esc)`).
+
+    `en_la_via(x_m, v_ms, t_s)`: para conducir por una ruta de verdad con `SituadorVia`."""
     azar = random.Random(semilla)
     control = piezas.perfil_envio.control
     internos = [interno for _, interno in piezas.perfil_mundo.seguridad]
@@ -117,6 +128,7 @@ def simular(
         )
         pendientes = esc.por_coche_pct(tren.x_m)
         limite = esc.limite(tren.x_m)
+        sitio = LeidoEnLaVia({}, {}) if en_la_via is None else en_la_via(tren.x_m, tren.v_ms, t)
         lectura = Lectura(
             sesion="sim",
             gen=1,
@@ -128,10 +140,12 @@ def simular(
                 "nx": tren.x_m,
                 "long": esc.longitud_m,
                 "lim_via": limite,
+                **sitio.datos,
             },
             mandos={
                 control: palanca,
                 **dict.fromkeys(internos, 1.0 if tira_solo else max(pide, 0.0)),
+                **sitio.mandos,
             },
             carteles=esc.carteles(tren.x_m),
             senales=esc.leer_senales(tren.x_m, t),

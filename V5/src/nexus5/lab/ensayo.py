@@ -61,26 +61,36 @@ class Trayecto:
     """Índice del primer punto del trayecto en el recorrido."""
 
 
-def _vuelta(pos: PosicionEnVia) -> PosicionEnVia:
+def dar_la_vuelta(pos: PosicionEnVia) -> PosicionEnVia:
     return replace(pos, sentido=-pos.sentido)
 
 
-def _falta(red: Red, pos: PosicionEnVia, anden: Anden) -> float | None:
+def falta(red: Red, pos: PosicionEnVia, anden: Anden) -> float | None:
     """Metros hasta el final del andén; `None` si no se llega o ya quedó atrás."""
     h = red.hasta_anden(pos, anden, maximo=80_000.0, atras=0.0)
     return None if h is None or h.fin <= 0 else h.fin
 
 
-def _sentido_de_salida(red: Red, pos: PosicionEnVia, lista: list[Etapa]) -> PosicionEnVia:
+def sentido_de_salida(red: Red, pos: PosicionEnVia, lista: list[Etapa]) -> PosicionEnVia:
     """El tren suele empezar dentro del primer andén: el sentido lo da la etapa siguiente."""
     con_anden = [e.anden for e in lista if e.anden is not None]
     if not con_anden:
         return pos
     anden = con_anden[min(1, len(con_anden) - 1)]
-    ida, vuelta = _falta(red, pos, anden), _falta(red, _vuelta(pos), anden)
+    ida, vuelta = falta(red, pos, anden), falta(red, dar_la_vuelta(pos), anden)
     if vuelta is not None and (ida is None or vuelta < ida):
-        return _vuelta(pos)
+        return dar_la_vuelta(pos)
     return pos
+
+
+def rama_hacia(red: Red, pos: PosicionEnVia, anden: Anden) -> PosicionEnVia | None:
+    """El principio del tramo que sigue: en un desvío, el que deja el andén más cerca."""
+    ramas = [
+        PosicionEnVia(r, 0.0 if s > 0 else red.tramos[r].longitud, s, 0.0)
+        for r, s in red.siguientes(pos.tramo, pos.sentido)
+    ]
+    faltan = [(f, i) for i, r in enumerate(ramas) if (f := falta(red, r, anden)) is not None]
+    return ramas[min(faltan)[1]] if faltan else None
 
 
 def avanzar(red: Red, pos: PosicionEnVia, anden: Anden, metros: float) -> Iterator[PosicionEnVia]:
@@ -96,14 +106,10 @@ def avanzar(red: Red, pos: PosicionEnVia, anden: Anden, metros: float) -> Iterat
             yield pos
             continue
         hecho += queda
-        ramas = [
-            PosicionEnVia(r, 0.0 if s > 0 else red.tramos[r].longitud, s, 0.0)
-            for r, s in red.siguientes(pos.tramo, pos.sentido)
-        ]
-        faltan = [(f, i) for i, r in enumerate(ramas) if (f := _falta(red, r, anden)) is not None]
-        if not faltan:
+        rama = rama_hacia(red, pos, anden)
+        if rama is None:
             return
-        pos = ramas[min(faltan)[1]]
+        pos = rama
 
 
 def simular(red: Red, inicio: Punto2, lista: list[Etapa]) -> tuple[list[Punto], list[Trayecto]]:
@@ -112,15 +118,15 @@ def simular(red: Red, inicio: Punto2, lista: list[Etapa]) -> tuple[list[Punto], 
         raise ValueError(f"la posición inicial {inicio} no cae sobre la vía")
     puntos: list[Punto] = []
     trayectos: list[Trayecto] = []
-    pos = _sentido_de_salida(red, pos, lista)
+    pos = sentido_de_salida(red, pos, lista)
     for etapa in lista:
         if etapa.anden is None:
             continue
-        ida, vuelta = _falta(red, pos, etapa.anden), _falta(red, _vuelta(pos), etapa.anden)
+        ida, vuelta = falta(red, pos, etapa.anden), falta(red, dar_la_vuelta(pos), etapa.anden)
         girar = vuelta is not None and ida is None  # solo si de frente no se llega
-        falta = vuelta if girar else ida
+        metros = vuelta if girar else ida
         inicio_i = len(puntos)
-        if falta is None:
+        if metros is None:
             trayectos.append(
                 Trayecto(
                     etapa.parada.nombre,
@@ -133,8 +139,9 @@ def simular(red: Red, inicio: Punto2, lista: list[Etapa]) -> tuple[list[Punto], 
             )
             continue
         if girar:
-            pos = _vuelta(pos)
-        metros = falta if etapa.parada.paso else falta - CENTRO_A_PUNTA_M - MARGEN_M
+            pos = dar_la_vuelta(pos)
+        if not etapa.parada.paso:
+            metros -= CENTRO_A_PUNTA_M + MARGEN_M
         for pos in avanzar(red, pos, etapa.anden, metros):  # noqa: B020 (se sigue desde aquí)
             puntos.append(Punto(red.tramos[pos.tramo].punto(pos.d), V_MS, PASO_M / V_MS))
         if not etapa.parada.paso:
@@ -153,18 +160,29 @@ def simular(red: Red, inicio: Punto2, lista: list[Etapa]) -> tuple[list[Punto], 
     return puntos, trayectos
 
 
+def origen_de(xz: Punto2, antes: Punto2 | None = None) -> Punto2:
+    """El origen de `NX/NZ`: no se mueve hasta que el tren se aleja `SALTO_ORIGEN_M`."""
+    if antes is None:
+        return round(xz[0] / 1024) * 1024, round(xz[1] / 1024) * 1024
+
+    def eje(x: float, origen: float) -> float:
+        while x - origen > SALTO_ORIGEN_M:
+            origen += 1024
+        while x - origen < -SALTO_ORIGEN_M:
+            origen -= 1024
+        return origen
+
+    return eje(xz[0], antes[0]), eje(xz[1], antes[1])
+
+
 def locales(puntos: list[Punto]) -> list[Punto2]:
     """`NX/NZ` de cada punto, con un origen que salta como el del juego."""
     if not puntos:
         return []
-    origen = [round(c / 1024) * 1024 for c in puntos[0].xz]
+    origen = origen_de(puntos[0].xz)
     salida: list[Punto2] = []
     for p in puntos:
-        for eje in (0, 1):
-            while p.xz[eje] - origen[eje] > SALTO_ORIGEN_M:
-                origen[eje] += 1024
-            while p.xz[eje] - origen[eje] < -SALTO_ORIGEN_M:
-                origen[eje] -= 1024
+        origen = origen_de(p.xz, origen)
         salida.append((p.xz[0] - origen[0], p.xz[1] - origen[1]))
     return salida
 

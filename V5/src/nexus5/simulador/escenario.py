@@ -67,6 +67,9 @@ class Escenario:
         dentro = [y for x, y in self.limites if x_m - self.longitud_m < x <= x_m]
         return min([self._vigente(self.limites, x_m - self.longitud_m), *dentro])
 
+    def cuesta(self, x_m: float) -> float:
+        return self._vigente(self.cuestas, x_m)
+
     def por_coche_pct(self, x_m: float) -> tuple[float, ...]:
         coches = max(1, round(self.longitud_m / self.coche_m))
         centros = (x_m - self.coche_m * (i + 0.5) for i in range(coches))

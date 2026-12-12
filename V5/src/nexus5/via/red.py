@@ -107,23 +107,45 @@ class Red:
                 salidas.append((c.tramo, 1 if c.extremo == 0 else -1))
         return salidas
 
+    def sentidos_delante(self, pos: PosicionEnVia, metros: float) -> set[int]:
+        """En qué sentido se recorre el tramo que hay `metros` más allá. Dos, si hay un desvío en
+        medio y las ramas se dibujaron al revés una de otra."""
+        queda = self.tramos[pos.tramo].longitud - pos.d if pos.sentido > 0 else pos.d
+        if queda >= metros:
+            return {pos.sentido}
+        salida: set[int] = set()
+        for r, s in self.siguientes(pos.tramo, pos.sentido):
+            principio = 0.0 if s > 0 else self.tramos[r].longitud
+            salida |= self.sentidos_delante(PosicionEnVia(r, principio, s, 0.0), metros - queda)
+        return salida or {pos.sentido}
+
     def situar(
         self, punto: Punto2, rumbo: Punto2 | None = None, radio: float = 8.0
     ) -> PosicionEnVia | None:
         """El punto de la vía más cercano (a menos de `radio` m). `rumbo` (dirección de la marcha)
         da el sentido; sin él, +1."""
+        cerca = self.situar_en_cada_tramo(punto, rumbo, radio)
+        return cerca[0] if cerca else None
+
+    def situar_en_cada_tramo(
+        self, punto: Punto2, rumbo: Punto2 | None = None, radio: float = 8.0
+    ) -> list[PosicionEnVia]:
+        """El punto más cercano de cada tramo a menos de `radio` m, del más cercano al más lejano.
+        En un desvío las dos ramas casi se tocan y hacen falta las dos."""
         x, z = punto
         cx, cz = self._celda(x, z)
-        mejor: tuple[float, str, float] | None = None
+        mejores: dict[str, tuple[float, float]] = {}
         for i in (cx - 1, cx, cx + 1):
             for j in (cz - 1, cz, cz + 1):
                 for rid, d, mx, mz in self._celdas.get((i, j), ()):
                     dist = math.hypot(mx - x, mz - z)
-                    if dist <= radio and (mejor is None or dist < mejor[0]):
-                        mejor = (dist, rid, d)
-        if mejor is None:
-            return None
-        _, rid, d = mejor
+                    if dist <= radio and (rid not in mejores or dist < mejores[rid][0]):
+                        mejores[rid] = (dist, d)
+        orden = sorted(mejores.items(), key=lambda m: m[1][0])
+        return [self._afinar(rid, d, punto, rumbo) for rid, (_, d) in orden]
+
+    def _afinar(self, rid: str, d: float, punto: Punto2, rumbo: Punto2 | None) -> PosicionEnVia:
+        x, z = punto
         tramo = self.tramos[rid]
         # Afinar proyectando sobre la tangente (las muestras van cada metro).
         tx, tz = self.rumbo(rid, d)

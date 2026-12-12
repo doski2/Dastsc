@@ -1,11 +1,12 @@
 """Une núcleo, políticas y familia de mando para un tren (estructura.md § 7).
 
-piezas = montar(cargar("class323", sesion={"longitud_m": 144.2}), situador)
+cargado = cargar("class323", sesion={"longitud_m": 144.2})
+piezas = montar(cargado, situador_via(cargado, red, etapas))
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from nexus5.config.capas import ConfigResuelta
@@ -21,6 +22,9 @@ from nexus5.politicas.avisos import Avisos
 from nexus5.politicas.cartel import Cartel
 from nexus5.politicas.limite import Limite
 from nexus5.politicas.senal import Senal
+from nexus5.situador import PerfilSituador, SituadorVia
+from nexus5.via.itinerario import Etapa
+from nexus5.via.red import Red
 
 
 def _curva(c: ConfigResuelta) -> MandoCurva:
@@ -62,6 +66,15 @@ def _envio(c: ConfigResuelta) -> PerfilEnvio:
     if traccion is not None and not freno["combinada"] and traccion.get("suelto") is not None:
         aparte = (str(traccion["control"]), float(traccion["suelto"]))
     return PerfilEnvio(str(freno["control"]), aparte)
+
+
+def situador_via(cargado: Cargado, red: Red, etapas: Sequence[Etapa]) -> SituadorVia:
+    """El que sitúa este tren en una ruta de verdad."""
+    c = cargado.config
+    perfil = PerfilSituador(
+        c.numero("tren.parada.centro_a_punta_m"), c.numero("fisica.resistencia.coche_m")
+    )
+    return SituadorVia(red, etapas, perfil)
 
 
 def montar(cargado: Cargado, situador: Situador) -> Piezas:

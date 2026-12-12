@@ -66,6 +66,8 @@ Cruzado con la red de `Tracks.bin` (`PosicionEnVia.sentido`), por ciclos con pen
 - Responde a la pregunta 3: **no depende del tren ni de la cabina**. Por eso el botón + / − de V4 no
   puede acertar en todo el viaje.
 - **Regla para V5:** pendiente del tren (+ = subida) = `grad × sentido`. La altura `ny` la comprueba.
+- **Añadido (J43):** el tramo que cuenta es el de la **punta**, no el del centro del primer coche. Con eso, en
+  dos capturas de la 323, 474 de 474 puntos con el signo bien (antes fallaban 7). Lo hace `nexus5.situador`.
 
 ## Salida
 
