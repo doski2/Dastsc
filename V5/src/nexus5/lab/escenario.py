@@ -40,7 +40,8 @@ class Parada:
     """Segundos desde el inicio del escenario (0 si no tiene)."""
     duracion_s: float
     paso: bool
-    """`Waypoint`: se pasa sin parar."""
+    """Se pasa sin parar: `Waypoint` = 1, o `MinSpeed` > 0 (velocidad mínima de paso; 520 puntos en
+    443 escenarios, ninguno de recoger pasajeros)."""
     tipo: str
     """Clase de la instrucción (`cStopAtDestinations`, `cPickupPassengers`, …)."""
     posicion: Punto | None = None
@@ -126,7 +127,7 @@ def _parada(instruccion: ET.Element, objetivo: ET.Element) -> Parada:
         entidad=_texto(objetivo, "EntityName"),
         hora_s=_numero(objetivo, "DueTime"),
         duracion_s=_numero(objetivo, "Duration"),
-        paso=_texto(objetivo, "Waypoint") == "1",
+        paso=_texto(objetivo, "Waypoint") == "1" or _numero(objetivo, "MinSpeed") > 0,
         tipo=instruccion.tag,
     )
 

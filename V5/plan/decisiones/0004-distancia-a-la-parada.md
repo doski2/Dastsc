@@ -27,8 +27,15 @@
 - FACT: cuesta 1,1 s cargar la red de una ruta ya convertida (la conversión con `serz` se hace una
   vez por ruta). Por ciclo, situar el tren cuesta 0,09 ms y la parada siguiente con su distancia,
   0,04 ms de mediana (máximo 6 ms).
-- UNKNOWN: el sentido contrario; otro tren (δ, longitud); rutas en las que `NX/NZ` caben sobre la
-  vía en más de una tesela; los desvíos en los que el camino más corto no es el que lleva el tren;
+- FACT (2026-12-12, sin juego): `NX/NZ` caben sobre la vía en más de una tesela en el 14 % de los
+  puntos de Cross City y en el 57 % de los de Washington–Baltimore (hasta 9). Llevando todas a la vez
+  y quitando las que se salen de la vía o la cruzan al avanzar, queda una sola en 280 m como mucho
+  (casi siempre en 5 m) desde el inicio y desde cada parada de 6 escenarios simulados.
+- FACT: en los escenarios, un punto con `MinSpeed` > 0 no es una parada aunque tenga `Waypoint` 0
+  (520 en 443 escenarios, ninguno de recoger pasajeros; p. ej. «CP Avenue Track 2» del Acela).
+  INFERENCE: se pasa en marcha.
+- UNKNOWN: el sentido contrario; otro tren (δ, longitud); qué hacer si el tren no cabe en el andén
+  (New Street 08A mide 51 m y el tren 144 m); los desvíos en los que el camino más corto no es el que lleva el tren;
   `CurrentSave` en vivo; la precisión de lat/lon de la DLL.
 
 ## Opciones consideradas
@@ -62,7 +69,8 @@
   (longitud del andén menos longitud del tren), para que la cola también quede dentro. En Chester
   Road la holgura es de 6 m.
 - **Cuándo se fía.** Hacen falta todas estas condiciones:
-  - una sola tesela posible;
+  - una sola tesela posible (con las candidatas que siguen vivas al moverse el tren, no ciclo a
+    ciclo);
   - el tren a menos de 3 m de la vía;
   - el sentido conocido (se ha movido al menos 3 m desde que arrancó o desde que cambió de
     sentido);
@@ -88,5 +96,5 @@
   1. el sentido contrario (vuelta de New Street, Sutton Coldfield Platform 1);
   2. otro tren y otra ruta (Acela en Washington–Baltimore), que da δ, la longitud y el margen;
   3. una parada con V5 frenando sola en la Fase 4.
-- Si alguna ruta da varias teselas posibles, habrá que esperar a que el tren se mueva o usar la
-  posición inicial del escenario (`nexus5.lab.escenario`).
+- Al empezar puede haber varias teselas posibles: hay que esperar a que el tren se mueva (hasta
+  unos 300 m) o usar la posición inicial del escenario (`nexus5.lab.escenario`).

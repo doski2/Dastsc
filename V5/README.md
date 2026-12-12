@@ -38,6 +38,7 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 | `python -m nexus5.lab.blueprint <bin> [--muescas] [--seguir]` | Valores de un blueprint, y mandos con sus muescas (R-03). |
 | `python -m nexus5.lab.funciones <loco>` | Qué mando es la tracción y cuál el freno de servicio, y sus dudas. Con `--todas`, el resumen (R-03). |
 | `python -m nexus5.herramientas.tren <loco> --id <id>` | Borrador de `trenes/<id>/` (`tren.json`, `campos.json`, `muescas.json`) y lo que falta por medir. `--ver` no escribe (R-03). |
+| `python -m nexus5.lab.ensayo <escenario>` | Recorre el servicio en seco por la vía antes de jugar: caminos, andenes y tesela (R-01). |
 | `python -m nexus5.lab.frenadas_v4` | Resumen de `backend/data/brake_events.json` sin las frenadas de prueba (R-05, R-07). |
 
 Las salidas van a `V5/datos/`, que no entra en git. Ninguna herramienta escribe dentro de

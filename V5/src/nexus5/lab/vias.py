@@ -479,11 +479,59 @@ class Muestra:
     pos: PosicionEnVia
 
 
+RADIO_TESELA_M = 3.0
+MIN_COSENO_VIA = 0.97
+"""La marcha de una tesela buena va por la vía (±14°); la de una falsa, a menudo, la cruza."""
+
+
+class BuscadorDeTesela:
+    """Encuentra la tesela del tren llevando todas las posibles a la vez.
+
+    `NX/NZ` caben sobre la vía en varias teselas (el 57 % de los puntos de Washington–Baltimore y el
+    14 % de los de Cross City). Al moverse el tren, las falsas se salen de la vía o la cruzan."""
+
+    def __init__(self, red: Red) -> None:
+        self.red = red
+        self._vivas: list[tuple[tuple[int, int], Seguidor, Punto2]] = []
+
+    @property
+    def posibles(self) -> int:
+        return len(self._vivas)
+
+    def paso(self, nx: float, nz: float) -> tuple[tuple[int, int], Seguidor] | None:
+        """La tesela de partida (la del primer ciclo desde que empezó a buscar) y su seguidor,
+        cuando solo queda una."""
+        if not self._vivas:
+            for tx, tz in self.red.teselas_posibles(nx, nz, RADIO_TESELA_M):
+                seguidor = Seguidor(SeguidorTile(tx), SeguidorTile(tz))
+                p = seguidor.paso(nx, nz)
+                self._vivas.append(((tx, tz), seguidor, (p.x, p.z)))
+        else:
+            quedan: list[tuple[tuple[int, int], Seguidor, Punto2]] = []
+            for tesela, seguidor, antes in self._vivas:
+                p = seguidor.paso(nx, nz)
+                pos = self.red.situar((p.x, p.z), radio=RADIO_TESELA_M)
+                if pos is None:
+                    continue
+                if math.dist(antes, (p.x, p.z)) >= PASO_RUMBO_M:
+                    mx, mz = _unitario((p.x - antes[0], p.z - antes[1]))
+                    tx, tz = self.red.rumbo(pos.tramo, pos.d)
+                    if abs(mx * tx + mz * tz) < MIN_COSENO_VIA:
+                        continue
+                    antes = (p.x, p.z)
+                quedan.append((tesela, seguidor, antes))
+            self._vivas = quedan
+        if len(self._vivas) == 1:
+            return self._vivas[0][0], self._vivas[0][1]
+        return None
+
+
 def posiciones_de_captura(captura: Path, red: Red) -> Iterator[Muestra]:
     """El tren de una captura de `nexus5.lab.captura`, situado en la vía ciclo a ciclo.
 
-    Usa `NX/NZ` y la tesela que deja el punto sobre la vía. La marcha sale de dos posiciones
-    separadas 3 m: hasta tenerla no se da nada."""
+    Usa `NX/NZ` y la tesela que deja el recorrido sobre la vía (`BuscadorDeTesela`). Como la captura
+    está entera, una vez encontrada se vuelve al principio y no se pierde nada. La marcha sale de
+    dos posiciones separadas 3 m: hasta tenerla no se da nada."""
     ciclos: list[tuple[float, float, float, float]] = []
     for linea in captura.read_text(encoding="utf-8").splitlines():
         evento = json.loads(linea)
@@ -497,15 +545,22 @@ def posiciones_de_captura(captura: Path, red: Red) -> Iterator[Muestra]:
     # Lo primero que lee la captura puede ser de una sesión anterior.
     while len(ciclos) > 1 and ciclos[1][0] - ciclos[0][0] > 2:
         ciclos.pop(0)
-    seguidor: Seguidor | None = None
+    buscador = BuscadorDeTesela(red)
+    tesela: tuple[int, int] | None = None
+    desde = 0
+    for i, (_, nx, nz, _) in enumerate(ciclos):
+        if buscador.posibles == 0:
+            desde = i
+        hallada = buscador.paso(nx, nz)
+        if hallada is not None:
+            tesela = hallada[0]
+            break
+    if tesela is None:
+        return
+    seguidor = Seguidor(SeguidorTile(tesela[0]), SeguidorTile(tesela[1]))
     anterior: Punto2 | None = None
     rumbo: Punto2 | None = None
-    for t, nx, nz, v in ciclos:
-        if seguidor is None:
-            teselas = red.teselas_posibles(nx, nz)
-            if len(teselas) != 1:
-                continue
-            seguidor = Seguidor(SeguidorTile(teselas[0][0]), SeguidorTile(teselas[0][1]))
+    for t, nx, nz, v in ciclos[desde:]:
         p = seguidor.paso(nx, nz)
         punto = (p.x, p.z)
         if anterior is None:

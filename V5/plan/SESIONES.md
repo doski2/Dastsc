@@ -7,7 +7,7 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 ## Siguiente — empezar por aquí
 
 NexusLab va por la build `20261212c` (mandos de la DLL, funciones nuevas e `IsAtDestination`). V4
-está instalado. Todo desde `V5/` (`cd V5`). Último commit de la sesión: `e7bd22a`.
+está instalado. Todo desde `V5/` (`cd V5`).
 
 **Decidir (usuario):**
 1. ADR [0004](decisiones/0004-distancia-a-la-parada.md): distancia a la parada por la vía
@@ -16,12 +16,11 @@ está instalado. Todo desde `V5/` (`cd V5`). Último commit de la sesión: `e7bd
    (J27). ¿Se acepta esa dependencia, o V5 parchea los scripts por su cuenta?
 
 **Sin juego:**
-1. Preparar las pruebas con juego: escenario de vuelta desde New Street (sentido contrario) y un
-   escenario del Acela (`escenario <dir> --lab`, convertir su ruta con `vias --guardar`).
+Nada pendiente: la Fase L espera a la sesión con juego.
 
-**Con juego** (`lab_instalar.ps1 -Modo lab`, `escenario <dir> --lab`, `captura`; al terminar,
-`itinerario <escenario> --captura` y volver a instalar V4):
-1. Sentido contrario en Cross City (vuelta de New Street, Sutton Coldfield Platform 1): ADR 0004.
+**Con juego**, siguiendo [GUION_SESION_JUEGO](GUION_SESION_JUEGO.md) (pruebas 1 y 2, comandos
+incluidos):
+1. Sentido contrario en Cross City (Redditch → Kings Norton o New Street): ADR 0004.
 2. El Acela en Washington–Baltimore: δ (punto de `getNearPosition`), longitud del tren y margen
    de parada; zonas con otro tren (ADR 0004).
 3. La Class 350 en Cross City: qué definición de `AWS` (repetido en el blueprint) usa el juego,
@@ -30,6 +29,18 @@ está instalado. Todo desde `V5/` (`cd V5`). Último commit de la sesión: `e7bd
 5. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
 
 ---
+
+## 2026-12-12 (12) — Escenarios preparados y ensayo en seco
+
+- `nexus5.lab.ensayo <escenario>`: un tren simulado recorre el servicio por la vía y su captura pasa
+  por el mismo código que las reales. Probados 6 escenarios (3 de Cross City y 3 del Acela): hay
+  camino entre todas las paradas con marcador.
+- **Fallo encontrado y arreglado:** la tesela es ambigua en el 57 % de Washington–Baltimore.
+  `vias.BuscadorDeTesela` lleva todas las posibles y descarta al avanzar. Las dos capturas reales de
+  Cross City dan exactamente lo mismo que antes.
+- **Fallo encontrado y arreglado:** los puntos con `MinSpeed` > 0 son de paso, no paradas.
+- [Guion](GUION_SESION_JUEGO.md) de la próxima sesión: «Up & Down to the Valley» (323) y «A Typical
+  Day» (Acela).
 
 ## 2026-12-12 (11) — Borrador del paquete de un tren
 
