@@ -34,7 +34,10 @@
 - FACT: en los escenarios, un punto con `MinSpeed` > 0 no es una parada aunque tenga `Waypoint` 0
   (520 en 443 escenarios, ninguno de recoger pasajeros; p. ej. «CP Avenue Track 2» del Acela).
   INFERENCE: se pasa en marcha.
-- UNKNOWN: el sentido contrario; otro tren (δ, longitud); qué hacer si el tren no cabe en el andén
+- FACT (2026-12-12, con juego): en el sentido contrario (Redditch → Longbridge) el error frente al
+  odómetro es de 0,14 % como mucho entre 1 y 4 km, y δ vuelve a salir 12 m. Si la punta pasa 2,6 m
+  del final del andén, la puerta de cabeza ya no abre (J34).
+- UNKNOWN: otro tren (δ, longitud); qué hacer si el tren no cabe en el andén
   (New Street 08A mide 51 m y el tren 144 m); los desvíos en los que el camino más corto no es el que lleva el tren;
   `CurrentSave` en vivo; la precisión de lat/lon de la DLL.
 
@@ -93,7 +96,7 @@
 - Sigue dependiendo de que el plugin corra (`NX/NZ`). Hoy eso pasa por la app del RailDriver
   (J27), y es una decisión aparte.
 - Antes de aceptarla hay que probar en el juego:
-  1. el sentido contrario (vuelta de New Street, Sutton Coldfield Platform 1);
+  1. ~~el sentido contrario~~: hecho el 2026-12-12 (Redditch → Longbridge);
   2. otro tren y otra ruta (Acela en Washington–Baltimore), que da δ, la longitud y el margen;
   3. una parada con V5 frenando sola en la Fase 4.
 - Al empezar puede haber varias teselas posibles: hay que esperar a que el tren se mueva (hasta

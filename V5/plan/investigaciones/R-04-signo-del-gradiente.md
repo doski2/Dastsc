@@ -31,6 +31,19 @@ que `Gradient` (56 con el contrario). En la 323 con esta cabina, `Gradient` posi
 el signo está invertido respecto a «positivo = subida». Falta: mirar las 56 contrarias (¿freno
 dinámico, transiciones?), repetir con la otra cabina y con otro tren.
 
+## La altura da el signo sin esperar a una deriva (2026-12-12, 323)
+
+- FACT: el plugin ya manda `ny`, la altura del tren. En 24 tramos de pendiente constante (150–2311 m,
+  capturas `20261212T014335` y `20261212T114527`, una en cada sentido de la línea), `−100·Δny/Δs`
+  coincide con `grad` con un error de 0,02 como mucho, con signo incluido.
+- FACT: por tanto `GetGradient` viene en **%**, no en ‰ (el Lua de V4 lo multiplica por 10), y en la
+  323 con la cabina delantera **positivo es bajada en los dos sentidos** de la línea.
+- FACT: en deriva cuadra en pendientes fuertes: a −1,48 % frena 0,157 m/s² (la gravedad explica
+  0,145). Con menos de 0,5 % la resistencia tapa la pendiente y el método de la aceleración se
+  equivoca (de ahí las muestras contrarias de `resumen`).
+- **Método propuesto:** comparar `grad` con `−Δny/Δs` al moverse el tren. Vale con tracción o con
+  freno, y no hay que calibrar nada. Falta: otro tren y la otra cabina.
+
 ## Salida
 
 Regla en el mundo (`nucleo/mundo`) que decide el signo sola, con su calidad («aún no sé»), y el

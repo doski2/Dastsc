@@ -310,6 +310,33 @@ Límites:
 - es una regla del laboratorio: en V5 la confirmación de la parada debería venir del juego
   (`IsAtDestination`, puertas).
 
+## Sentido contrario (2026-12-12, con juego: prueba 1)
+
+Captura `20261212T114527.jsonl` (323, 2P11, Redditch → Longbridge, 12,2 km, 11 474 ciclos sin huecos).
+Conduce el usuario. La captura termina en marcha nada más salir de Longbridge.
+
+- **Distancia por la vía frente al odómetro**, en tres aproximaciones (Alvechurch, Barnt Green y
+  Longbridge) desde 4000 m: error de +0,01 % a +0,14 % entre 1 y 4 km, y de 1,6 m como mucho por debajo.
+- **δ sale igual en este sentido.** `IsAtDestination` pasa a 1 con el punto de `getNearPosition` a
+  11,1–12,7 m de la entrada del andén (entra la punta) y a 0 cuando la cola (144,2 m) llega al
+  final, con menos de 1 m de diferencia en Redditch, Alvechurch y Barnt Green.
+- **Las puertas dicen si la punta está dentro** (tres capturas; punta = `getNearPosition` + 12 m):
+
+  | Parada | Punta respecto al final del andén | `DoorInterlock` 1→0 | Puerta de cabeza (`DoorsOpenClose…`) |
+  |---|---|---|---|
+  | Sutton Coldfield P2 (dos veces), Chester Road P2, Erdington P2 (dos veces) | de −56 a −3 m | sí | abre |
+  | Longbridge P1 | +2,6 m | sí | no |
+  | Alvechurch P1 | +4,6 m | sí | no |
+  | Barnt Green P3 | +6,6 m | sí | no |
+  | Duddeston P1 (pasada adrede) | +25 m | no | no |
+
+  INFERENCE: la puerta de cabeza solo abre si la punta no pasa del final. El margen de 5 m del ADR
+  0004 hace falta. `DoorInterlock` solo no basta para dar la parada por perfecta.
+- **Andén más corto que el tren:** Redditch mide 141,8 m y el tren 144,2. De salida, la punta está
+  unos 8 m antes del final y la cola fuera; el juego abre puertas y deja salir.
+
+Falta: New Street 08A (51 m), que no se ha llegado a probar, y otro tren.
+
 ## Salida
 
 Una tabla por vía con error medio y máximo a cada distancia y la decisión en un ADR: de dónde sale

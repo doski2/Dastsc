@@ -19,7 +19,7 @@ Nada pendiente: la Fase L espera a la sesión con juego.
 
 **Con juego**, siguiendo [GUION_SESION_JUEGO](GUION_SESION_JUEGO.md) (pruebas 1 y 2, comandos
 incluidos):
-1. Sentido contrario en Cross City (Redditch → Kings Norton o New Street): ADR 0004.
+1. ~~Sentido contrario en Cross City~~: hecho (sesión 13). Queda New Street 08A (andén de 51 m).
 2. El Acela en Washington–Baltimore: δ (punto de `getNearPosition`), longitud del tren y margen
    de parada; zonas con otro tren (ADR 0004).
 3. La Class 350 en Cross City: qué definición de `AWS` (repetido en el blueprint) usa el juego,
@@ -28,6 +28,16 @@ incluidos):
 5. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
 
 ---
+
+## 2026-12-12 (13) — Prueba 1 con juego: sentido contrario
+
+- Captura `20261212T114527.jsonl`: 323, 2P11, Redditch → Longbridge (4 paradas, 12,2 km). No se llegó a
+  Kings Norton ni a New Street.
+- **R-01 / ADR 0004:** la distancia por la vía funciona en el sentido contrario (error ≤ 0,14 % entre
+  1 y 4 km) y δ sigue siendo 12 m.
+- **J34:** la puerta de cabeza no abre si la punta pasa del final del andén, aunque sean 2,6 m.
+- **R-04 / J33:** la altura `ny` da el signo de la pendiente sin calibrar. `Gradient` viene en %, no
+  en ‰.
 
 ## 2026-12-12 (12) — Escenarios preparados y ensayo en seco
 
