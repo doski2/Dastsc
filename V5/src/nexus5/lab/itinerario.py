@@ -19,7 +19,7 @@ from nexus5.adaptadores.juego.escenario import leer_servicio
 from nexus5.adaptadores.juego.serz import convertir
 from nexus5.adaptadores.juego.tracks import cargar_ruta
 from nexus5.lab.tren_en_via import posiciones_de_captura
-from nexus5.via.itinerario import PARADO_MS, Estado, Etapa, SeguidorDeItinerario, etapas
+from nexus5.via.itinerario import PARADO_MS, Estado, Etapa, etapas, seguir
 from nexus5.via.red import Red
 
 
@@ -39,13 +39,13 @@ def _nombre(etapas: list[Etapa], indice: int) -> str:
 
 def recorrer(captura: Path, etapas: list[Etapa], red: Red) -> list[str]:
     """Lo que pasa en una captura: cada cambio de parada siguiente y cada parada hecha."""
-    seguidor = SeguidorDeItinerario(etapas, red)
+    estado: Estado | None = None
     lineas: list[str] = []
     indice: int | None = None
     quieto: Estado | None = None
     """El último estado parado en el andén de la etapa: donde quedó el tren."""
     for m in posiciones_de_captura(captura, red):
-        estado = seguidor.paso(m.pos, m.v, m.t)
+        estado = seguir(etapas, red, estado, m.pos, m.v, m.t)
         if estado.indice != indice:
             if indice is not None:
                 anden = etapas[indice].anden

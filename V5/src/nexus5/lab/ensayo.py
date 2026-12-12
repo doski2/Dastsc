@@ -29,7 +29,7 @@ from nexus5.lab.itinerario import recorrer
 from nexus5.via.geometria import Anden, Punto2
 from nexus5.via.itinerario import Etapa, etapas
 from nexus5.via.red import PosicionEnVia, Red
-from nexus5.via.tesela import BuscadorDeTesela
+from nexus5.via.tesela import Candidata, buscar_tesela
 
 PASO_M = 5.0
 V_MS = 20.0
@@ -182,13 +182,13 @@ def escribir_captura(puntos: list[Punto], fichero: Path) -> None:
 
 def metros_hasta_la_tesela(red: Red, nxz: list[Punto2], desde: int) -> tuple[int, float | None]:
     """(teselas posibles al empezar, metros que hay que andar para quedarse con una)."""
-    buscador = BuscadorDeTesela(red)
+    candidatas: tuple[Candidata, ...] = ()
     al_empezar = 0
     for i, (nx, nz) in enumerate(nxz[desde:]):
-        hallada = buscador.paso(nx, nz)
+        candidatas = buscar_tesela(red, candidatas, nx, nz)
         if i == 0:
-            al_empezar = buscador.posibles
-        if hallada is not None:
+            al_empezar = len(candidatas)
+        if len(candidatas) == 1:
             return al_empezar, i * PASO_M
     return al_empezar, None
 

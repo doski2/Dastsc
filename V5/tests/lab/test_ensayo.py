@@ -13,7 +13,7 @@ from nexus5.via.geometria import Anden, Segmento, Tramo, TrozoDeAnden
 from nexus5.via.itinerario import Etapa
 from nexus5.via.red import Conexion, Red
 from nexus5.via.servicio import Parada
-from nexus5.via.tesela import BuscadorDeTesela
+from nexus5.via.tesela import Candidata, buscar_tesela
 
 U = (0.8, 0.6)
 """Dirección de la vía: en diagonal, para que no se repita a sí misma cada 1024 m."""
@@ -46,25 +46,32 @@ def etapa(nombre: str, tramo: str, desde: float, hasta: float, paso: bool = Fals
 
 
 def test_la_tesela_falsa_cae_al_salirse_de_la_via() -> None:
-    buscador = BuscadorDeTesela(red())
-    assert buscador.paso(*en(100)) is None
-    assert buscador.posibles == 2
-    for s in range(105, 200, 5):
-        assert buscador.paso(*en(s)) is None
-    hallada = None
+    la_red = red()
+    candidatas: tuple[Candidata, ...] = ()
+    for s in range(100, 200, 5):
+        candidatas = buscar_tesela(la_red, candidatas, *en(s))
+        assert len(candidatas) == 2
     for s in range(200, 215, 5):
-        hallada = buscador.paso(*en(s))
-    assert hallada is not None
-    assert hallada[0] == (0, 0)
+        candidatas = buscar_tesela(la_red, candidatas, *en(s))
+    assert [c.partida for c in candidatas] == [(0, 0)]
 
 
 def test_la_tesela_falsa_cae_al_cruzar_la_via() -> None:
-    buscador = BuscadorDeTesela(red())
-    assert buscador.paso(*en(2098.4)) is None  # también sobre la vía que cruza
-    assert buscador.posibles == 2
-    hallada = buscador.paso(*en(2101.6))
-    assert hallada is not None
-    assert hallada[0] == (0, 0)
+    la_red = red()
+    antes = buscar_tesela(la_red, (), *en(2098.4))
+    assert len(antes) == 2  # también sobre la vía que cruza
+    despues = buscar_tesela(la_red, antes, *en(2101.6))
+    assert [c.partida for c in despues] == [(0, 0)]
+    # El mismo estado y el mismo ciclo dan siempre lo mismo: no se guarda nada por dentro.
+    assert buscar_tesela(la_red, antes, *en(2101.6)) == despues
+
+
+def test_sin_teselas_posibles_se_empieza_de_nuevo() -> None:
+    la_red = red()
+    antes = buscar_tesela(la_red, (), *en(100))
+    fuera = buscar_tesela(la_red, antes, 500.0, 20.0)  # un salto: ninguna está en la vía
+    assert fuera == ()
+    assert len(buscar_tesela(la_red, fuera, *en(300))) == 1
 
 
 def test_ensayo_de_punta_a_punta(tmp_path: Path) -> None:

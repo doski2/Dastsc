@@ -60,8 +60,8 @@ De la 2 a la 9 es núcleo puro. `via/` y `mando/` no los importa `nucleo/`: los 
 ### 3.2 Situar
 
 - Hace lo de la 0004: tesela, posición en la vía y distancia por la vía hasta el andén de la parada siguiente.
-- Guarda su estado en la memoria del núcleo, no en el objeto. Hoy `BuscadorDeTesela` y `SeguidorDeItinerario` lo
-  guardan dentro: se cambian al moverlos (Fase 2).
+- Guarda su estado en la memoria del núcleo, no en el objeto: `via.tesela.buscar_tesela` y
+  `via.itinerario.seguir` reciben el estado del ciclo anterior y devuelven el nuevo.
 - Da la distancia con su **calidad**: `buena`, `dudosa` o `ninguna`, con las cinco condiciones de la 0004. Solo con
   `buena` hay objetivo de andén.
 

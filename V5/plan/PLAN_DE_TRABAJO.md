@@ -12,7 +12,7 @@ antes que el juego, y **el juego antes que el segundo tren**.
 Fase 0  Debate y decisiones (A, B, C)                    cerrada
 Fase L  Laboratorio: plugin de lab, herramientas, panel de datos   cerrada
 Fase 1  Arquitectura escrita (estructura, contrato, arquitectura)
-Fase 2  Cimientos (repo, CI, plugin mínimo, arnés de V4)   ← estamos aquí
+Fase 2  Cimientos (repo, CI, plugin mínimo, arnés de V4)   ✔ 2026-12-12
 Fase 3  Núcleo + Class 323 en el simulador
 Fase 4  Juego real con la 323 (mirar → mandar → jugador → panel)
 Fase 5  Segundo tren (freno separado) sin tocar el núcleo
@@ -101,13 +101,18 @@ Tres documentos, como en TSW6, que el usuario aprueba antes de escribir código:
 - **Salida:** CI verde; humo en el juego (saludo + 30 s de ciclos + una orden con eco); línea base
   calculada.
 
+- **Cerrada el 2026-12-12.** CI verde, humo en las dos cabinas de la 323 y línea base calculada (R-05).
+  De TSW6 V3 se ha adaptado `config`; `nucleo`, `politicas`, `mando` y `simulador` entran en la Fase 3, y
+  `panel`, en la 4.
+
 ## Fase 3 — Núcleo + Class 323 en el simulador
 
 - **Entregables:** mundo (con pausa y calidad de datos), políticas **cartel**, **cadena de
   carteles** (sale sola con el árbitro), **señal** y **andén**; árbitro por deceleración necesaria;
   mando por curva con `muescas.json`; paquete `trenes/class323/`; **simulador** con `fisica.json`
   medida; episodios de V4 como tests.
-- **Salida:** en el simulador, la 323 cumple A.3 y **iguala o mejora la línea base de V4**;
+- **Salida:** en el simulador, la 323 cumple A.3 y **iguala o mejora la línea base de V4**
+  en lo que se puede comparar, la suavidad (R-05);
   cobertura del núcleo ≥ 90 %.
 
 ## Fase 4 — Juego real con la 323

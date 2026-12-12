@@ -10,7 +10,7 @@ Convierte `Scenario.bin` a XML con `serz.exe` del juego (en `V5/datos/serz/`, nu
 - sus paradas en orden (`cDriverInstructionTarget`): nombre, entidad, hora (desde el inicio),
   duración, si es paso (`Waypoint`);
 - la posición inicial del primer vehículo (`cFarMatrix`: tile × 1024 + desplazamiento) y su tile,
-  que es lo que necesita `posicion.Seguidor`.
+  que es lo que necesita `posicion.EnTesela`.
 
 Con `--db` busca la posición de cada parada en la tabla `route_entities` de `scenarios.db` (la
 generó `scenario_index.py` de V3 desde `Networks/Tracks.bin` de la ruta) y da la distancia en

@@ -15,9 +15,9 @@ from pathlib import Path
 from nexus5.adaptadores.juego.pares import leer_pares
 from nexus5.via.geometria import Anden, Punto2
 from nexus5.via.itinerario import EN_MARCHA_MS, PARADO_MS
-from nexus5.via.posicion import Seguidor, SeguidorTile
+from nexus5.via.posicion import EnTesela
 from nexus5.via.red import HastaAnden, PosicionEnVia, Red
-from nexus5.via.tesela import PASO_RUMBO_M, BuscadorDeTesela
+from nexus5.via.tesela import PASO_RUMBO_M, Candidata, buscar_tesela
 
 
 @dataclass(frozen=True)
@@ -39,7 +39,7 @@ class Muestra:
 def posiciones_de_captura(captura: Path, red: Red) -> Iterator[Muestra]:
     """El tren de una captura de `nexus5.lab.captura`, situado en la vía ciclo a ciclo.
 
-    Usa `NX/NZ` y la tesela que deja el recorrido sobre la vía (`BuscadorDeTesela`). Como la captura
+    Usa `NX/NZ` y la tesela que deja el recorrido sobre la vía (`buscar_tesela`). Como la captura
     está entera, una vez encontrada se vuelve al principio y no se pierde nada. La marcha sale de
     dos posiciones separadas 3 m: hasta tenerla no se da nada."""
     ciclos: list[tuple[float, float, float, float]] = []
@@ -55,24 +55,22 @@ def posiciones_de_captura(captura: Path, red: Red) -> Iterator[Muestra]:
     # Lo primero que lee la captura puede ser de una sesión anterior.
     while len(ciclos) > 1 and ciclos[1][0] - ciclos[0][0] > 2:
         ciclos.pop(0)
-    buscador = BuscadorDeTesela(red)
-    tesela: tuple[int, int] | None = None
+    candidatas: tuple[Candidata, ...] = ()
     desde = 0
     for i, (_, nx, nz, _) in enumerate(ciclos):
-        if buscador.posibles == 0:
+        if not candidatas:
             desde = i
-        hallada = buscador.paso(nx, nz)
-        if hallada is not None:
-            tesela = hallada[0]
+        candidatas = buscar_tesela(red, candidatas, nx, nz)
+        if len(candidatas) == 1:
             break
-    if tesela is None:
+    if len(candidatas) != 1:
         return
-    seguidor = Seguidor(SeguidorTile(tesela[0]), SeguidorTile(tesela[1]))
+    donde = EnTesela(candidatas[0].partida, *ciclos[desde][1:3])
     anterior: Punto2 | None = None
     rumbo: Punto2 | None = None
     for t, nx, nz, v in ciclos[desde:]:
-        p = seguidor.paso(nx, nz)
-        punto = (p.x, p.z)
+        donde = donde.mover(nx, nz)
+        punto = (donde.punto.x, donde.punto.z)
         if anterior is None:
             anterior = punto
         elif math.dist(anterior, punto) >= PASO_RUMBO_M:

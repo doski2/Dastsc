@@ -3,7 +3,7 @@
 Dos proyectos distintos con la misma idea: **el programa frena y tú conduces**. Este documento enseña cómo lo hace cada
 uno, en qué punto va y qué puede aprender del otro. Es un documento vivo: cómo se actualiza está en [§ 7](#7-cómo-se-actualiza).
 
-**Última revisión:** 2026-12-12 · TSW6 V3 en `33d5bd9` (2026-12-09) · V5 al empezar la Fase 2
+**Última revisión:** 2026-12-12 · TSW6 V3 en `33d5bd9` (2026-12-09) · V5 al cerrar la Fase 2
 
 > **Ojo al comparar:** lo de TSW6 está funcionando en el juego. Lo del freno de V5 está **diseñado, sin programar**: sus
 > cifras son del tren, medidas en el juego, no de V5 conduciendo.
@@ -20,7 +20,7 @@ uno, en qué punto va y qué puede aprender del otro. Es un documento vivo: cóm
 | Arquitectura | Aprobada y programada | Aprobada (2026-12-12) |
 | Simulador | Sí | Fase 3 |
 | Frena en el juego | **Sí**, desde el 2026-12-06 | Fase 4 |
-| Ahora mismo | Sesiones reales, panel y segundo cartel | Plugin de producción |
+| Ahora mismo | Sesiones reales, panel y segundo cartel | Plugin probado en el juego; empieza el simulador |
 
 ## 2. La idea que comparten
 
@@ -81,6 +81,7 @@ La meta de los dos es casi la misma: parar a ±2 m, no pasar un cartel por más 
 | **Paradas en el simulador** | 198 de 198 a ±2 m, siempre antes del punto | Fase 3 |
 | **Deceleración máxima** | 0,62 m/s² (simulador) | Meta: 1,0 |
 | **Precisión del freno** | Error medio por frenada casi siempre por debajo de 0,02 m/s² | — |
+| **El sistema anterior** | V2 | V4: 55 frenadas hasta parar con la 323, 0,71 m/s² de mediana y 1,03 de máximo (R-05) |
 | **Distancia a la parada** | La del juego | Error de hasta el 0,07 %, de 300 m a 4 km |
 
 **Dónde falla TSW6 hoy,** según sus notas:
@@ -112,7 +113,7 @@ La meta de los dos es casi la misma: parar a ±2 m, no pasar un cartel por más 
 | N2 | Un objetivo por cada cartel visible. V3 tiene el mismo plan, pero el juego aún no le da el segundo (su R-16) | 💡 |
 | N3 | Parar ante un rojo, pidiendo que se vea varios ciclos seguidos | 💡 V3 lo aplazó (su 0012) |
 | N4 | Contar la pendiente desde el principio de la frenada, no solo al final | 💡 |
-| N5 | Guardar lo generado separado de lo corregido a mano, para rehacer un tren sin perder nada | 💡 |
+| N5 | Guardar lo generado separado de lo corregido a mano, para rehacer un tren sin perder nada. En V5 ya está hecho (`ajustes.json`) | 💡 |
 
 ### Sin resolver en ninguno
 

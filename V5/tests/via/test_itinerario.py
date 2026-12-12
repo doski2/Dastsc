@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from nexus5.via.geometria import Anden, Segmento, Tramo, TrozoDeAnden
-from nexus5.via.itinerario import Etapa, SeguidorDeItinerario, etapas
+from nexus5.via.itinerario import Estado, Etapa, etapas, seguir
 from nexus5.via.red import Conexion, PosicionEnVia, Red
 from nexus5.via.servicio import Parada, Servicio
 
@@ -44,15 +44,16 @@ def test_etapas_sin_marcador() -> None:
 
 
 def test_parada_corta_no_cuenta_y_larga_si() -> None:
-    seguidor = SeguidorDeItinerario(lista(), red_recta())
-    t = 0.0
+    la_red, t = red_recta(), 0.0
+    estado: Estado | None = None
 
     def ir(tramo: str, d: float, v: float, segundos: float = 1.0) -> int:
-        nonlocal t
+        nonlocal t, estado
         t += segundos
-        return seguidor.paso(PosicionEnVia(tramo, d, 1, 0.0), v, t).indice
+        estado = seguir(lista(), la_red, estado, PosicionEnVia(tramo, d, 1, 0.0), v, t)
+        return estado.indice
 
-    estado = seguidor.paso(PosicionEnVia("A", 10, 1, 0.0), 10.0, t)
+    estado = seguir(lista(), la_red, None, PosicionEnVia("A", 10, 1, 0.0), 10.0, t)
     assert estado.indice == 0
     assert estado.hasta is not None
     assert estado.hasta.entrada == pytest.approx(40)
@@ -73,8 +74,7 @@ def test_parada_corta_no_cuenta_y_larga_si() -> None:
 
 
 def test_empieza_a_mitad_de_servicio() -> None:
-    seguidor = SeguidorDeItinerario(lista(), red_recta())
-    estado = seguidor.paso(PosicionEnVia("B", 30, 1, 0.0), 15.0, 0.0)
+    estado = seguir(lista(), red_recta(), None, PosicionEnVia("B", 30, 1, 0.0), 15.0, 0.0)
     assert estado.indice == 3
     assert estado.hasta is not None
     assert estado.hasta.entrada == pytest.approx(70)

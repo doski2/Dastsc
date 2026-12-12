@@ -12,10 +12,15 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 - **V4 está puesto en el juego.** Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`.
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
-**Siguiente paso, sin juego (Fase 2,** [PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)**):**
-1. Situar sin estado dentro: `BuscadorDeTesela` y `SeguidorDeItinerario` (arquitectura § 3.2). Con eso se
-   cierra la Fase 2.
-2. Fase 3: el simulador con la 323 y su `fisica.json`.
+**La Fase 2 está cerrada. Siguiente paso, sin juego (Fase 3,** [PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)**):**
+1. `fisica.json` de la 323 con lo medido en R-07 (curva, tiempos y deriva) y el simulador, comprobado contra
+   las capturas reales.
+2. Mundo, políticas, árbitro y mando por curva; los 108 episodios de V4 como batería.
+3. Con el simulador: cuándo empezar a frenar con pocas muescas (P1 de la
+   [comparación](../docs/comparacion-tsw6.md)).
+
+**Por ver la próxima vez que V5 esté puesto en el juego:** que con un ciclo cada 3 fotogramas lleguen unos 10
+por segundo (el cambio se hizo después del humo).
 
 **Mientras el usuario juega:** los logs de V4 no sirven para esto (no guardan posición ni tubería). Hace
 falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
@@ -33,6 +38,16 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-12 (25) — Situar sin estado dentro y cierre de la Fase 2 (sin juego)
+
+- `via/`: `buscar_tesela`, `EnTesela.mover` y `seguir` reciben el estado anterior y devuelven el nuevo. Ya no
+  existen `BuscadorDeTesela`, `SeguidorDeItinerario` ni `Seguidor`. Así una sesión grabada se puede repetir
+  desde cualquier punto y da siempre lo mismo.
+- Sin cambios de resultado: las 27 salidas de referencia (capturas reales, ensayos y catálogos) son idénticas.
+  186 tests.
+- **Fase 2 cerrada:** CI en verde, humo en el juego y línea base. [Comparación](../docs/comparacion-tsw6.md) con
+  TSW6 revisada.
 
 ## 2026-12-12 (24) — Datos de V4: línea base y episodios (sin juego)
 

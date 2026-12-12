@@ -1,6 +1,7 @@
 """Qué parada del servicio es la siguiente y a qué distancia está por la vía (R-01, ADR 0004).
 
-`SeguidorDeItinerario` lleva la cuenta de la parada siguiente con la posición y la velocidad:
+`seguir` lleva la cuenta de la parada siguiente con la posición y la velocidad. No guarda nada:
+recibe el `Estado` del ciclo anterior y devuelve el nuevo.
 
 - una parada queda hecha cuando el tren se para al menos 20 s con el punto de `getNearPosition`
   (centro del primer coche) dentro del andén o poco pasado, y luego arranca; o si lo deja atrás de
@@ -14,6 +15,7 @@ Es una regla del laboratorio, sin el juego: V5 podrá preguntar al juego (`IsAtD
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from nexus5.via.geometria import Anden
@@ -43,6 +45,8 @@ def etapas(servicio: Servicio, andenes: dict[str, Anden]) -> list[Etapa]:
 
 @dataclass(frozen=True)
 class Estado:
+    """Lo que hay que recordar de un ciclo al siguiente."""
+
     indice: int
     """Etapa siguiente; `len(etapas)` cuando se acabó el servicio."""
     hasta: HastaAnden | None
@@ -51,59 +55,46 @@ class Estado:
     """Hora (de la captura) desde la que el tren está parado en el andén de la etapa."""
 
 
-class SeguidorDeItinerario:
-    def __init__(self, etapas: list[Etapa], red: Red) -> None:
-        self.etapas = etapas
-        self.red = red
-        self.indice: int | None = None
-        self._parado_desde: float | None = None
+def _sincronizar(etapas: Sequence[Etapa], red: Red, pos: PosicionEnVia) -> int:
+    """La etapa más cercana por delante (o en la que está el tren); a igual distancia, la
+    primera."""
+    mejor: tuple[float, int] | None = None
+    for i, e in enumerate(etapas):
+        if e.anden is None:
+            continue
+        h = red.hasta_anden(pos, e.anden, atras=0.0)
+        if h is not None and (mejor is None or h.entrada < mejor[0]):
+            mejor = (h.entrada, i)
+    return mejor[1] if mejor is not None else 0
 
-    def _sincronizar(self, pos: PosicionEnVia) -> int:
-        """La etapa más cercana por delante (o en la que está el tren); a igual distancia, la
-        primera."""
-        mejor: tuple[float, int] | None = None
-        for i, e in enumerate(self.etapas):
-            if e.anden is None:
-                continue
-            h = self.red.hasta_anden(pos, e.anden, atras=0.0)
-            if h is not None and (mejor is None or h.entrada < mejor[0]):
-                mejor = (h.entrada, i)
-        return mejor[1] if mejor is not None else 0
 
-    def paso(self, pos: PosicionEnVia, v: float, t: float) -> Estado:
-        if self.indice is None:
-            self.indice = self._sincronizar(pos)
-        while self.indice < len(self.etapas):
-            etapa = self.etapas[self.indice]
-            if etapa.anden is None:
-                self._avanzar()
-                continue
-            h = self.red.hasta_anden(pos, etapa.anden, atras=PASADO_DE_LARGO_M + 50.0)
-            if etapa.parada.paso:
-                if h is not None and h.fin < 0:
-                    self._avanzar()
-                    continue
-            else:
-                if h is not None and h.fin < -PASADO_DE_LARGO_M:
-                    self._avanzar()
-                    continue
-                if (
-                    abs(v) < PARADO_MS
-                    and h is not None
-                    and h.entrada <= 0
-                    and h.fin > -PASADO_PARADO_M
-                ):
-                    if self._parado_desde is None:
-                        self._parado_desde = t
-                elif abs(v) > EN_MARCHA_MS and self._parado_desde is not None:
-                    if t - self._parado_desde >= PARADA_MINIMA_S:
-                        self._avanzar()
-                        continue
-                    self._parado_desde = None
-            return Estado(self.indice, h, self._parado_desde)
-        return Estado(self.indice, None, None)
-
-    def _avanzar(self) -> None:
-        assert self.indice is not None
-        self.indice += 1
-        self._parado_desde = None
+def seguir(
+    etapas: Sequence[Etapa],
+    red: Red,
+    antes: Estado | None,
+    pos: PosicionEnVia,
+    v: float,
+    t: float,
+) -> Estado:
+    """La parada siguiente en este ciclo. `antes` es el estado del anterior; `None`, al empezar."""
+    indice = antes.indice if antes is not None else _sincronizar(etapas, red, pos)
+    parado_desde = antes.parado_desde if antes is not None else None
+    for i in range(indice, len(etapas)):
+        if i != indice:
+            parado_desde = None  # lo parado era en el andén anterior
+        etapa = etapas[i]
+        if etapa.anden is None:
+            continue
+        h = red.hasta_anden(pos, etapa.anden, atras=PASADO_DE_LARGO_M + 50.0)
+        if h is not None and h.fin < (0 if etapa.parada.paso else -PASADO_DE_LARGO_M):
+            continue  # atrás: hecha o pasada de largo
+        if not etapa.parada.paso:
+            en_anden = h is not None and h.entrada <= 0 and h.fin > -PASADO_PARADO_M
+            if abs(v) < PARADO_MS and en_anden:
+                parado_desde = t if parado_desde is None else parado_desde
+            elif abs(v) > EN_MARCHA_MS and parado_desde is not None:
+                if t - parado_desde >= PARADA_MINIMA_S:
+                    continue  # ha parado y arranca: hecha
+                parado_desde = None
+        return Estado(i, h, parado_desde)
+    return Estado(len(etapas), None, None)
