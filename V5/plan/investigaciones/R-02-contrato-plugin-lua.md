@@ -70,6 +70,16 @@
 | ¿Hace falta `SetRailDriverConnected`? | Sin aclarar: en todas las pruebas buenas estaba conectado (la captura lo hace al arrancar, como V4). Probar con `captura --sin-raildriver`. |
 | Prueba de muescas (punto 4) | Pendiente: mandar un valor entre muescas con el tren parado. |
 
+## NexusLab mudo con la P42DC (2026-12-12, prueba 3)
+
+- FACT: con la build `20261212d` escribió 4 ciclos (0,5 s) y se calló; con la `20261212e`, ninguno en
+  toda la conducción. No hay `NexusLab_error.txt`.
+- FACT: el script de la locomotora siguió corriendo: `SpeedoUnits`, que escribe su `Update`, va con
+  la velocidad en 3 539 de 3 569 muestras. El envoltorio llama a `getdata()` justo después.
+- INFERENCE (por descarte): `GetIsEngineWithKey` no vale 1 en esta conducción rápida. V4 usa la misma
+  condición, así que tampoco recibiría datos. Falta medirlo con un diagnóstico que no dependa de la llave.
+- La grabadora ya no se queda sin datos: tras 2 s de silencio lee los mandos por la DLL.
+
 ## Fuentes externas (GitHub, 2026-12-12)
 
 - **API Lua de RailWorks tipada:** [YoRyan/railworks-tstl-template](https://github.com/YoRyan/railworks-tstl-template),

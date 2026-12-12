@@ -6,27 +6,35 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-NexusLab va por la build `20261212d` (vigila hasta 30 paradas; antes, 12).
-NexusLab está instalado en el juego (2026-12-12) para las pruebas 3 a 5: al terminar hay que volver a
+NexusLab va por la build `20261212e` (sigue escribiendo si pierde la llave).
+NexusLab está instalado en el juego (2026-12-12) para las pruebas 4 y 5: al terminar hay que volver a
 V4. Todo desde `V5/` (`cd V5`).
 
 **Decidir (usuario):** nada pendiente. El ADR
 [0004](decisiones/0004-distancia-a-la-parada.md) (distancia a la parada por la vía) está aceptado.
 
-**Sin juego:** nada pendiente de la Fase L. Faltan los resultados de las tres pruebas de abajo.
+**Sin juego:** nada pendiente de la Fase L. Faltan los resultados de las dos pruebas de abajo.
 
 **Con juego**, siguiendo [GUION_SESION_JUEGO](GUION_SESION_JUEGO.md) (comandos incluidos):
-1. Prueba 3: la P42DC en conducción rápida, más allá de «Suppression» (R-07).
-2. Prueba 4: el Acela de Baltimore a BWI, una parada buena (ADR 0004).
-3. Prueba 5: la 323 sencilla hasta New Street 08A, andén de 51 m (R-01, R-07).
+1. Prueba 4: el Acela de Baltimore a BWI, una parada buena (ADR 0004).
+2. Prueba 5: la 323 sencilla hasta New Street 08A, andén de 51 m (R-01, R-07).
 
 **Con juego, más adelante** (sin guion):
 1. La Class 350 en Cross City: qué definición de `AWS` (repetido en el blueprint) usa el juego,
    comparando con la lista de la DLL (R-03).
 2. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
 3. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
+4. R-02: por qué calla NexusLab con la P42DC (valor de `GetIsEngineWithKey` en conducción rápida).
+5. R-07: aflojar a medias sin pasar por 0, y el aflojado de un mercancías (GP38-2 o SD70M).
 
 ---
+
+## 2026-12-12 (15) — Prueba 3 con juego: el freno de la P42DC
+
+- Primer intento perdido: NexusLab escribió 4 ciclos y calló. La grabadora lee ahora la DLL si el
+  plugin calla, y la repetición se grabó así: `20261212T135044.jsonl`, 377 s.
+- **R-07 / J36:** pasar de 0,77 a 0,90 no suelta el freno. Al soltar del todo tarda 24 s en quedar libre.
+- **R-02 / J37:** NexusLab siguió mudo en la repetición (build `20261212e`). Causa probable: la llave.
 
 ## 2026-12-12 (14) — Qué trenes frenan como el Acela (sin juego)
 

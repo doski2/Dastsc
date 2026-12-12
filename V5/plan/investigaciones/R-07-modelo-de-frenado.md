@@ -102,6 +102,37 @@ muescas de `TrainBrakeControl`:
   máximo: queda en `null` y por medir. Pasan de 377 a 373 los vehículos con el freno completo.
 - V4: ningún otro perfil repite el fallo. Los de P42, P32, MP36, SD70 y ES44 no tienen muescas de freno.
 
+## El freno de la P42DC: el 0,9 no lo suelta (2026-12-12, prueba 3)
+
+Captura `20261212T135044.jsonl`, leída por la DLL (el plugin no escribió: R-02). 377 s, unas 10
+muestras por segundo. Tubería suelta: 110 psi. Deceleraciones sin corregir la pendiente.
+
+| Palanca | Tubería | Cilindro | Deceleración |
+|---|---|---|---|
+| 0,52 desde suelto | 91,3 | 66,7 | 0,79 m/s² |
+| 0 durante 4 s y **0,35** sin recargar (tubería en 100,9) | 88,3 | 77,6 | 0,81 m/s² |
+| 0,77 desde suelto («Suppression») | 84,0 | 92,8 | 0,84–0,88 m/s² |
+| 0,90 viniendo de 0,77 («ContinuousService») | 84,0 | 92,8 | 0,82–0,85 m/s² |
+
+- FACT: pasar de 0,77 a 0,90 **no cambia nada**: ni suelta ni frena más. El riesgo del Acela no está
+  en la P42DC. Para los otros vehículos con «ContinuousService» es INFERENCE.
+- FACT: en equilibrio, cilindro = 3,57 × (110 − tubería), en las cuatro filas.
+- INFERENCE (dos puntos y el tope): la tubería baja 26 × palanca / 0,72 **desde donde esté** al
+  aplicar, y como mucho hasta 84. Por eso 0,35 sin recargar frenó más que 0,52 desde suelto.
+- FACT: al aplicar, la tubería baja 5,3 psi/s y el cilindro sube 19 psi/s: servicio máximo en unos 5 s.
+- FACT: al soltar, la tubería sube 2,7 psi/s y el cilindro baja 3,85 psi/s. Desde el servicio máximo
+  son 10 s para recargar y **24 s para que el freno quede libre**. Los primeros 6 s apenas se nota:
+  la deceleración sigue en 0,8 m/s².
+- FACT: entre 67 y 93 psi de cilindro la deceleración casi no cambia (0,79–0,88).
+- Sin medir: bajar de 0,5 a 0,3 **sin pasar por 0**. En la prueba se pasó por 0.
+
+**Frente a los mercancías (ficheros, sin medir):** GP38-2 y SD70M comparten con la P42DC la válvula
+triple y la caída de 26 psi en servicio máximo. Cambian la tubería (90 psi, simple) y el aflojado,
+más lento; la SD70M no afloja por grados (`GraduatedRelease` falso).
+
+**Para V5:** en estos trenes hay que soltar mucho antes de lo que parece, y calcular la siguiente
+frenada con la presión que haya en la tubería, no solo con la palanca.
+
 ## Salida
 
 Esquema `fisica.json` (curva por banda de velocidad, tiempo de respuesta, factor por formación) y
