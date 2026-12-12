@@ -16,10 +16,9 @@ está instalado. Todo desde `V5/` (`cd V5`). Último commit de la sesión: `e7bd
    (J27). ¿Se acepta esa dependencia, o V5 parchea los scripts por su cuenta?
 
 **Sin juego:**
-1. R-03, punto 3: reconocer el freno de servicio y la tracción de cada tren a partir de su
-   catálogo de mandos (`blueprint.mandos`, `fichas_app`), sin escribirlo a mano.
-2. R-03, Salida: borrador de `herramientas.tren <loco>` (`campos.json` y `muescas.json`).
-3. Preparar las pruebas con juego: escenario de vuelta desde New Street (sentido contrario) y un
+1. R-03, Salida: borrador de `herramientas.tren <loco>` (`campos.json` y `muescas.json`), con
+   `blueprint.mandos` y `funciones.reconocer`.
+2. Preparar las pruebas con juego: escenario de vuelta desde New Street (sentido contrario) y un
    escenario del Acela (`escenario <dir> --lab`, convertir su ruta con `vias --guardar`).
 
 **Con juego** (`lab_instalar.ps1 -Modo lab`, `escenario <dir> --lab`, `captura`; al terminar,
@@ -32,6 +31,17 @@ está instalado. Todo desde `V5/` (`cd V5`). Último commit de la sesión: `e7bd
 4. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
 
 ---
+
+## 2026-12-12 (10) — Tracción y freno de servicio de cada tren
+
+- `nexus5.lab.mapa_teclas`: lee los 159 mapas de teclas del juego (`InputMappers`). Cada motor
+  nombra el suyo, y de ahí sale qué mando es la tracción y cuál el freno, y hacia dónde.
+- `nexus5.lab.funciones`: lo cruza con el blueprint (modo simple, palanca de cabina o mando
+  interno, palanca múltiple). **583 de los 649 vehículos con cabina salen sin dudas**; el resto
+  avisa de la duda en vez de adivinar.
+- El sentido del freno cuadra con la muesca de emergencia en los 414 que la tienen. La 323 y el
+  Acela coinciden con V4; el perfil del ICE T de V4 usaba el mando del modo simple.
+- Pendiente de medir: el neutro de 16 combinadas 0..1 (Class 166, 375 y 377 antiguas).
 
 ## 2026-12-12 (9) — Mandos de la app frente a los blueprints
 
