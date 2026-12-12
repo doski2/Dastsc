@@ -1,0 +1,170 @@
+"""Mundo: `Medidas` + `Situacion` + memoria → `EstadoMundo` (arquitectura.md § 3.3).
+
+Añade lo que necesita memoria o reglas del tren: deceleración filtrada, pendiente coche a coche,
+rojos vistos varias veces y si está frenando el propio tren. Parte de TSW6 V3 (`nucleo/mundo.py`);
+aquí no hace falta mirar la pausa, porque en pausa el plugin calla.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from enum import StrEnum
+
+from nexus5.nucleo.lectura import Lectura, SenalLeida
+from nexus5.nucleo.medidas import Medidas
+
+HUECO_S = 0.5
+"""Si `simt` salta más, los filtros empiezan de nuevo."""
+CICLOS_SEGUIDOS = 3
+"""Los que hay que ver un rojo, o al tren frenando solo, para creérselo (R-08)."""
+TAU_FILTRO_S = 0.3
+TOLERANCIA_INTERNO = 0.05
+SALTO_ROJO_M = 30.0
+"""Un rojo que cambia más que esto de distancia es otro."""
+BASICO_ROJO, PRO_ROJO = 2, 3
+
+
+class Calidad(StrEnum):
+    BUENA = "buena"
+    DUDOSA = "dudosa"
+    NINGUNA = "ninguna"
+
+
+@dataclass(frozen=True, slots=True)
+class Parada:
+    nombre: str
+    distancia_fin_m: float
+    """Por la vía, de la punta del tren al final del andén en el sentido de la marcha."""
+    anden_m: float
+    calidad: Calidad
+    de_paso: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Situacion:
+    """Lo que dice `via/`: dónde está el tren y qué parada toca (§ 3.2)."""
+
+    parada: Parada | None = None
+    por_coche_pct: tuple[float, ...] = ()
+    """Pendiente bajo cada coche (+ = sube). Vacía si no se sabe."""
+
+
+@dataclass(frozen=True, slots=True)
+class PerfilMundo:
+    c0_ms2: float
+    c2_s2_m: float
+    pendiente_ms2_por_pct: float
+    umbral_pendiente_pct: float
+    """Por debajo, el juego no aplica la pendiente de ese coche (J42)."""
+    suelto: float
+    sentido: int
+    """Hacia dónde frena la palanca: +1 o −1."""
+    seguridad: tuple[tuple[str, str], ...] = ()
+    """(sistema, mando interno): frena el tren si el interno pide más que la palanca (R-08)."""
+
+
+@dataclass(frozen=True, slots=True)
+class EstadoMundo:
+    t_s: float
+    dt_s: float | None
+    """Desde el ciclo anterior; `None` en el primero o tras un hueco."""
+    v_ms: float | None
+    decel_ms2: float | None
+    """Medida y filtrada, positiva al frenar."""
+    resistencia_ms2: float
+    """Lo que decelera el tren sin freno ni tracción. Negativa: la cuesta empuja."""
+    palanca: float | None
+    limite_ms: float | None
+    rojo_m: float | None
+    """Distancia al primer rojo, ya confirmado."""
+    situacion: Situacion
+    frena_el_tren: tuple[str, ...]
+    longitud_m: float | None
+    medidas: Medidas
+    faltan: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class MemoriaMundo:
+    t_s: float | None = None
+    decel_ms2: float | None = None
+    rojo_m: float | None = None
+    rojo_veces: int = 0
+    interno_veces: int = 0
+
+
+def es_rojo(s: SenalLeida) -> bool:
+    """El estado «pro» solo cuenta si falta el básico: en el Acela no es fiable (R-06)."""
+    return s.basico == BASICO_ROJO if s.basico is not None else s.pro == PRO_ROJO
+
+
+def _frenan(lectura: Lectura, palanca: float | None, perfil: PerfilMundo) -> tuple[str, ...]:
+    if palanca is None:
+        return ()
+    pide = max(0.0, (palanca - perfil.suelto) * perfil.sentido)
+    return tuple(
+        sistema
+        for sistema, interno in perfil.seguridad
+        if (x := lectura.mandos.get(interno)) is not None and x > pide + TOLERANCIA_INTERNO
+    )
+
+
+def actualizar(
+    medidas: Medidas,
+    lectura: Lectura,
+    situacion: Situacion,
+    memoria: MemoriaMundo,
+    perfil: PerfilMundo,
+) -> tuple[EstadoMundo, MemoriaMundo]:
+    dt = None if memoria.t_s is None else medidas.t_s - memoria.t_s
+    if dt is not None and not 0 < dt <= HUECO_S:
+        dt, memoria = None, MemoriaMundo()
+
+    v = medidas.v_ms
+    decel = None if medidas.acel_ms2 is None else -medidas.acel_ms2
+    if decel is None:
+        decel = memoria.decel_ms2
+    elif memoria.decel_ms2 is not None and dt is not None:
+        decel = memoria.decel_ms2 + dt / (TAU_FILTRO_S + dt) * (decel - memoria.decel_ms2)
+
+    cuentan = [g for g in situacion.por_coche_pct if abs(g) >= perfil.umbral_pendiente_pct]
+    pendiente = perfil.pendiente_ms2_por_pct * sum(cuentan) / max(len(situacion.por_coche_pct), 1)
+    rodar = perfil.c0_ms2 + perfil.c2_s2_m * v * v if v else 0.0
+
+    rojo = min(
+        (s.distancia for s in medidas.senales if es_rojo(s) and s.distancia is not None),
+        default=None,
+    )
+    veces = 0
+    if rojo is not None:
+        esperado = None if memoria.rojo_m is None else memoria.rojo_m - (v or 0.0) * (dt or 0.0)
+        mismo = esperado is not None and abs(rojo - esperado) <= SALTO_ROJO_M
+        veces = memoria.rojo_veces + 1 if mismo else 1
+
+    frenan = _frenan(lectura, medidas.palanca, perfil)
+    internos = memoria.interno_veces + 1 if frenan else 0
+
+    necesarios = {"velocidad": v, "palanca de freno": medidas.palanca, "límite": medidas.limite_ms}
+    mundo = EstadoMundo(
+        t_s=medidas.t_s,
+        dt_s=dt,
+        v_ms=v,
+        decel_ms2=decel,
+        resistencia_ms2=rodar + pendiente,
+        palanca=medidas.palanca,
+        limite_ms=medidas.limite_ms,
+        rojo_m=rojo if veces >= CICLOS_SEGUIDOS else None,
+        situacion=situacion,
+        frena_el_tren=frenan if internos >= CICLOS_SEGUIDOS else (),
+        longitud_m=medidas.valores.get("longitud_m"),
+        medidas=medidas,
+        faltan=tuple(k for k, x in necesarios.items() if x is None),
+    )
+    return mundo, replace(
+        memoria,
+        t_s=medidas.t_s,
+        decel_ms2=decel,
+        rojo_m=rojo,
+        rojo_veces=veces,
+        interno_veces=internos,
+    )

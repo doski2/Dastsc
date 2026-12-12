@@ -1,0 +1,99 @@
+"""Une núcleo, políticas y familia de mando para un tren (estructura.md § 7).
+
+piezas = montar(cargar("class323", sesion={"longitud_m": 144.2}), situador)
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+from nexus5.config.capas import ConfigResuelta
+from nexus5.config.carga import Cargado
+from nexus5.mando.curva import MandoCurva, PerfilCurva
+from nexus5.nucleo.arbitro import PerfilArbitro
+from nexus5.nucleo.envio import PerfilEnvio
+from nexus5.nucleo.medidas import Campo
+from nexus5.nucleo.mundo import PerfilMundo
+from nexus5.nucleo.paso import FamiliaMando, Piezas, Situador
+from nexus5.politicas.anden import Anden
+from nexus5.politicas.avisos import Avisos
+from nexus5.politicas.cartel import Cartel
+from nexus5.politicas.limite import Limite
+from nexus5.politicas.senal import Senal
+
+
+def _curva(c: ConfigResuelta) -> MandoCurva:
+    sentido, suelto = (
+        int(c.numero("tren.mandos.freno.sentido")),
+        c.numero("tren.mandos.freno.suelto"),
+    )
+    factor = c.numero("fisica.factor_freno")
+    tabla: Mapping[str, Any] = c.valor("fisica.curva.muescas")
+    muescas = [(float(x), tuple(float(a) * factor for a in decels)) for x, decels in tabla.items()]
+    return MandoCurva(
+        PerfilCurva(
+            suelto=suelto,
+            sentido=sentido,
+            bandas_ms=tuple(float(b) for b in c.valor("fisica.curva.bandas_ms")),
+            muescas=tuple(sorted(muescas, key=lambda m: m[0] * sentido)),
+            apretar_ms3=c.numero("fisica.respuesta.apretar_ms3"),
+            soltar_ms3=c.numero("fisica.respuesta.soltar_ms3"),
+            a_confort_max_ms2=c.numero("frenado.decel_max_ms2"),
+        )
+    )
+
+
+FAMILIAS = {"curva": _curva}
+"""Las que V5 sabe frenar."""
+
+
+def _campos(datos: Mapping[str, Any]) -> dict[str, Campo]:
+    return {
+        nombre: Campo(str(c.get("mando") or c["plugin"]), "mando" in c, float(c.get("factor", 1)))
+        for nombre, c in datos.items()
+    }
+
+
+def _envio(c: ConfigResuelta) -> PerfilEnvio:
+    mandos: Mapping[str, Any] = c.valor("tren.mandos")
+    freno, traccion = mandos["freno"], mandos.get("traccion")
+    aparte = None
+    if traccion is not None and not freno["combinada"] and traccion.get("suelto") is not None:
+        aparte = (str(traccion["control"]), float(traccion["suelto"]))
+    return PerfilEnvio(str(freno["control"]), aparte)
+
+
+def montar(cargado: Cargado, situador: Situador) -> Piezas:
+    """Lanza `ValueError` si falta algo para que V5 mande en ese tren."""
+    if falta := cargado.tren.falta_para_mandar(FAMILIAS):
+        raise ValueError(f"V5 no puede mandar en «{cargado.tren.id}»: {'; '.join(falta)}")
+    c = cargado.config
+    mando: FamiliaMando = FAMILIAS[str(c.valor("tren.familia"))](c)
+    seguridad = cargado.tren.tren.get("seguridad", [])
+    exceso = c.numero("frenado.exceso_limite_ms")
+    return Piezas(
+        campos=_campos(c.valor("campos")),
+        situador=situador,
+        perfil_mundo=PerfilMundo(
+            c0_ms2=c.numero("fisica.resistencia.c0_ms2"),
+            c2_s2_m=c.numero("fisica.resistencia.c2_s2_m"),
+            pendiente_ms2_por_pct=c.numero("fisica.resistencia.pendiente_ms2_por_pct"),
+            umbral_pendiente_pct=c.numero("fisica.resistencia.umbral_pendiente_pct"),
+            suelto=c.numero("tren.mandos.freno.suelto"),
+            sentido=int(c.numero("tren.mandos.freno.sentido")),
+            seguridad=tuple(
+                (str(s["sistema"]), str(s["interno_mayor_que_palanca"])) for s in seguridad
+            ),
+        ),
+        politicas=(
+            Cartel(c.numero("frenado.margen_cartel_m"), exceso),
+            Limite(exceso),
+            Senal(c.numero("frenado.margen_senal_m")),
+            Anden(c.numero("frenado.margen_parada_m")),
+            Avisos(),
+        ),
+        perfil_arbitro=PerfilArbitro(c.numero("frenado.decel_inicio_ms2")),
+        mando=mando,
+        perfil_envio=_envio(c),
+    )

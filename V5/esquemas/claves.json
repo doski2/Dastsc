@@ -56,6 +56,18 @@
       ],
       "doc": "parar a estos metros de una señal en rojo (0007)"
     },
+    "frenado.margen_cartel_m": {
+      "capas": [
+        "usuario"
+      ],
+      "doc": "estar ya al límite de un cartel estos metros antes"
+    },
+    "frenado.decel_max_ms2": {
+      "capas": [
+        "usuario"
+      ],
+      "doc": "se planifica con la muesca más fuerte que no pase de esto (A.3)"
+    },
     "frenado.exceso_limite_ms": {
       "capas": [
         "usuario"

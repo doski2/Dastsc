@@ -14,9 +14,11 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 
 **La Fase 2 está cerrada. Siguiente paso, sin juego (Fase 3,** [PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)**):**
 1. ~~`fisica.json` de la 323 y el tren simulado~~: hecho (sesión 26), con 1,4 m de error máximo.
-2. Mundo, políticas, árbitro y mando por curva; los 108 episodios de V4 como batería.
-3. Con el simulador: cuándo empezar a frenar con pocas muescas (P1 de la
-   [comparación](../docs/comparacion-tsw6.md)).
+2. ~~Mundo, políticas, árbitro y mando por curva; los 108 episodios de V4 como batería; P1~~: hecho (sesión 27).
+3. **Situar de verdad:** el núcleo recibe la parada y la cuesta de cada coche de un `Situador`, que hoy solo existe en el
+   simulador. Falta el de `via/`, con la calidad de la distancia (las cinco condiciones de la
+   [0004](decisiones/0004-distancia-a-la-parada.md)) y las puertas para saber que una parada está hecha.
+4. Con eso, pasar las capturas reales también con andenes (`nexus5.lab.repeticion`) y cerrar la fase.
 
 **Por ver la próxima vez que V5 esté puesto en el juego:** que con un ciclo cada 3 fotogramas lleguen unos 10
 por segundo (el cambio se hizo después del humo).
@@ -37,6 +39,23 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-12 (27) — El cerebro de V5 conduce en el simulador (sin juego)
+
+- **Núcleo entero:** `nucleo/` (medidas, mundo, árbitro, cesión, envío, `paso`), `politicas/`, `mando/curva/` y `montaje.py`.
+  Adaptado de TSW6 V3, con la procedencia anotada en cada módulo.
+- **Bucle cerrado:** `simulador/bucle.py`, `escenario.py` y `bateria.py`. Batería completa, 632 simulaciones: 460 de 460
+  paradas a ±2 m, ningún cartel a más de +0,6 mph, 28 de 28 rojos, 0,93 m/s² como mucho. Con el tren frenando de ×0,8 a ×1,2.
+- **Línea base de V4 (R-05):** en las mismas frenadas, media de 0,44 m/s² frente a 0,73 en las paradas (p95 0,44 frente a 0,94), y
+  0,44 frente a 0,49 en las reducciones.
+- **P1:** conviene empezar pronto, con B2 y aflojando a B1 ([comparación](../docs/comparacion-tsw6.md)). Sigue en 0,45 m/s².
+- **Con capturas reales** (`lab/repeticion.py`): tres de la 323, sin fallos; solo se habría metido en excesos y carteles. Un
+  ciclo cuesta 0,06 ms.
+- **Cambios en la arquitectura:** `Capacidad` lleva también el freno mínimo y lo que frena ahora; cuesta abajo se baja hasta
+  3 mph del límite; un rojo al final del andén deja parar en él; el estado «pro» solo cuenta si falta el básico; si no se lee la
+  palanca, V5 no manda; y la cesión acaba también si el tren se para y vuelve a andar.
+- **Ojo:** el simulador tiene la misma física que usa el mando. Lo que no esté medido no sale aquí.
+- import-linter: 9 contratos. 274 tests; cobertura de `nucleo/`, 99 %.
 
 ## 2026-12-12 (26) — Fase 3: la física de la 323 y el tren simulado (sin juego)
 

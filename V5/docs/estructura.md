@@ -52,17 +52,17 @@ V5/
   trenes/<id>/              un tren (§ 3)                                         hoy (class323)
   rutas/<id>/               ajustes de una ruta, solo si hacen falta (§ 4)        cuando haya uno
   src/nexus5/               el paquete Python (§ 7)
-    nucleo/                   bucle, árbitro y tipos; no sabe de trenes           F3
-    politicas/                cartel, señal y andén                               F3
-    mando/curva/              «quiero −0,8 m/s²» → posición de la palanca         F3
+    nucleo/                   bucle, árbitro y tipos; no sabe de trenes           hoy
+    politicas/                cartel, señal y andén                               hoy
+    mando/curva/              «quiero −0,8 m/s²» → posición de la palanca         hoy
     via/                      red de vías, posición del tren y distancia          hoy
     config/                   carga, valida y resuelve las capas                  hoy
     adaptadores/juego/        plugin, DLL y ficheros del juego (serz)             hoy
     adaptadores/ficheros/     lo que guardó V4 (hoy) y logs de sesión de V5       hoy, F4
-    simulador/                tren simulado (hoy) y batería de pruebas            hoy, F3
+    simulador/                tren simulado y batería de pruebas                  hoy
     agente/                   el proceso en vivo                                  F4
     panel/                    página local, solo de lectura                       F4
-    montaje.py                une núcleo, políticas y familia de mando            F3
+    montaje.py                une núcleo, políticas y familia de mando            hoy
     herramientas/             generar un tren, informes, límites                  hoy
     lab/                      capturas y análisis de laboratorio                  hoy
   tests/                    tests del código común                                hoy

@@ -90,8 +90,8 @@ Cada política mira el mundo y propone cero o más objetivos. No saben que exist
 | Política | Objetivo | Detalles |
 | --- | --- | --- |
 | `cartel` | Llegar a cada cartel más lento a su límite | Uno por cartel visible. La cadena 90→75→25 sale sola, y los repetidos no molestan |
-| `limite` | No pasar del límite vigente, tampoco cuesta abajo | A +0,5 mph frena y vuelve **al** límite |
-| `senal` | Parar 20 m antes de un rojo | Rojo = básico 2 o «pro» 3, en 3 ciclos seguidos (R-08). Los amarillos solo se enseñan |
+| `limite` | No pasar del límite vigente, tampoco cuesta abajo | A +0,5 mph frena y vuelve **al** límite. Cuesta abajo, hasta 3 mph por debajo: si no, la palanca no pararía |
+| `senal` | Parar 20 m antes de un rojo | Rojo = básico 2, en 3 ciclos seguidos (R-08); el «pro» 3 solo si falta el básico (R-06). Si el rojo está al final del andén, el margen se encoge, hasta 5 m, para poder parar en él. Los amarillos solo se enseñan |
 | `anden` | Parar con la punta en el punto de la 0004 | Solo paradas del servicio que no son de paso |
 | `avisos` | Ninguno | AWS, hombre muerto y demás: texto para el panel (§ 6) |
 
@@ -119,10 +119,15 @@ Antes de decidir, el árbitro pregunta a la familia de mando:
 
 ```python
 class Capacidad:
+    a_minima_ms2: float  # lo menos que frena sin soltarlo
     a_confort_ms2: float  # lo que se usa para planificar
     a_max_ms2: float  # servicio máximo disponible AHORA
     retardo_s: float  # hasta que el freno hace efecto, desde el estado actual
+    a_ahora_ms2: float  # lo que decelera el tren en este momento
+    frena_otro: bool  # la palanca ya frena y no la puso V5
 ```
+
+Todas son del tren, con la pendiente ya contada. Si el jugador ya frena lo suficiente, V5 no se mete.
 
 En la 323 depende solo de si el freno ya está puesto. En el Acela cambia con la presión que queda: si hay que
 recargar antes de volver a frenar, el retardo son segundos, y el árbitro empieza antes. **Es lo que se añade al diseño
@@ -141,11 +146,11 @@ margen) dice si todavía se llega.
 | `no_llega` | Ni con `a_max` | `a_max` y **aviso fuerte**: la emergencia la pone el jugador (C2) |
 | `parado` | Detenido en el objetivo | Se queda el freno de servicio |
 | `ceder` | Frena el tren, o el jugador ha tomado la palanca (§ 6) | Nada |
-| `sin_datos` | Falta la velocidad | Nada |
+| `sin_datos` | Falta la velocidad o no se lee la palanca | Nada |
 
 - **Empezar y soltar tienen umbrales distintos,** para no abrir y cerrar el freno en cada ciclo.
 - **Cerca del punto no se suelta** si todavía hace falta freno para parar. En TSW6, soltar a 1 m/s hacía llegar al
-  punto en marcha.
+  punto en marcha. Por debajo de 4 m/s se mira dónde dejaría el tren el freno más suave, no la deceleración necesaria.
 - Con el tren ya por debajo de un cartel, ese cartel puede **alargar** una frenada, pero no empezarla.
 - En la 323, B1 frena a 0,38 m/s², B2 a 0,76 y B3 a 1,03–1,13 (capturas). La A.3 pide no pasar de 1,0: **planifica con
   B2** y B3 queda para `apurar`.
@@ -169,7 +174,8 @@ Los umbrales son el punto de partida de TSW6. Se ajustan con el simulador (Fase 
 - V5 **no pulsa** el AWS ni el hombre muerto en la v1. El panel avisa en cuanto suena: en la 323 hay unos 3,7 s.
 
 **Cuando el jugador mueve la palanca** mientras V5 frena, V5 le cede **esa** frenada. Se detecta con `orden_antes` y
-con los cambios sin orden (contrato § 7.3). V5 vuelve con el objetivo siguiente, o cuando ya no hay que frenar.
+con los cambios sin orden (contrato § 7.3). V5 vuelve con el objetivo siguiente, o cuando ya no hay que frenar. También si el tren se para antes de tiempo y vuelve a
+andar; salvo que el jugador tomara la palanca ya parado, que es salir.
 
 **Para apagarlo:** una tecla, el fichero `datos/PARAR` o Ctrl+C. V5 deja de mandar al momento y la palanca se queda
 donde está. La tecla es configurable: en TSW6 es F8, pero hay que ver si TSC ya la usa.
@@ -190,7 +196,8 @@ class FamiliaMando(Protocol):
 
 1. La deceleración que debe dar el freno es la pedida más lo que empuja la pendiente.
 2. La curva de `fisica.json` al revés da la posición, y se elige una muesca válida.
-3. Compara lo medido con lo pedido y corrige, cuando ya ha pasado el retardo.
+3. Mide cuánto frena de verdad cada muesca, cuando el freno ya está quieto, y corrige la curva. Vale para las frenadas
+   siguientes.
 4. **No cambia de muesca por poco:** hay un tiempo mínimo entre cambios. Cada cambio es una orden, y solo una (A.3).
 5. En `libre`, si V5 venía frenando, suelta a 0 y deja de mandar. Nunca vuelve a dar tracción.
 

@@ -57,7 +57,7 @@ venvPath = "."
 venv = ".venv"
 
 # ---------------------------------------------------------------- capas
-# docs/estructura.md § 7. `politicas` y `mando` se añaden al crearlos (Fase 3).
+# docs/estructura.md § 7. Núcleo, políticas y mando los une `montaje`.
 [tool.importlinter]
 root_package = "nexus5"
 
@@ -66,11 +66,55 @@ name = "El núcleo no sabe de trenes, del juego ni del disco"
 type = "forbidden"
 source_modules = ["nexus5.nucleo"]
 forbidden_modules = [
+    "nexus5.politicas",
+    "nexus5.mando",
+    "nexus5.montaje",
     "nexus5.config",
     "nexus5.simulador",
     "nexus5.adaptadores",
     "nexus5.herramientas",
     "nexus5.lab",
+]
+
+[[tool.importlinter.contracts]]
+name = "Las políticas solo conocen el núcleo"
+type = "forbidden"
+source_modules = ["nexus5.politicas"]
+forbidden_modules = [
+    "nexus5.mando",
+    "nexus5.montaje",
+    "nexus5.config",
+    "nexus5.via",
+    "nexus5.simulador",
+    "nexus5.adaptadores",
+    "nexus5.herramientas",
+    "nexus5.lab",
+]
+
+[[tool.importlinter.contracts]]
+name = "Las familias de mando solo conocen el núcleo"
+type = "forbidden"
+source_modules = ["nexus5.mando"]
+forbidden_modules = [
+    "nexus5.politicas",
+    "nexus5.montaje",
+    "nexus5.config",
+    "nexus5.via",
+    "nexus5.simulador",
+    "nexus5.adaptadores",
+    "nexus5.herramientas",
+    "nexus5.lab",
+]
+
+[[tool.importlinter.contracts]]
+name = "Las políticas no se conocen entre sí"
+type = "independence"
+modules = [
+    "nexus5.politicas.anden",
+    "nexus5.politicas.avisos",
+    "nexus5.politicas.cartel",
+    "nexus5.politicas.limite",
+    "nexus5.politicas.senal",
 ]
 
 [[tool.importlinter.contracts]]

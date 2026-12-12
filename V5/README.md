@@ -1,7 +1,7 @@
 # Nexus V5 — base nueva desde cero (Train Simulator Classic)
 
 Versión nueva del proyecto, empezada desde cero con lo aprendido en Nexus V4 y en TSW6 V3.
-Estado: **cimientos hechos; empieza la Fase 3 (núcleo y simulador)**. La Fase 1 se cerró el 2026-12-12 ([decisión 0007](plan/decisiones/0007-seguridad-y-cesion.md)) con
+Estado: **el núcleo conduce la 323 en el simulador; falta situarlo en la vía real (Fase 3)**. La Fase 1 se cerró el 2026-12-12 ([decisión 0007](plan/decisiones/0007-seguridad-y-cesion.md)) con
 tres documentos aprobados: [estructura](docs/estructura.md), [contrato con el plugin](docs/contrato-plugin.md) y
 [arquitectura](docs/arquitectura.md).
 
@@ -50,6 +50,16 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 |---|---|
 | `python -m nexus5.herramientas.linea_base <tren> [--ver]` | Cómo frenaba V4 con ese tren: escribe `linea_base_v4.json` y los episodios (R-05). |
 | `python -m nexus5.herramientas.linea_base --sesion <registro>` | Resumen de un registro de sesión de V4: órdenes, cambios y excesos. |
+
+## Núcleo y simulador (Fase 3)
+
+| Pieza | Qué hace |
+|---|---|
+| [src/nexus5/nucleo/](src/nexus5/nucleo/) | Una vuelta del bucle, `paso()`: mundo, árbitro, cesión y envío ([arquitectura](docs/arquitectura.md)). |
+| [src/nexus5/politicas/](src/nexus5/politicas/) | Carteles, límite vigente, señales en rojo, andén y avisos. |
+| [src/nexus5/mando/curva/](src/nexus5/mando/curva/) | De deceleración a muesca, para trenes como la 323. |
+| `python -m nexus5.simulador.bateria <tren> [--completa] [--fallos]` | El núcleo conduce el tren simulado: andenes, carteles, rojos, cuestas y las frenadas de V4. Dice si cumple la A.3. |
+| `python -m nexus5.lab.repeticion <tren> <captura>…` | Pasa una captura real por el núcleo: cuándo habría frenado V5 y por qué. |
 
 ## Laboratorio (Fase L)
 

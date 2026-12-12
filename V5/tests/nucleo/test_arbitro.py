@@ -1,0 +1,116 @@
+"""El árbitro: gana lo que más freno pide (arquitectura.md § 5)."""
+
+from __future__ import annotations
+
+import math
+
+import pytest
+
+from nexus5.nucleo.arbitro import MemoriaArbitro, PerfilArbitro, decidir, necesaria
+from nexus5.nucleo.tipos import Capacidad, Decision, Modo, Objetivo, Propuesta
+
+CAP = Capacidad(0.38, 0.76, 1.13, retardo_s=0.0, a_ahora_ms2=0.0)
+PERFIL = PerfilArbitro(0.45)
+FRENANDO = MemoriaArbitro(frenando=True)
+
+
+def objetivo(distancia: float, v: float = 0.0, clave: str = "A", **mas: object) -> Objetivo:
+    return Objetivo("prueba", clave, clave, v, distancia, **mas)  # pyright: ignore[reportArgumentType]
+
+
+def decision(
+    v: float | None,
+    *objetivos: Objetivo,
+    cap: Capacidad = CAP,
+    memoria: MemoriaArbitro | None = None,
+    frena: tuple[str, ...] = (),
+) -> Decision:
+    propuesta = Propuesta("prueba", objetivos)
+    return decidir(v, [propuesta], cap, PERFIL, memoria or MemoriaArbitro(), frena)[0]
+
+
+def test_la_cuenta_descuenta_margen_y_retardo() -> None:
+    assert necesaria(20, 0, 400, 0, CAP) == pytest.approx(0.5)
+    assert necesaria(20, 0, 405, 5, CAP) == pytest.approx(0.5)
+    lento = Capacidad(0.38, 0.76, 1.13, retardo_s=1.0, a_ahora_ms2=0.0)
+    assert necesaria(20, 0, 420, 0, lento) == pytest.approx(0.5)
+    assert necesaria(10, 12, 50, 0, CAP) == 0
+    assert math.isinf(necesaria(10, 0, 0, 0, CAP))
+
+
+def test_si_lo_que_ya_frena_basta_no_cuenta_el_retardo() -> None:
+    frenando = Capacidad(0.38, 0.76, 1.13, retardo_s=2.0, a_ahora_ms2=0.7)
+    assert necesaria(1, 0, 2, 0, frenando) == pytest.approx(0.25)
+
+
+def test_gana_el_que_mas_pide_y_no_el_mas_cercano() -> None:
+    d = decision(30, objetivo(300, 28, "cerca"), objetivo(700, 0, "lejos"))
+    assert d.modo is Modo.FRENAR
+    assert d.motivo == "lejos"
+
+
+def test_empezar_y_soltar_tienen_umbrales_distintos() -> None:
+    o = objetivo(571)  # pide 0,35
+    assert decision(20, o).modo is Modo.LIBRE
+    assert decision(20, o, memoria=FRENANDO).modo is Modo.FRENAR
+    assert decision(20, objetivo(1250), memoria=FRENANDO).modo is Modo.LIBRE
+
+
+def test_con_poco_freno_se_empieza_antes_del_umbral() -> None:
+    cuesta_abajo = Capacidad(0.05, 0.40, 0.8, retardo_s=0.0, a_ahora_ms2=0.0)
+    assert decision(20, objetivo(520), cap=cuesta_abajo).modo is Modo.FRENAR
+
+
+def test_apurar_y_no_llegar() -> None:
+    assert decision(20, objetivo(250)).modo is Modo.APURAR
+    d = decision(20, objetivo(150))
+    assert (d.modo, d.a_ms2) == (Modo.NO_LLEGA, CAP.a_max_ms2)
+
+
+def test_comerse_el_margen_no_es_apurar() -> None:
+    d = decision(20, objetivo(275, margen_m=40.0))
+    assert (d.modo, d.a_ms2) == (Modo.FRENAR, CAP.a_confort_ms2)
+
+
+def test_de_apurar_se_vuelve_con_holgura() -> None:
+    o = objetivo(275)  # el límite pide 0,73
+    assert decision(20, o, memoria=MemoriaArbitro(True, True)).modo is Modo.APURAR
+    assert decision(20, o, memoria=FRENANDO).modo is Modo.FRENAR
+
+
+def test_cerca_del_punto_no_se_suelta() -> None:
+    # A 1 m/s y 3 m pide 0,17, por debajo de soltar; pero el freno más suave ya para en 1,3 m.
+    assert decision(1, objetivo(3), memoria=FRENANDO).modo is Modo.FRENAR
+    assert decision(1, objetivo(8), memoria=FRENANDO).modo is Modo.LIBRE
+    assert decision(1, objetivo(3)).modo is Modo.LIBRE
+    assert decision(1, objetivo(1.5)).modo is Modo.FRENAR
+
+
+def test_un_objetivo_de_mantener_no_empieza_la_frenada() -> None:
+    o = objetivo(0, a_ms2=0.2, mantener=True)
+    assert decision(20, o).modo is Modo.LIBRE
+    assert decision(20, o, memoria=FRENANDO).modo is Modo.FRENAR
+
+
+def test_pasarse_del_limite_frena_aunque_otro_pida_mas_sin_llegar_al_umbral() -> None:
+    d = decision(20, objetivo(1000), objetivo(0, clave="límite", a_ms2=0.15))
+    assert (d.modo, d.a_ms2, d.motivo) == (Modo.FRENAR, 0.15, "límite")
+
+
+def test_parado_en_el_objetivo_y_parado_sin_mas() -> None:
+    assert decision(0, objetivo(5), memoria=FRENANDO).modo is Modo.PARADO
+    assert decision(0, objetivo(5)).modo is Modo.LIBRE
+
+
+def test_si_el_jugador_ya_frena_bastante_no_se_mete() -> None:
+    otro = Capacidad(0.38, 0.76, 1.13, retardo_s=0.0, a_ahora_ms2=0.55, frena_otro=True)
+    assert decision(20, objetivo(400), cap=otro).modo is Modo.LIBRE
+    assert decision(20, objetivo(300), cap=otro).modo is Modo.FRENAR
+
+
+def test_sin_velocidad_y_con_el_tren_frenando_solo() -> None:
+    assert decision(None, objetivo(100)).modo is Modo.SIN_DATOS
+    sin_palanca = decidir(20, [], CAP, PERFIL, MemoriaArbitro(), palanca_leida=False)[0]
+    assert sin_palanca.modo is Modo.SIN_DATOS
+    d = decision(20, objetivo(100), frena=("AWS",))
+    assert (d.modo, d.a_ms2) == (Modo.CEDER, None)

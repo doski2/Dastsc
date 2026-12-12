@@ -3,10 +3,10 @@
 Dos proyectos distintos con la misma idea: **el programa frena y tú conduces**. Este documento enseña cómo lo hace cada
 uno, en qué punto va y qué puede aprender del otro. Es un documento vivo: cómo se actualiza está en [§ 7](#7-cómo-se-actualiza).
 
-**Última revisión:** 2026-12-12 · TSW6 V3 en `33d5bd9` (2026-12-09) · V5 al cerrar la Fase 2
+**Última revisión:** 2026-12-12 · TSW6 V3 en `33d5bd9` (2026-12-09) · V5 con el núcleo en el simulador (Fase 3)
 
-> **Ojo al comparar:** lo de TSW6 está funcionando en el juego. Lo del freno de V5 está **diseñado, sin programar**: sus
-> cifras son del tren, medidas en el juego, no de V5 conduciendo.
+> **Ojo al comparar:** lo de TSW6 está funcionando en el juego. El freno de V5 **solo ha conducido en
+> el simulador**: sus resultados son de ahí, con la física medida en el juego.
 
 ---
 
@@ -18,9 +18,9 @@ uno, en qué punto va y qué puede aprender del otro. Es un documento vivo: cóm
 | Primer tren | M3A (Metro-North) | Class 323 (Cross City) |
 | Segundo tren | M7A, empezado | Acela, freno medido |
 | Arquitectura | Aprobada y programada | Aprobada (2026-12-12) |
-| Simulador | Sí | Fase 3 |
+| Simulador | Sí | Sí |
 | Frena en el juego | **Sí**, desde el 2026-12-06 | Fase 4 |
-| Ahora mismo | Sesiones reales, panel y segundo cartel | Plugin probado en el juego; empieza el simulador |
+| Ahora mismo | Sesiones reales, panel y segundo cartel | Conduce en el simulador; falta situarlo en la vía real |
 
 ## 2. La idea que comparten
 
@@ -78,8 +78,8 @@ La meta de los dos es casi la misma: parar a ±2 m, no pasar un cartel por más 
 | | TSW6 V3 | Nexus V5 |
 | --- | --- | --- |
 | **Paradas en el juego** | 10 de 10, entre 0,2 y 0,8 m antes (2026-12-06; una, casi toda frenada por el jugador y el ACSES) | Todavía no conduce |
-| **Paradas en el simulador** | 198 de 198 a ±2 m, siempre antes del punto | Fase 3 |
-| **Deceleración máxima** | 0,62 m/s² (simulador) | Meta: 1,0 |
+| **Paradas en el simulador** | 198 de 198 a ±2 m, siempre antes del punto | 460 de 460 a ±2 m, de 2,0 m antes a 0,5 m después |
+| **Deceleración máxima** | 0,62 m/s² (simulador) | 0,93 m/s² (simulador; meta: 1,0) |
 | **Precisión del freno** | Error medio por frenada casi siempre por debajo de 0,02 m/s² | — |
 | **El sistema anterior** | V2 | V4: 55 frenadas hasta parar con la 323, 0,71 m/s² de mediana y 1,03 de máximo (R-05) |
 | **Distancia a la parada** | La del juego | Error de hasta el 0,07 %, de 300 m a 4 km |
@@ -97,9 +97,9 @@ La meta de los dos es casi la misma: parar a ±2 m, no pasar un cartel por más 
 
 | Nº | Idea | Estado en V5 |
 | --- | --- | --- |
-| T1 | Elegir lo que más freno pide, sin prioridades entre cartel, señal y andén | 📐 |
-| T2 | No soltar en los últimos metros si aún hace falta freno | 📐 |
-| T3 | Ceder la frenada cuando el jugador mueve la palanca | 📐 |
+| T1 | Elegir lo que más freno pide, sin prioridades entre cartel, señal y andén | 🧪 |
+| T2 | No soltar en los últimos metros si aún hace falta freno | 🧪 En V5 mira dónde pararía el tren con el freno más suave |
+| T3 | Ceder la frenada cuando el jugador mueve la palanca | 🧪 |
 | T4 | **No fiarse del velocímetro con las ruedas bloqueadas:** si cae a 0 de golpe, no soltar. Hay que ver si en TSC pasa | 💡 |
 | T5 | Evitar el baile de los 2 últimos metros. En la 323 se notaría más, porque salta de muesca | 💡 |
 | T6 | Corregir el simulador con paradas reales: en TSW6 decía 0,9 m y el juego da 0,5 | 💡 Fase 4 |
@@ -120,9 +120,22 @@ La meta de los dos es casi la misma: parar a ±2 m, no pasar un cartel por más 
 
 | Nº | Pregunta | Dónde se puede probar |
 | --- | --- | --- |
-| P1 | **Con pocas muescas, ¿cuándo conviene empezar?** A 0,45 m/s² la 323 ya no llega con B1 (0,39): tendría que poner B2 (0,76), frenar de más y volver a B1. Quizá sea mejor esperar un poco y hacer toda la frenada con B2 | Simulador de V5, Fase 3 |
+| P1 | **Con pocas muescas, ¿cuándo conviene empezar?** Resuelta en el simulador de V5: **pronto**, con B2 y aflojando a B1. Detalle debajo | — |
 | P2 | ¿Cambiar el margen y el umbral con lluvia o nieve? | TSW6: el juego dice si llueve o nieva |
 | P3 | ¿Aprender de cada sesión? Que un programa proponga nuevas cifras de freno y tú las apruebes | El primero que tenga 10 sesiones limpias |
+
+**P1, con la 323 en 229 simulaciones** (cuestas, episodios de V4 y trenes que frenan un 15 % más o menos):
+
+| Se empieza a | Cómo sale | Deceleración media | Tarda de media | Incumplen la A.3 |
+| --- | --- | --- | --- | --- |
+| 0,36 m/s² | Casi todo con B1 | 0,35 | 222 s | 0 |
+| **0,45 (hoy)** | Unos segundos de B2 y el resto con B1 | 0,44 | 220 s | 0 |
+| 0,55 | Más rato de B2 | 0,53 | 216 s | 0 |
+| 0,65 | Casi todo con B2 | 0,63 | 217 s | 4 |
+| 0,72 | Todo con B2 | 0,69 | 211 s | 9, y 4 veces necesita B3 |
+
+Esperar ahorra segundos, pero deja sin reserva: si el tren frena un 15 % menos de lo medido, B2 ya no llega. Para TSW6, con
+una palanca casi continua, no cambia nada.
 
 ## 7. Cómo se actualiza
 
@@ -135,6 +148,7 @@ La meta de los dos es casi la misma: parar a ±2 m, no pasar un cartel por más 
 | Fecha | Proyecto | Qué cambió | Antes → después |
 | --- | --- | --- | --- |
 | 2026-12-06 | TSW6 | El cálculo, corregido con el simulador (su 0010) | Paradas a ±2 m: 106 → 144 de 144 |
+| 2026-12-12 | V5 | Primera vez que conduce, en el simulador | 0 → 460 de 460 paradas a ±2 m |
 | 2026-12-09 | TSW6 | Mantiene la velocidad del ATC sin esperar al aviso | Avisos en 96 bajadas simuladas: 1273 → 2 |
 
 **De dónde sale cada cosa.** TSW6 V3: `nucleo/arbitro.py`, `mando/curva/mando.py`, `politicas/`, `trenes/m3a_mnr/fisica.json`,

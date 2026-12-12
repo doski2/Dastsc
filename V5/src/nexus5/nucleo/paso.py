@@ -1,0 +1,144 @@
+"""Una vuelta del bucle: `paso(memoria, lectura, piezas) → (memoria', orden, traza)` (§ 2).
+
+Función pura: no lee ficheros ni mira el reloj. Las políticas, la familia de mando y quien sitúa el
+tren en la vía llegan ya construidos en `Piezas`; los une `nexus5.montaje`.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from typing import Any, Protocol
+
+from nexus5.nucleo.arbitro import MemoriaArbitro, PerfilArbitro, decidir
+from nexus5.nucleo.cesion import MemoriaCesion, ceder
+from nexus5.nucleo.envio import EstadoEnvio, MemoriaEnvio, PerfilEnvio, enviar
+from nexus5.nucleo.lectura import Lectura
+from nexus5.nucleo.medidas import Campo, Medidas, normalizar
+from nexus5.nucleo.mundo import EstadoMundo, MemoriaMundo, PerfilMundo, Situacion, actualizar
+from nexus5.nucleo.tipos import Capacidad, Decision, Modo, Orden, Propuesta
+
+
+class Politica(Protocol):
+    def proponer(self, mundo: EstadoMundo) -> Propuesta: ...
+
+
+class FamiliaMando(Protocol):
+    """De deceleración a palanca (§ 7). Su memoria la guarda el núcleo sin mirarla."""
+
+    def al_empezar(self) -> Any: ...
+
+    def capacidad(self, mundo: EstadoMundo, memoria: Any) -> Capacidad: ...
+
+    def mandar(
+        self, decision: Decision, mundo: EstadoMundo, memoria: Any
+    ) -> tuple[float | None, Any]:
+        """Dónde tiene que estar la palanca; `None` si no es de V5."""
+        ...
+
+
+class Situador(Protocol):
+    """Dónde está el tren en la vía (§ 3.2)."""
+
+    def al_empezar(self) -> Any: ...
+
+    def situar(self, medidas: Medidas, lectura: Lectura, memoria: Any) -> tuple[Situacion, Any]: ...
+
+
+@dataclass(frozen=True, slots=True)
+class Piezas:
+    campos: Mapping[str, Campo]
+    situador: Situador
+    perfil_mundo: PerfilMundo
+    politicas: Sequence[Politica]
+    perfil_arbitro: PerfilArbitro
+    mando: FamiliaMando
+    perfil_envio: PerfilEnvio
+
+
+@dataclass(frozen=True, slots=True)
+class Memoria:
+    """Lo que pasa de un ciclo al siguiente. Una sesión nueva del plugin la empieza de cero."""
+
+    situador: Any
+    mando: Any
+    mundo: MemoriaMundo = field(default_factory=MemoriaMundo)
+    arbitro: MemoriaArbitro = field(default_factory=MemoriaArbitro)
+    cesion: MemoriaCesion = field(default_factory=MemoriaCesion)
+    envio: MemoriaEnvio = field(default_factory=MemoriaEnvio)
+
+    @classmethod
+    def al_empezar(cls, piezas: Piezas) -> Memoria:
+        return cls(piezas.situador.al_empezar(), piezas.mando.al_empezar())
+
+
+@dataclass(frozen=True, slots=True)
+class Traza:
+    """Todo lo que V5 ha visto y decidido en un ciclo."""
+
+    seq: int
+    t_s: float
+    mundo: EstadoMundo
+    propuestas: tuple[Propuesta, ...]
+    capacidad: Capacidad
+    decision: Decision
+    posicion: float | None
+    orden: Orden | None
+    envio: EstadoEnvio
+    avisos: tuple[str, ...]
+
+
+def paso(memoria: Memoria, lectura: Lectura, piezas: Piezas) -> tuple[Memoria, Orden | None, Traza]:
+    medidas = normalizar(lectura, piezas.campos)
+    situacion, m_situador = piezas.situador.situar(medidas, lectura, memoria.situador)
+    mundo, m_mundo = actualizar(medidas, lectura, situacion, memoria.mundo, piezas.perfil_mundo)
+    propuestas = tuple(p.proponer(mundo) for p in piezas.politicas)
+    capacidad = piezas.mando.capacidad(mundo, memoria.mando)
+    decision, m_arbitro = decidir(
+        mundo.v_ms,
+        propuestas,
+        capacidad,
+        piezas.perfil_arbitro,
+        memoria.arbitro,
+        mundo.frena_el_tren,
+        mundo.palanca is not None,
+    )
+    decision, m_cesion, texto = ceder(
+        decision, mundo.v_ms, mundo.palanca, lectura.eco, memoria.envio, memoria.cesion
+    )
+    if decision.modo is Modo.CEDER:
+        m_arbitro = MemoriaArbitro()
+    posicion, m_mando = piezas.mando.mandar(decision, mundo, memoria.mando)
+    orden, envio, m_envio = enviar(
+        posicion, mundo.palanca, lectura.eco, mundo.t_s, memoria.envio, piezas.perfil_envio
+    )
+
+    avisos = [a for p in propuestas for a in p.avisos]
+    if texto:
+        avisos.append(texto)
+    if decision.modo is Modo.NO_LLEGA:
+        avisos.insert(0, f"¡FRENA TÚ! {decision.motivo}")
+    if envio is EstadoEnvio.PERDIDA:
+        avisos.insert(0, "la palanca no responde: V5 ha dejado de mandar")
+    traza = Traza(
+        lectura.seq,
+        mundo.t_s,
+        mundo,
+        propuestas,
+        capacidad,
+        decision,
+        posicion,
+        orden,
+        envio,
+        tuple(avisos),
+    )
+    nueva = replace(
+        memoria,
+        situador=m_situador,
+        mando=m_mando,
+        mundo=m_mundo,
+        arbitro=m_arbitro,
+        cesion=m_cesion,
+        envio=m_envio,
+    )
+    return nueva, orden, traza

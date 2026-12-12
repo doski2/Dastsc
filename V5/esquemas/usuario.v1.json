@@ -32,6 +32,16 @@
           "minimum": 5,
           "maximum": 200
         },
+        "margen_cartel_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "decel_max_ms2": {
+          "type": "number",
+          "minimum": 0.4,
+          "maximum": 1.2
+        },
         "exceso_limite_ms": {
           "type": "number",
           "minimum": 0,
