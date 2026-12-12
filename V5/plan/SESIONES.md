@@ -12,7 +12,12 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 - **V4 está puesto en el juego.** Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`.
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
-**Siguiente paso, sin juego (Fase 2):** ver [PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md) § Fase 2.
+**Siguiente paso, sin juego (Fase 2,** [PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)**):**
+1. Plugin `plugin/NexusV5.lua` con el contrato 5.0, su lector en `adaptadores/juego/` y los tests con `lupa`.
+2. Esquemas y `config/` (estructura § 3 y § 8).
+3. Arnés de V4: normalizador de sus logs, línea base y episodios.
+4. Situar sin estado dentro: `BuscadorDeTesela` y `SeguidorDeItinerario` (arquitectura § 3.2).
+5. Con juego: humo del plugin (30 s de ciclos y una orden que **mueva** una palanca).
 
 **Mientras el usuario juega:** los logs de V4 no sirven para esto (no guardan posición ni tubería). Hace
 falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
@@ -30,6 +35,16 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-12 (21) — Fase 2: el código, en sus capas
+
+- Lo reutilizable del laboratorio pasa a `via/` (solo cuentas), `adaptadores/juego/` (serz, DLL y lectura) y
+  `herramientas/`. Los comandos de `lab` siguen igual; `blueprint`, `funciones`, `fichas_app`, `frenos` y
+  `mapa_teclas` son ahora `nexus5.herramientas.*`.
+- **Comprobado:** 26 salidas (capturas, ensayos y catálogos) idénticas antes y después.
+- `import-linter` vigila las capas, también en la CI.
+- [docs/comparacion-tsw6.md](../docs/comparacion-tsw6.md) (idea del usuario): cómo frena cada proyecto, resultados e ideas
+  para compartir. Se revisa al cerrar cada fase. Pregunta nueva para la Fase 3: **P1**, cuándo empezar con pocas muescas.
 
 ## 2026-12-12 (20) — Arquitectura aprobada y cierre de la Fase 1
 

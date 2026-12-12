@@ -21,13 +21,15 @@ from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from nexus5.lab import rutas
-from nexus5.lab.escenario import convertir, leer_servicio
-from nexus5.lab.geometria import Anden, Punto2
-from nexus5.lab.itinerario import Etapa, etapas, recorrer
-from nexus5.lab.red import PosicionEnVia, Red
-from nexus5.lab.tren_en_via import BuscadorDeTesela
-from nexus5.lab.vias import cargar_ruta
+from nexus5.adaptadores.juego import rutas
+from nexus5.adaptadores.juego.escenario import leer_servicio
+from nexus5.adaptadores.juego.serz import convertir
+from nexus5.adaptadores.juego.tracks import cargar_ruta
+from nexus5.lab.itinerario import recorrer
+from nexus5.via.geometria import Anden, Punto2
+from nexus5.via.itinerario import Etapa, etapas
+from nexus5.via.red import PosicionEnVia, Red
+from nexus5.via.tesela import BuscadorDeTesela
 
 PASO_M = 5.0
 V_MS = 20.0

@@ -16,6 +16,7 @@ dev = [
     "pytest-cov>=5",
     "ruff>=0.6",
     "pyright>=1.1.380",
+    "import-linter>=2.1",
     # Ejecuta el plugin Lua en los tests con un `Call` falso (plugin/lab, R-02).
     "lupa>=2.2",
 ]
@@ -55,4 +56,24 @@ venvPath = "."
 venv = ".venv"
 
 # ---------------------------------------------------------------- capas
-# import-linter entra con el núcleo (Fase 2), con los contratos de TSW6 V3 adaptados.
+# docs/estructura.md § 7. `nucleo`, `politicas` y `mando` se añaden al crearlos (Fase 3).
+[tool.importlinter]
+root_package = "nexus5"
+
+[[tool.importlinter.contracts]]
+name = "La vía son cuentas: no usa nada más del paquete"
+type = "forbidden"
+source_modules = ["nexus5.via"]
+forbidden_modules = ["nexus5.adaptadores", "nexus5.herramientas", "nexus5.lab"]
+
+[[tool.importlinter.contracts]]
+name = "Producción no usa el laboratorio ni las herramientas"
+type = "forbidden"
+source_modules = ["nexus5.via", "nexus5.adaptadores"]
+forbidden_modules = ["nexus5.herramientas", "nexus5.lab"]
+
+[[tool.importlinter.contracts]]
+name = "Las herramientas no usan el laboratorio"
+type = "forbidden"
+source_modules = ["nexus5.herramientas"]
+forbidden_modules = ["nexus5.lab"]

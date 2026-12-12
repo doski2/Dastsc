@@ -40,5 +40,7 @@ jobs:
         run: uv run --no-sync ruff format --check .
       - name: Tipos (pyright estricto)
         run: uv run --no-sync pyright -p pyproject.toml
+      - name: Capas (import-linter)
+        run: uv run --no-sync lint-imports
       - name: Tests (pytest)
         run: uv run --no-sync pytest

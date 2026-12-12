@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from nexus5.herramientas.blueprint import Mando
+from nexus5.herramientas.funciones import Funciones
 from nexus5.herramientas.tren import (
     Json,
     Muesca,
@@ -18,8 +20,6 @@ from nexus5.herramientas.tren import (
     muescas_de,
     paquete,
 )
-from nexus5.lab.blueprint import Mando
-from nexus5.lab.funciones import Funciones
 
 COMBINADA = Mando(
     "ThrottleAndBrake",

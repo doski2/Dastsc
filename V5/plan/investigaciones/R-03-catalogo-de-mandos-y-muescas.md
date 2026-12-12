@@ -25,7 +25,7 @@
 
 ## Resultados sin juego (2026-12-11)
 
-- `nexus5.lab.blueprint <Engine\*.bin> --muescas` saca de la 323 cada mando con su rango y sus
+- `nexus5.herramientas.blueprint <Engine\*.bin> --muescas` saca de la 323 cada mando con su rango y sus
   muescas con nombre y valor: `ThrottleAndBrake` −1..1 (Emergency −1, Brake 3 −0,75, Brake 2 −0,5,
   Brake 1 −0,25, Off 0, Power 1–4 de 0,25 a 1), `Reverser`, `UserVirtualReverser` y
   `TrainBrakeControl` (Release 0, GraduatedSelfLap 0,001). El perfil de V4 `class323.json` no tiene
@@ -39,7 +39,7 @@
 
 ## Fichas de la app frente a los blueprints (2026-12-12, sin juego)
 
-`python -m nexus5.lab.fichas_app --todas` lee las 861 fichas de `FullEngineData` de la app del
+`python -m nexus5.herramientas.fichas_app --todas` lee las 861 fichas de `FullEngineData` de la app del
 RailDriver (J28) y las compara mando a mando con `blueprint.mandos` del `.bin` que cita cada ficha
 (todos sueltos en disco, ninguno dentro de un `.ap`):
 
@@ -65,11 +65,11 @@ Falta:
 
 ## Tracción y freno de servicio de cada tren (2026-12-12, sin juego)
 
-`python -m nexus5.lab.funciones <loco>` (o `--todas`) responde al punto 3 de «Qué hay que medir»
+`python -m nexus5.herramientas.funciones <loco>` (o `--todas`) responde al punto 3 de «Qué hay que medir»
 sin mirar los nombres de los mandos de cabina. Usa lo que el juego dice en sus ficheros:
 
 1. **El mapa de teclas.** FACT: el blueprint del motor nombra su mapa (`ExpertRemapper`) y el mapa
-   (`InputMappers\*.bin`, 159 en `Assets`; `nexus5.lab.mapa_teclas`) dice qué mando mueve cada
+   (`InputMappers\*.bin`, 159 en `Assets`; `nexus5.herramientas.mapa_teclas`) dice qué mando mueve cada
    tecla. Las teclas de conducción son las mismas en todos: `A`/`D` tracción, `'`/`;` freno de
    tren, `.`/`,` dinámico, `]`/`[` freno de la locomotora. También da el **sentido**.
 2. **Modo simple.** Los mandos con `DifficultyType` = `StopGoOnly` se descartan (`SimpleThrottle`

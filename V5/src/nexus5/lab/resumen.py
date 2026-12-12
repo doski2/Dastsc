@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from nexus5.lab.contrato import Ciclo, CicloInvalido, leer_ciclo
-from nexus5.lab.posicion import MEDIO_TILE_M
+from nexus5.via.posicion import MEDIO_TILE_M
 
 VENTANA_ALTURA_M = 20.0
 PENDIENTE_MINIMA = 0.3

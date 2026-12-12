@@ -21,146 +21,15 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import sqlite3
-import subprocess
-import xml.etree.ElementTree as ET
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, replace
 from pathlib import Path
 
-from nexus5.lab import rutas
-from nexus5.lab.posicion import Punto, mundo, tile_de
-
-
-@dataclass(frozen=True)
-class Parada:
-    nombre: str
-    entidad: str
-    hora_s: float
-    """Segundos desde el inicio del escenario (0 si no tiene)."""
-    duracion_s: float
-    paso: bool
-    """Se pasa sin parar: `Waypoint` = 1, o `MinSpeed` > 0 (velocidad mínima de paso; 520 puntos en
-    443 escenarios, ninguno de recoger pasajeros)."""
-    tipo: str
-    """Clase de la instrucción (`cStopAtDestinations`, `cPickupPassengers`, …)."""
-    posicion: Punto | None = None
-
-
-@dataclass(frozen=True)
-class Servicio:
-    nombre: str
-    inicio_s: float
-    """Hora del juego al empezar (segundos desde medianoche)."""
-    rv_inicial: list[str]
-    vehiculo: str
-    blueprint: str
-    posicion_inicial: Punto | None
-    tile_inicial: tuple[int, int] | None
-    paradas: list[Parada] = field(default_factory=lambda: list[Parada]())
-    destino_final: str = ""
-
-
-def serz() -> Path:
-    return rutas.railworks() / "serz.exe"
-
-
-def convertir(binario: Path, destino: Path) -> Path:
-    """`.bin` → `.xml` con `serz.exe`. Copia el `.bin` a `destino` para no escribir en el juego."""
-    destino.mkdir(parents=True, exist_ok=True)
-    copia = destino / binario.name
-    shutil.copyfile(binario, copia)
-    xml = copia.with_suffix(".xml")
-    resultado = subprocess.run(
-        [str(serz()), str(copia), f"/xml:{xml}"],
-        capture_output=True,
-        text=True,
-        timeout=120,
-        check=False,
-    )
-    if resultado.returncode != 0 or not xml.is_file():
-        raise RuntimeError(f"serz falló con {binario}: {resultado.stdout} {resultado.stderr}")
-    return xml
-
-
-def _texto(nodo: ET.Element | None, ruta: str, defecto: str = "") -> str:
-    if nodo is None:
-        return defecto
-    hallado = nodo.find(ruta)
-    if hallado is None or hallado.text is None:
-        return defecto
-    return hallado.text.strip()
-
-
-def _numero(nodo: ET.Element | None, ruta: str) -> float:
-    try:
-        return float(_texto(nodo, ruta, "0"))
-    except ValueError:
-        return 0.0
-
-
-def _coordenada(eje: ET.Element | None) -> tuple[int, float] | None:
-    if eje is None:
-        return None
-    tile = _texto(eje, ".//cRouteCoordinate/Distance")
-    desplazamiento = _texto(eje, ".//cTileCoordinate/Distance")
-    if not tile or not desplazamiento:
-        return None
-    return int(float(tile)), float(desplazamiento)
-
-
-def posicion_far(entidad: ET.Element) -> tuple[Punto, tuple[int, int]] | None:
-    """Primera `RFarPosition` de una entidad: punto del mundo y tile."""
-    far = entidad.find(".//RFarPosition")
-    if far is None:
-        return None
-    x = _coordenada(far.find(".//X"))
-    z = _coordenada(far.find(".//Z"))
-    if x is None or z is None:
-        return None
-    return Punto(mundo(*x), mundo(*z)), (x[0], z[0])
-
-
-def _parada(instruccion: ET.Element, objetivo: ET.Element) -> Parada:
-    return Parada(
-        nombre=_texto(objetivo, "DisplayName"),
-        entidad=_texto(objetivo, "EntityName"),
-        hora_s=_numero(objetivo, "DueTime"),
-        duracion_s=_numero(objetivo, "Duration"),
-        paso=_texto(objetivo, "Waypoint") == "1" or _numero(objetivo, "MinSpeed") > 0,
-        tipo=instruccion.tag,
-    )
-
-
-def leer_servicio(xml: Path) -> Servicio:
-    raiz = ET.parse(xml).getroot()
-    for consist in raiz.iter("cConsist"):
-        conductor = next(
-            (d for d in consist.iter("cDriver") if _texto(d, "PlayerDriver") == "1"), None
-        )
-        if conductor is None:
-            continue
-        vehiculo = consist.find(".//cOwnedEntity")
-        pos = posicion_far(vehiculo) if vehiculo is not None else None
-        paradas: list[Parada] = []
-        contenedor = conductor.find(".//cDriverInstructionContainer/DriverInstruction")
-        for instruccion in list(contenedor) if contenedor is not None else []:
-            for objetivo in instruccion.iter("cDriverInstructionTarget"):
-                paradas.append(_parada(instruccion, objetivo))
-        return Servicio(
-            nombre=_texto(conductor, "ServiceName//English"),
-            inicio_s=_numero(conductor, "StartTime"),
-            rv_inicial=[e.text or "" for e in conductor.findall("InitialRV/e")],
-            vehiculo=_texto(vehiculo, "Name"),
-            blueprint=_texto(
-                vehiculo, ".//BlueprintID/iBlueprintLibrary-cAbsoluteBlueprintID/BlueprintID"
-            ),
-            posicion_inicial=pos[0] if pos else None,
-            tile_inicial=pos[1] if pos else None,
-            paradas=paradas,
-            destino_final=_texto(conductor, "FinalDestination//DisplayName"),
-        )
-    raise ValueError(f"{xml}: no hay conductor del jugador (PlayerDriver = 1)")
+from nexus5.adaptadores.juego import rutas
+from nexus5.adaptadores.juego.escenario import leer_servicio
+from nexus5.adaptadores.juego.serz import convertir
+from nexus5.via.posicion import Punto, tile_de
+from nexus5.via.servicio import Parada, Servicio
 
 
 def con_posiciones(servicio: Servicio, db: Path, ruta_id: str) -> Servicio:

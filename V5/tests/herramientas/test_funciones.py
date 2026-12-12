@@ -5,8 +5,8 @@ from __future__ import annotations
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from nexus5.lab.funciones import reconocer
-from nexus5.lab.mapa_teclas import Asignacion, Mapa, elegir, leer_mapa
+from nexus5.herramientas.funciones import reconocer
+from nexus5.herramientas.mapa_teclas import Asignacion, Mapa, elegir, leer_mapa
 
 BP = "assets\\DTG\\Prueba\\Engine\\Loco.bin"
 

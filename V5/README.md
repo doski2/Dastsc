@@ -6,6 +6,8 @@ tres documentos aprobados: [estructura](docs/estructura.md), [contrato con el pl
 [arquitectura](docs/arquitectura.md).
 
 - [plan/](plan/README.md): planificación. Para retomar, empezar por [plan/SESIONES.md](plan/SESIONES.md).
+- [docs/comparacion-tsw6.md](docs/comparacion-tsw6.md): cómo frenan V5 y TSW6 V3, sus avances y qué puede aprender
+  cada uno del otro.
 - [docs/mantenimiento.md](docs/mantenimiento.md): qué se revisa y cuándo, y qué hacer si se actualiza
   el juego o la app del RailDriver. La deuda está en [plan/deuda.md](plan/deuda.md).
 - V4 (`Dastsc-V4/`, `backend/`, `nexus-agent/`, `nexus-kernel/`, `lua/`) es el **oráculo**: V5 tiene
@@ -23,7 +25,7 @@ Hace falta [uv](https://docs.astral.sh/uv/). Todo se ejecuta desde `V5/`:
 ```powershell
 uv sync --extra dev
 uv run pytest -q
-uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject.toml
+uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject.toml ; uv run lint-imports
 ```
 
 ## Laboratorio (Fase L)
@@ -39,9 +41,9 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 | `python -m nexus5.lab.orden <mando>=<valor>` | Manda una orden y espera el eco (solo con el tren **parado**). |
 | `python -m nexus5.lab.dll [--posicion]` | Catálogo de la `RailDriver64.dll`: loco, mandos, mínimos y máximos (R-03). |
 | `python -m nexus5.lab.escenario <escenario>` | Servicio del jugador, paradas y posición inicial con `serz.exe`. Con `--db`, añade las distancias a los andenes (R-01). |
-| `python -m nexus5.lab.blueprint <bin> [--muescas] [--seguir]` | Valores de un blueprint, y mandos con sus muescas (R-03). |
-| `python -m nexus5.lab.funciones <loco>` | Qué mando es la tracción y cuál el freno de servicio, y sus dudas. Con `--todas`, el resumen (R-03). |
-| `python -m nexus5.lab.frenos --todas` | Familia de freno de cada tren por los nombres de sus muescas (R-07). |
+| `python -m nexus5.herramientas.blueprint <bin> [--muescas] [--seguir]` | Valores de un blueprint, y mandos con sus muescas (R-03). |
+| `python -m nexus5.herramientas.funciones <loco>` | Qué mando es la tracción y cuál el freno de servicio, y sus dudas. Con `--todas`, el resumen (R-03). |
+| `python -m nexus5.herramientas.frenos --todas` | Familia de freno de cada tren por los nombres de sus muescas (R-07). |
 | `python -m nexus5.herramientas.tren <loco> --id <id>` | Borrador de `trenes/<id>/` (`tren.json`, `campos.json`, `muescas.json`) y lo que falta por medir. `--ver` no escribe (R-03). |
 | `python -m nexus5.lab.ensayo <escenario>` | Recorre el servicio en seco por la vía antes de jugar: caminos, andenes y tesela (R-01). |
 | `python -m nexus5.lab.frenadas_v4` | Resumen de `backend/data/brake_events.json` sin las frenadas de prueba (R-05, R-07). |

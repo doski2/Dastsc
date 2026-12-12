@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from nexus5.lab.posicion import Punto, Seguidor, SeguidorTile, mundo, tile_de
+from nexus5.via.posicion import Punto, Seguidor, SeguidorTile, mundo, tile_de
 
 
 def test_mundo_y_tile() -> None:

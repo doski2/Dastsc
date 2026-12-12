@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from nexus5.lab import rutas
+from nexus5.adaptadores.juego import rutas
 from nexus5.lab.contrato import Ciclo, Config, leer_ciclo, leer_saludo, linea_config, linea_orden
 
 lupa = pytest.importorskip("lupa")

@@ -18,7 +18,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, cast
 
-from nexus5.lab import rutas
+from nexus5.adaptadores.juego import rutas
 
 FICHERO_V4 = rutas.V5.parent / "backend" / "data" / "brake_events.json"
 

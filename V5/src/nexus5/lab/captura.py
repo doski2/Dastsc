@@ -27,9 +27,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import TextIO
 
-from nexus5.lab import rutas
+from nexus5.adaptadores.juego import rutas
+from nexus5.adaptadores.juego.dll import RailDriver
 from nexus5.lab.contrato import CicloInvalido, Config, leer_ciclo, linea_config
-from nexus5.lab.dll import RailDriver
 
 SONDEO_S = 0.01
 SILENCIO_S = 2.0

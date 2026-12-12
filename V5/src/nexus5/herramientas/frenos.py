@@ -1,7 +1,7 @@
 """Qué trenes tienen un freno como el del Acela, que puede soltarse al mover la palanca (R-07, J35).
 
-    python -m nexus5.lab.frenos Acela       # por nombre (o parte) de la locomotora
-    python -m nexus5.lab.frenos --todas     # recuento por familia y lista de los que llevan aviso
+    python -m nexus5.herramientas.frenos Acela       # por nombre (o parte) de la locomotora
+    python -m nexus5.herramientas.frenos --todas     # recuento por familia y los avisos
 
 Las muescas de `TrainBrakeControl` repiten los mismos nombres en todos los trenes (26 en los 861
 vehículos: «Release», «Suppression», «NeutralHandleOff»…). INFERENCE: el simulador los usa para
@@ -25,9 +25,9 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from nexus5.lab.blueprint import mandos
-from nexus5.lab.fichas_app import FICHAS, blueprint_xml, leer_ficha
-from nexus5.lab.funciones import tiene_cabina
+from nexus5.herramientas.blueprint import mandos
+from nexus5.herramientas.fichas_app import FICHAS, blueprint_xml, leer_ficha
+from nexus5.herramientas.funciones import tiene_cabina
 
 MANDO = "TrainBrakeControl"
 PROPORCIONAL = "proporcional"

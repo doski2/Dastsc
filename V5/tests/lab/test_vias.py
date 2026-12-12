@@ -8,17 +8,16 @@ from pathlib import Path
 
 import pytest
 
-from nexus5.lab.geometria import (
+from nexus5.adaptadores.juego.tracks import leer_andenes, leer_nodos, leer_teselas
+from nexus5.lab.tren_en_via import paradas_de_captura
+from nexus5.via.geometria import (
     Anden,
     Segmento,
     Tramo,
     TrozoDeAnden,
-    leer_andenes,
-    leer_teselas,
     situar,
 )
-from nexus5.lab.red import Conexion, PosicionEnVia, Red, leer_nodos
-from nexus5.lab.tren_en_via import paradas_de_captura
+from nexus5.via.red import Conexion, PosicionEnVia, Red
 
 
 def far(x: float, z: float) -> str:

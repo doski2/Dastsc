@@ -82,7 +82,7 @@ Recomendación de partida: **A + B si B existe; D como comprobación**.
   Platform 3» de `scenarios.db`. Escenario y ruta comparten coordenadas, así que la vía 2 (tile
   más `NX/NZ`) puede empezar desde la posición inicial del escenario en vez de adivinar el tile
   (V3 lo adivinaba por la entidad más cercana).
-- `nexus5.lab.posicion.SeguidorTile`: un salto de más de 512 m en `NX/NZ` cuenta como cambio de
+- `nexus5.via.posicion.SeguidorTile`: un salto de más de 512 m en `NX/NZ` cuenta como cambio de
   tile. Falta comprobarlo en el juego (el `resumen` cuenta los saltos).
 - Con el juego cerrado no hay ningún `CurrentSave` en disco; vía A pendiente con el juego abierto.
 

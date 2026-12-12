@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nexus5.lab.blueprint import Mando, mandos
-from nexus5.lab.fichas_app import diferencias, leer_ficha, repetidos
+from nexus5.herramientas.blueprint import Mando, mandos
+from nexus5.herramientas.fichas_app import diferencias, leer_ficha, repetidos
 
 FICHA = """Engine Bin File = assets\\DTG\\Prueba\\RailVehicles\\Engine\\Loco.bin\r
 Engine Name = Loco de prueba\r

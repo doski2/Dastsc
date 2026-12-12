@@ -1,7 +1,7 @@
 """Qué mando es la tracción y cuál el freno de servicio de cada tren (R-03, punto 3).
 
-    python -m nexus5.lab.funciones "Class 323 DMS(A)"   # por nombre (o parte) de la locomotora
-    python -m nexus5.lab.funciones --todas              # resumen de las 861
+    python -m nexus5.herramientas.funciones "Class 323 DMS(A)"   # por nombre (o parte)
+    python -m nexus5.herramientas.funciones --todas              # resumen de las 861
 
 No mira nombres de mandos de cabina; usa lo que el juego dice en sus datos:
 
@@ -25,8 +25,8 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from nexus5.lab import mapa_teclas as mt
-from nexus5.lab.fichas_app import FICHAS, blueprint_xml, leer_ficha
+from nexus5.herramientas import mapa_teclas as mt
+from nexus5.herramientas.fichas_app import FICHAS, blueprint_xml, leer_ficha
 
 _MULTIPLE = "cInteriorMultiRefLever"
 _FRENOS_DEL_JUEGO = ("TrainBrakeControl", "DynamicBrake", "EngineBrakeControl")

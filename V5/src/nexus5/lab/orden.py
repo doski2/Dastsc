@@ -17,7 +17,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from nexus5.lab import rutas
+from nexus5.adaptadores.juego import rutas
 from nexus5.lab.contrato import Ciclo, CicloInvalido, leer_ciclo, linea_orden
 
 

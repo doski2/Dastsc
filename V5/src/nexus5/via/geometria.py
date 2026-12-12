@@ -1,20 +1,16 @@
-"""Geometría de la vía y andenes de una ruta, desde el XML de `Networks/` (R-01).
+"""Geometría de la vía y andenes de una ruta (R-01): solo cuentas, sin ficheros.
 
-- `Track Tiles`: la curva de cada tramo, como segmentos (recta, arco y clotoide).
-- `Tracks.bin`: los marcadores de andén colocados sobre los tramos.
+- `Tramo`: la curva de un tramo de vía, como segmentos (recta, arco y clotoide).
+- `Anden`: los trozos de vía que ocupa un andén, y dónde quedan sus extremos y su centro.
 
-La red (nodos y distancias) está en `nexus5.lab.red`; leer una ruta entera, en `nexus5.lab.vias`.
+Quién los lee del juego: `nexus5.adaptadores.juego.tracks`. La red está en `nexus5.via.red`.
 """
 
 from __future__ import annotations
 
 import math
-import xml.etree.ElementTree as ET
-from collections import defaultdict
 from dataclasses import dataclass, field
-from pathlib import Path
 
-DELTA = "{http://www.kuju.com/TnT/2003/Delta}"
 TRAMO_NULO = "00000000-0000-0000-0000-000000000000"
 Punto2 = tuple[float, float]
 
@@ -32,34 +28,6 @@ class Segmento:
     giro: float = 0.0
     """Curvatura con signo para `cCurveArc` (rad/m); el convenio se comprobó con los 651 arcos de
     Cross City (error máximo al empalmar con el segmento siguiente: 5 mm)."""
-
-
-def _far(nodo: ET.Element) -> Punto2:
-    def eje(e: str) -> float:
-        tile = float(
-            nodo.findtext(f"{e}/cFarCoordinate/RouteCoordinate/cRouteCoordinate/Distance") or 0
-        )
-        local = float(
-            nodo.findtext(f"{e}/cFarCoordinate/TileCoordinate/cTileCoordinate/Distance") or 0
-        )
-        return tile * 1024 + local
-
-    return eje("X"), eje("Z")
-
-
-def _segmento(s: ET.Element) -> Segmento:
-    inicio = s.find("StartPos/cFarVector2")
-    tx, tz = (float(v) for v in (s.findtext("StartTangent") or "1 0").split()[:2])
-    giro = 0.0
-    if s.tag == "cCurveArc":
-        giro = -float(s.findtext("Curvature") or 0) * float(s.findtext("CurveSign") or 1)
-    return Segmento(
-        s.tag,
-        float(s.findtext("Length") or 0),
-        _far(inicio) if inicio is not None else (0.0, 0.0),
-        (tx, tz),
-        giro,
-    )
 
 
 @dataclass
@@ -97,23 +65,6 @@ class Tramo:
         return self.segmentos[0].inicio if self.segmentos else (0.0, 0.0)
 
 
-def leer_teselas(xmls: list[Path]) -> dict[str, Tramo]:
-    """Curvas de las `Track Tiles` convertidas, por `RibbonID`."""
-    tramos: dict[str, Tramo] = {}
-    for xml in xmls:
-        for cc in (
-            ET.parse(xml)
-            .getroot()
-            .iter("Network-cNetworkRibbonUnstreamed-cCurveContainerUnstreamed")
-        ):
-            rid = cc.findtext(".//RibbonID/cGUID/DevString") or ""
-            curva = cc.find("Curve")
-            if not rid or rid == TRAMO_NULO or curva is None or len(curva) == 0:
-                continue
-            tramos.setdefault(rid, Tramo()).segmentos.extend(_segmento(s) for s in curva)
-    return tramos
-
-
 # ---------------------------------------------------------------- andenes
 
 
@@ -139,41 +90,6 @@ class Anden:
     @property
     def longitud(self) -> float:
         return sum(abs(t.hasta - t.desde) for t in self.trozos)
-
-
-def raiz_de(xml: Path | ET.Element) -> ET.Element:
-    return ET.parse(xml).getroot() if isinstance(xml, Path) else xml
-
-
-def leer_andenes(tracks_xml: Path | ET.Element) -> dict[str, Anden]:
-    """Marcadores de andén de `Tracks.bin` (XML), con sus trozos sobre cada tramo."""
-    nombres: dict[str, str] = {}
-    tipos: dict[str, str] = {}
-    trozos: dict[str, list[TrozoDeAnden]] = defaultdict(list)
-    for rib in raiz_de(tracks_xml).iter("Network-cTrackRibbon"):
-        rid = rib.findtext("RibbonID/cGUID/DevString") or ""
-        for marca in rib.iter("Network-cTrackMarkerProperty"):
-            entidad = marca.find("Entity/cOwnedEntity")
-            if entidad is None:
-                continue
-            nombre = marca.findtext(".//Network-cTrackMarkerComponent/DisplayName")
-            # El primer trozo trae la entidad (d:id); las continuaciones, una referencia a ella.
-            clave = entidad.get(DELTA + "id") if nombre else (entidad.text or "").strip()
-            if not clave:
-                continue
-            if nombre:
-                nombres[clave] = nombre
-                tipos[clave] = entidad.findtext("Name") or ""
-            trozos[clave].append(
-                TrozoDeAnden(
-                    rid, float(marca.findtext("_start") or 0), float(marca.findtext("_end") or 0)
-                )
-            )
-    return {
-        nombres[k]: Anden(nombres[k], v, tipos.get(k, ""))
-        for k, v in trozos.items()
-        if k in nombres
-    }
 
 
 def situar(andenes: dict[str, Anden], tramos: dict[str, Tramo]) -> None:

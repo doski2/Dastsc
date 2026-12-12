@@ -90,7 +90,7 @@ Falta medir: otros trenes con tubería de aire.
 
 ## Qué otros trenes llevan ese freno (2026-12-12, sin juego)
 
-`python -m nexus5.lab.frenos --todas` clasifica los 649 vehículos con cabina por los nombres de las
+`python -m nexus5.herramientas.frenos --todas` clasifica los 649 vehículos con cabina por los nombres de las
 muescas de `TrainBrakeControl`:
 
 | Familia | Vehículos | Qué es |
@@ -161,6 +161,21 @@ más lento; la SD70M no afloja por grados (`GraduatedRelease` falso).
 
 **Para V5:** en estos trenes hay que soltar mucho antes de lo que parece, y calcular la siguiente
 frenada con la presión que haya en la tubería, no solo con la palanca.
+
+## El freno de la 323 (2026-12-12, sin juego, dos capturas)
+
+Con `historia_freno` en `20261212T004803` y `20261212T014335`, frenadas de más de 4 s, sin descontar la pendiente:
+
+| Muesca | Cilindro | Tubería | Deceleración |
+| --- | --- | --- | --- |
+| B1 (0,25) | 1,2 bar | 4,6 bar | 0,36–0,39 m/s²; 0,28 en alguna a más de 15 m/s |
+| B2 (0,5) | 2,3 bar | 4,2 bar | 0,72–0,76 m/s² |
+| B3 (0,75) | 3,5 bar | 3,8 bar | 1,03–1,13 m/s² |
+| Emergencia (1,0) | 3,8 bar | 3,3 bar | 1,24–1,30 m/s² |
+
+- FACT: afloja por grados. De B2 a B1 el cilindro baja de 2,2 a 1,2 bar y el tren pasa a 0,38 m/s² (dos casos).
+- INFERENCE: entre B1 y B2 hay un hueco en el umbral de inicio (0,45). Ver P1 en
+  [comparacion-tsw6.md](../../docs/comparacion-tsw6.md).
 
 ## Salida
 

@@ -8,12 +8,10 @@ from __future__ import annotations
 
 import heapq
 import math
-import xml.etree.ElementTree as ET
 from collections import defaultdict
 from dataclasses import dataclass
-from pathlib import Path
 
-from nexus5.lab.geometria import TRAMO_NULO, Anden, Punto2, Tramo, TrozoDeAnden, raiz_de
+from nexus5.via.geometria import Anden, Punto2, Tramo, TrozoDeAnden
 
 
 @dataclass(frozen=True)
@@ -21,21 +19,6 @@ class Conexion:
     tramo: str
     extremo: int
     """0 = principio del tramo, 1 = final."""
-
-
-def leer_nodos(tracks_xml: Path | ET.Element) -> list[list[Conexion]]:
-    """Los nodos de `Tracks.bin`: cada uno, los extremos de tramo que se tocan en él."""
-    nodos: list[list[Conexion]] = []
-    for nodo in raiz_de(tracks_xml).iter("Network-cTrackNode"):
-        conexiones = [
-            Conexion(
-                c.findtext("_id/cGUID/DevString") or "",
-                round(float(c.findtext("_end/cNormFloat/Position") or 0)),
-            )
-            for c in nodo.iter("Network-cNetworkNode-sRConnection")
-        ]
-        nodos.append([c for c in conexiones if c.tramo and c.tramo != TRAMO_NULO])
-    return nodos
 
 
 @dataclass(frozen=True)

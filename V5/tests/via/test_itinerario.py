@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from nexus5.lab.escenario import Parada, Servicio
-from nexus5.lab.geometria import Anden, Segmento, Tramo, TrozoDeAnden
-from nexus5.lab.itinerario import Etapa, SeguidorDeItinerario, etapas
-from nexus5.lab.red import Conexion, PosicionEnVia, Red
+from nexus5.via.geometria import Anden, Segmento, Tramo, TrozoDeAnden
+from nexus5.via.itinerario import Etapa, SeguidorDeItinerario, etapas
+from nexus5.via.red import Conexion, PosicionEnVia, Red
+from nexus5.via.servicio import Parada, Servicio
 
 
 def red_recta() -> Red:

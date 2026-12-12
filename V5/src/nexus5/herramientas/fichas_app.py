@@ -1,13 +1,13 @@
 """Fichas de mandos de la app del RailDriver frente al blueprint de cada locomotora (R-03, J28).
 
-    python -m nexus5.lab.fichas_app <ficha .txt>          # una locomotora, mando a mando
-    python -m nexus5.lab.fichas_app --todas               # las 861: resumen de diferencias
+    python -m nexus5.herramientas.fichas_app <ficha .txt>          # una locomotora, mando a mando
+    python -m nexus5.herramientas.fichas_app --todas               # las 861: resumen de diferencias
 
 La app *TSClassic Raildriver and Joystick Interface* guarda en
 `FullEngineData\\<proveedor>\\<producto>\\<loco>.txt` el blueprint del motor que usa y sus mandos
 (nombre, mínimo, máximo, valor por defecto, muescas y si el mando se queda en muesca). Aquí se
-leen esas fichas y se comparan con lo que saca `nexus5.lab.blueprint` del mismo `.bin` (convertido
-con `serz` en `V5/datos/serz/blueprints/<ruta del .bin>/`, nunca dentro de `RailWorks`).
+leen esas fichas y se comparan con lo que saca `nexus5.herramientas.blueprint` del mismo `.bin`
+(convertido con `serz` en `V5/datos/serz/blueprints/<ruta del .bin>/`, nunca dentro de `RailWorks`).
 
 Lo que se vio con las 861 (2026-12-12): la app copia el blueprint. Las únicas diferencias son que
 ordena las muescas por valor y que, si un mando está repetido en el blueprint, se queda con la
@@ -22,9 +22,9 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from nexus5.lab import rutas
-from nexus5.lab.blueprint import Mando, mandos
-from nexus5.lab.escenario import convertir
+from nexus5.adaptadores.juego import rutas
+from nexus5.adaptadores.juego.serz import convertir
+from nexus5.herramientas.blueprint import Mando, mandos
 
 CARPETA_APP = Path.home() / "Documents" / "TSClassic Raildriver and Joystick Interface V3.3.0.9"
 FICHAS = CARPETA_APP / "FullEngineData"

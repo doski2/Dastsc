@@ -12,17 +12,17 @@ La CI (`.github/workflows/v5.yml`) pasa estas comprobaciones en Linux y Windows 
 toque `V5/`. Conviene pasarlas también a mano antes de cada commit:
 
 ```powershell
-uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject.toml ; uv run pytest -q
+uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject.toml ; uv run lint-imports ; uv run pytest -q
 ```
 
+`lint-imports` comprueba que cada capa solo usa las que le tocan ([estructura](estructura.md) § 7).
 Pyright necesita `-p pyproject.toml`: sin él revisa todo el repo con otra configuración.
 
 - La CI no comprueba el Lua con `luac.exe`, que es del juego: ese test se salta allí y solo corre en
   el PC con el juego. Si cambia el plugin, hay que pasar pytest en local.
 - Un fallo encontrado en el juego o en un ensayo lleva su test. Ningún test se borra ni se relaja
   para que pase.
-- Si cambia `nexus5.lab.geometria`, `red`, `tren_en_via`, `vias`, `itinerario` o `escenario`,
-  se vuelven a pasar las capturas reales
+- Si cambia algo de `nexus5.via`, `nexus5.adaptadores.juego` o `nexus5.lab.tren_en_via`, se vuelven a pasar las capturas reales
   con `itinerario --captura`. El resultado tiene que ser el mismo, o explicarse.
 - Los ficheros de `trenes/<id>/` son hoy borradores generados: se cambian en la herramienta, no a
   mano (hasta que la Fase 1 fije el formato).
@@ -83,7 +83,7 @@ Pasos, por este orden:
 3. **Que los mandos sean los mismos:** repetir `nexus5.herramientas.tren` con `--ver` y compararlo
    con `trenes/<id>/`. Antes hay que borrar `datos\serz`: guarda la conversión vieja.
 4. **Si se ha actualizado la app:** su carpeta lleva la versión en el nombre. Cambiar `CARPETA_APP`
-   en `src/nexus5/lab/fichas_app.py` y repetir `nexus5.lab.fichas_app --todas`.
+   en `src/nexus5/herramientas/fichas_app.py` y repetir `nexus5.herramientas.fichas_app --todas`.
 5. Una parada en un andén conocido y `itinerario --captura`, para ver que las distancias cuadran.
 6. Actualizar la tabla y escribir una línea en SESIONES.
 

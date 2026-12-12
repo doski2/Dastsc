@@ -10,7 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from nexus5.lab import captura, rutas
+from nexus5.adaptadores.juego import rutas
+from nexus5.lab import captura
 
 CICLO = "lab:NexusLab|contrato:lab-1|sesion:s-1|seq:1|llave:1|simt:0.509"
 

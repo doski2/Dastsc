@@ -7,7 +7,7 @@ from pathlib import Path
 
 RAILWORKS_POR_DEFECTO = Path(r"C:\Program Files (x86)\Steam\steamapps\common\RailWorks")
 
-V5 = Path(__file__).resolve().parents[3]
+V5 = Path(__file__).resolve().parents[4]
 """Carpeta `V5/` del repo."""
 
 

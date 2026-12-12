@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from nexus5.lab.frenos import clasificar
+from nexus5.herramientas.frenos import clasificar
 
 ACELA = [
     ("Release", 0.0),

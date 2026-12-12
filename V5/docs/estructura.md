@@ -55,9 +55,9 @@ V5/
     nucleo/                   bucle, árbitro y tipos; no sabe de trenes           F3
     politicas/                cartel, señal y andén                               F3
     mando/curva/              «quiero −0,8 m/s²» → posición de la palanca         F3
-    via/                      red de vías, posición del tren y distancia          F2 (hoy en lab/)
+    via/                      red de vías, posición del tren y distancia          hoy
     config/                   carga, valida y resuelve las capas                  F2
-    adaptadores/juego/        plugin, DLL y ficheros del juego (serz)             F2 (hoy en lab/)
+    adaptadores/juego/        plugin, DLL y ficheros del juego (serz)             hoy
     adaptadores/ficheros/     logs de sesión y su lectura                         F2
     simulador/                tren simulado y batería de pruebas                  F3
     agente/                   el proceso en vivo                                  F4
@@ -251,15 +251,15 @@ via, config: las usan los demás y no dependen de nadie del paquete
 - `adaptadores/` es lo único que habla con el plugin, la DLL y el disco.
 - Lo comprueba `import-linter` en la CI desde la Fase 2.
 
-**Qué se mueve del laboratorio en la Fase 2.** Sin cambiar la lógica, con las mismas salidas que hoy en las
+**Qué se movió del laboratorio en la Fase 2.** Hecho el 2026-12-12, con las mismas salidas en las
 capturas reales ([mantenimiento](mantenimiento.md) § 1):
 
-| Hoy en `lab/` | Pasa a |
+| Estaba en `lab/` | Está en |
 | --- | --- |
 | `geometria`, `red`, `posicion`, `tren_en_via` (sin leer capturas) e `itinerario` (solo el seguidor) | `via/` |
 | `dll`, `escenario`, la carga de `vias`, la conversión con `serz` y `rutas` | `adaptadores/juego/` |
 | `blueprint`, `mapa_teclas`, `funciones`, `fichas_app`, `frenos` | `herramientas/` |
-| `captura`, `contrato`, `ensayo`, `orden`, `panel`, `resumen`, `historia_freno`, `frenadas_v4` | se quedan |
+| los comandos `dll`, `escenario`, `vias` e `itinerario`, `captura`, `contrato`, `ensayo`, `orden`, `panel`, `resumen`, `historia_freno`, `frenadas_v4` | se quedan |
 
 ## 8. Configuración por capas
 

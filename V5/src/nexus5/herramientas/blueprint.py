@@ -1,7 +1,7 @@
 """Valores de un blueprint de TSC (R-03): masa, potencia, fuerza, frenos…
 
-    python -m nexus5.lab.blueprint <blueprint .bin o .xml> [--buscar REGEX] [--seguir] [--json]
-    python -m nexus5.lab.blueprint <blueprint del motor> --muescas      # mandos, rangos y muescas
+    python -m nexus5.herramientas.blueprint <blueprint .bin o .xml> [--buscar REGEX] [--seguir]
+    python -m nexus5.herramientas.blueprint <blueprint del motor> --muescas  # mandos y muescas
 
 Si es `.bin`, lo convierte con `serz.exe` en `V5/datos/serz/blueprints/` (nunca escribe dentro
 de `RailWorks`). Aplana el XML en pares `ruta → valor` (la ruta son las etiquetas desde el
@@ -19,8 +19,8 @@ import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from nexus5.lab import rutas
-from nexus5.lab.escenario import convertir
+from nexus5.adaptadores.juego import rutas
+from nexus5.adaptadores.juego.serz import convertir
 
 _RAIZ_IGNORADA = {"cBlueprintLoader", "Blueprint"}
 

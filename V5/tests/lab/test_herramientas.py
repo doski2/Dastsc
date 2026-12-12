@@ -11,14 +11,15 @@ from pathlib import Path
 
 import pytest
 
-from nexus5.lab import rutas
+from nexus5.adaptadores.juego import rutas
+from nexus5.adaptadores.juego.escenario import leer_servicio
 from nexus5.lab.captura import capturar
 from nexus5.lab.contrato import leer_pares
-from nexus5.lab.escenario import con_posiciones, leer_servicio
+from nexus5.lab.escenario import con_posiciones
 from nexus5.lab.frenadas_v4 import agrupar, es_prueba
 from nexus5.lab.orden import mandar, parsear_mandos
-from nexus5.lab.posicion import Punto
 from nexus5.lab.resumen import leer_captura, resumir
+from nexus5.via.posicion import Punto
 
 
 def ciclo(seq: int, simt: float, sesion: str = "s1", **campos: object) -> str:
@@ -320,7 +321,7 @@ SIM_XML = """<?xml version="1.0" encoding="utf-8"?>
 def test_blueprint_aplana_y_sigue_la_simulacion(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from nexus5.lab.blueprint import leer
+    from nexus5.herramientas.blueprint import leer
 
     sim = tmp_path / "Assets" / "DTG" / "Ruta" / "Tren" / "Simulation"
     sim.mkdir(parents=True)
@@ -344,7 +345,7 @@ def test_blueprint_aplana_y_sigue_la_simulacion(
 
 
 def test_blueprint_mandos_con_muescas(tmp_path: Path) -> None:
-    from nexus5.lab.blueprint import mandos
+    from nexus5.herramientas.blueprint import mandos
 
     xml = tmp_path / "cabina.xml"
     xml.write_text(

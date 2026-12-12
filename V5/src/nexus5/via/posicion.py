@@ -5,8 +5,8 @@ Hechos (R-01): `getNearPosition` da la posición **dentro del tile** (0–1024 m
 `tile * 1024 + desplazamiento` (`cRouteCoordinate` + `cTileCoordinate`). Si se sabe el tile
 inicial, basta con seguir los saltos de `NX/NZ` al cruzar el borde de un tile.
 
-Hipótesis que hay que comprobar en el juego (por eso esto vive en el laboratorio): que `NX/NZ`
-usan el mismo origen que `cTileCoordinate` y que nunca se salta más de medio tile entre ciclos.
+Comprobado con las capturas (ADR 0004): `NX/NZ` usan el mismo origen que `cTileCoordinate`, y entre
+dos ciclos nunca se salta medio tile.
 """
 
 from __future__ import annotations

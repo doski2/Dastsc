@@ -27,11 +27,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from nexus5.lab import mapa_teclas as mt
-from nexus5.lab import rutas
-from nexus5.lab.blueprint import Mando, mandos
-from nexus5.lab.fichas_app import FICHAS, blueprint_xml, leer_ficha
-from nexus5.lab.funciones import Funciones, reconocer
+from nexus5.adaptadores.juego import rutas
+from nexus5.herramientas import mapa_teclas as mt
+from nexus5.herramientas.blueprint import Mando, mandos
+from nexus5.herramientas.fichas_app import FICHAS, blueprint_xml, leer_ficha
+from nexus5.herramientas.funciones import Funciones, reconocer
 
 TOLERANCIA = 1e-4
 Json = dict[str, Any]

@@ -1,6 +1,6 @@
 """Mapas de teclas de TSC (`InputMappers/*.bin`): qué mando mueve cada tecla (R-03).
 
-    python -m nexus5.lab.mapa_teclas            # todos los mapas y los mandos de cada función
+    python -m nexus5.herramientas.mapa_teclas   # todos los mapas y los mandos de cada función
 
 Cada motor nombra en su blueprint el mapa de teclas que usa en cada dificultad (`StopgoRemapper`,
 `IntermediateRemapper`, `ExpertRemapper`). El mapa (`cInputMapperBlueprint`) dice qué mando sube o
@@ -18,8 +18,8 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
-from nexus5.lab import rutas
-from nexus5.lab.escenario import convertir
+from nexus5.adaptadores.juego import rutas
+from nexus5.adaptadores.juego.serz import convertir
 
 POR_DEFECTO = "Default_Expert"
 """El mapa de `Kuju/RailSimulatorCore`. INFERENCE: es el que se usa si el motor no nombra otro."""

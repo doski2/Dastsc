@@ -119,9 +119,9 @@ Antes de decidir, el árbitro pregunta a la familia de mando:
 
 ```python
 class Capacidad:
-    a_confort_ms2: float   # lo que se usa para planificar
-    a_max_ms2: float       # servicio máximo disponible AHORA
-    retardo_s: float       # hasta que el freno hace efecto, desde el estado actual
+    a_confort_ms2: float  # lo que se usa para planificar
+    a_max_ms2: float  # servicio máximo disponible AHORA
+    retardo_s: float  # hasta que el freno hace efecto, desde el estado actual
 ```
 
 En la 323 depende solo de si el freno ya está puesto. En el Acela cambia con la presión que queda: si hay que
@@ -147,7 +147,7 @@ margen) dice si todavía se llega.
 - **Cerca del punto no se suelta** si todavía hace falta freno para parar. En TSW6, soltar a 1 m/s hacía llegar al
   punto en marcha.
 - Con el tren ya por debajo de un cartel, ese cartel puede **alargar** una frenada, pero no empezarla.
-- En la 323, B1 frena a 0,38 m/s², B2 a 0,76 y B3 a 1,03–1,28 (capturas). La A.3 pide no pasar de 1,0: **planifica con
+- En la 323, B1 frena a 0,38 m/s², B2 a 0,76 y B3 a 1,03–1,13 (capturas). La A.3 pide no pasar de 1,0: **planifica con
   B2** y B3 queda para `apurar`.
 
 Los umbrales son el punto de partida de TSW6. Se ajustan con el simulador (Fase 3) y después en el juego (Fase 4).
@@ -181,7 +181,9 @@ Cada familia cumple la misma interfaz:
 ```python
 class FamiliaMando(Protocol):
     def capacidad(self, mundo: EstadoMundo, mem: MemoriaMando) -> Capacidad: ...
-    def mandar(self, dec: Decision, mundo: EstadoMundo, mem: MemoriaMando) -> tuple[MemoriaMando, Posiciones]: ...
+    def mandar(
+        self, dec: Decision, mundo: EstadoMundo, mem: MemoriaMando
+    ) -> tuple[MemoriaMando, Posiciones]: ...
 ```
 
 ### 7.1 `curva` (la 323)

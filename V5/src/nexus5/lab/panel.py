@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from nexus5.lab import rutas
+from nexus5.adaptadores.juego import rutas
 from nexus5.lab.contrato import CicloInvalido, leer_ciclo, leer_saludo
 
 PAGINA = Path(__file__).with_name("panel.html")
