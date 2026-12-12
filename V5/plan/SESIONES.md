@@ -42,6 +42,10 @@ incluidos):
 - **Decidido por el usuario:** V5 depende de la app del RailDriver
   ([0005](decisiones/0005-app-del-raildriver.md)).
 - [docs/mantenimiento.md](../docs/mantenimiento.md) (versión corta) y [deuda.md](deuda.md).
+- **Deuda D2 pagada:** `vias.py` (682 líneas) se parte en `geometria`, `red`, `tren_en_via` y `vias`
+  (carga de la ruta y comandos). Sin cambios de lógica: las mismas salidas, byte a byte, en las dos
+  rutas, las dos capturas y los seis ensayos. `BuscadorDeTesela` y `posiciones_de_captura` están
+  ahora en `tren_en_via`.
 
 ## 2026-12-12 (11) — Borrador del paquete de un tren
 

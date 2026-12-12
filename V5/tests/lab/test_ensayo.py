@@ -8,8 +8,10 @@ import pytest
 
 from nexus5.lab.ensayo import escribir_captura, locales, metros_hasta_la_tesela, simular
 from nexus5.lab.escenario import Parada, leer_servicio
+from nexus5.lab.geometria import Anden, Segmento, Tramo, TrozoDeAnden
 from nexus5.lab.itinerario import Etapa, recorrer
-from nexus5.lab.vias import Anden, BuscadorDeTesela, Conexion, Red, Segmento, Tramo, TrozoDeAnden
+from nexus5.lab.red import Conexion, Red
+from nexus5.lab.tren_en_via import BuscadorDeTesela
 
 U = (0.8, 0.6)
 """Dirección de la vía: en diagonal, para que no se repita a sí misma cada 1024 m."""

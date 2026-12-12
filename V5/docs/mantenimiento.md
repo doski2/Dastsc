@@ -18,7 +18,8 @@ Pyright necesita `-p pyproject.toml`: sin él revisa todo el repo con otra confi
 
 - Un fallo encontrado en el juego o en un ensayo lleva su test. Ningún test se borra ni se relaja
   para que pase.
-- Si cambia `nexus5.lab.vias`, `itinerario` o `escenario`, se vuelven a pasar las capturas reales
+- Si cambia `nexus5.lab.geometria`, `red`, `tren_en_via`, `vias`, `itinerario` o `escenario`,
+  se vuelven a pasar las capturas reales
   con `itinerario --captura`. El resultado tiene que ser el mismo, o explicarse.
 - Los ficheros de `trenes/<id>/` son hoy borradores generados: se cambian en la herramienta, no a
   mano (hasta que la Fase 1 fije el formato).

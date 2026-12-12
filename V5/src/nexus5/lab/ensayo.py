@@ -23,8 +23,11 @@ from pathlib import Path
 
 from nexus5.lab import rutas
 from nexus5.lab.escenario import convertir, leer_servicio
+from nexus5.lab.geometria import Anden, Punto2
 from nexus5.lab.itinerario import Etapa, etapas, recorrer
-from nexus5.lab.vias import Anden, BuscadorDeTesela, PosicionEnVia, Punto2, Red, cargar_ruta
+from nexus5.lab.red import PosicionEnVia, Red
+from nexus5.lab.tren_en_via import BuscadorDeTesela
+from nexus5.lab.vias import cargar_ruta
 
 PASO_M = 5.0
 V_MS = 20.0

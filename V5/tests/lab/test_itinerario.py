@@ -5,8 +5,9 @@ from __future__ import annotations
 import pytest
 
 from nexus5.lab.escenario import Parada, Servicio
+from nexus5.lab.geometria import Anden, Segmento, Tramo, TrozoDeAnden
 from nexus5.lab.itinerario import Etapa, SeguidorDeItinerario, etapas
-from nexus5.lab.vias import Anden, Conexion, PosicionEnVia, Red, Segmento, Tramo, TrozoDeAnden
+from nexus5.lab.red import Conexion, PosicionEnVia, Red
 
 
 def red_recta() -> Red:

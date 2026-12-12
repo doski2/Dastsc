@@ -27,16 +27,10 @@ from pathlib import Path
 
 from nexus5.lab import rutas
 from nexus5.lab.escenario import Parada, Servicio, convertir, leer_servicio
-from nexus5.lab.vias import (
-    EN_MARCHA_MS,
-    PARADO_MS,
-    Anden,
-    HastaAnden,
-    PosicionEnVia,
-    Red,
-    cargar_ruta,
-    posiciones_de_captura,
-)
+from nexus5.lab.geometria import Anden
+from nexus5.lab.red import HastaAnden, PosicionEnVia, Red
+from nexus5.lab.tren_en_via import EN_MARCHA_MS, PARADO_MS, posiciones_de_captura
+from nexus5.lab.vias import cargar_ruta
 
 PASADO_DE_LARGO_M = 100.0
 """Una parada que queda tan atrás ya no se va a hacer (las paradas pasadas que valen, como la de
