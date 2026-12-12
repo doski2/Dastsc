@@ -192,8 +192,9 @@ class Config:
     escribir: tuple[Rango, ...] = ()
     servicio: str = ""
     paradas: tuple[str, ...] = ()
-    cada: int = 5
-    """Llamadas a `getdata()` por ciclo: con 5 salen 10 ciclos por segundo."""
+    cada: int = 3
+    """Llamadas a `getdata()` por ciclo. Hay una por fotograma: con 3 salen 10 ciclos por segundo a
+    30 FPS y 20 a 60. Con 5 eran solo 6,5 (2026-12-12)."""
     carteles: int = 8
     senales: int = 4
 

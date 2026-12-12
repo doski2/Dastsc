@@ -16,9 +16,6 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 1. Esquemas y `config/` (estructura § 3 y § 8).
 2. Arnés de V4: normalizador de sus logs, línea base y episodios.
 3. Situar sin estado dentro: `BuscadorDeTesela` y `SeguidorDeItinerario` (arquitectura § 3.2).
-4. **Con juego, 5 minutos (cierra la parte del plugin):** con la 323 parada en cabina. Antes de cargar el escenario,
-   `lab_instalar.ps1 -Modo v5`; ya en cabina, `python -m nexus5.herramientas.humo class323 --mover --cabina`. Al
-   acabar, `-Modo v4`.
 
 **Mientras el usuario juega:** los logs de V4 no sirven para esto (no guardan posición ni tubería). Hace
 falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
@@ -43,7 +40,13 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
   `Lectura` estrena `nucleo/`.
 - Los mismos ficheros de ejemplo (`tests/fixtures/contrato/`) prueban los dos lados: 148 tests.
 - Un fallo cazado por los tests: un tirón del juego de más de 1 s se tomaba por un cambio de cabina.
-- `lab_instalar.ps1 -Modo v5` y la prueba de humo, listos. **En el juego sigue puesto V4:** no se ha instalado nada.
+- `lab_instalar.ps1 -Modo v5` y la prueba de humo, listos.
+- **Humo en el juego, superado en las dos cabinas de la 323:** V5 mueve el freno de B3 a B1 y vuelve, y el cilindro
+  responde. Emergencia rechazada y sesión nueva al cambiar de cabina. Es la primera orden de V5 que mueve un mando.
+- El ritmo depende de los FPS: salían 6,5–7,5 ciclos por segundo. Ahora se pide uno cada 3 fotogramas (sin probar).
+- El usuario ve moverse la palanca de la cabina, pero no la del HUD. **Para la Fase 4:** ver de dónde parte la palanca si
+  el jugador la mueve después con el teclado o el HUD.
+- V4 vuelve a estar puesto. Ciclos en `datos/humo/`, copiados a `Z:`.
 
 ## 2026-12-12 (21) — Fase 2: el código, en sus capas
 

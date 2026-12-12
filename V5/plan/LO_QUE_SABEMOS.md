@@ -64,6 +64,7 @@ Inventario de partida para V5 (2026-12-11). Cada punto lleva su evidencia:
 | J38 | **El límite vigente ya cuenta la cola:** `GetCurrentSpeedLimit(1)` baja en cuanto la punta pasa el cartel y solo sube cuando ha pasado el tren entero (144–145 m en la 323, 205–208 m en el Acela). V5 no necesita la protección de cola de V4. | FACT (2026-12-12, R-06, 39 cambios en 5 capturas). |
 | J39 | `os.time()` en el Lua del juego avanza de 128 en 128 segundos, por J24. Solo no sirve para distinguir dos cargas seguidas. | FACT (2026-12-12: las 52 sesiones del laboratorio son múltiplos de 128). |
 | J40 | **En la 323 se ve cuándo frena el propio tren** (AWS sin atender, hombre muerto, puertas abiertas): el mando interno `TrainBrakeControl` pide más que la palanca durante 3 ciclos o más. El AWS sin atender frena a los 3,7 s. En el Acela está sin ver: sus sistemas van desconectados. | FACT (2026-12-12, R-08, 33 310 ciclos; lo de los 3,7 s, un solo caso). |
+| J41 | **`SetControlValue` desde el plugin mueve la palanca de la 323 y el freno la sigue,** desde las dos cabinas. La palanca del HUD del juego no se mueve con ella. Cada cabina es un vehículo: al cambiar, el plugin empieza otra sesión. | FACT (2026-12-12, humo del plugin de V5; lo del HUD lo vio el usuario). |
 
 ---
 

@@ -87,7 +87,7 @@ Una clave por línea; `leer`, `escribir` y `parada` se repiten:
 contrato:5.0
 sesion:1797099520-15067-2022
 gen:1
-cada:5
+cada:3
 carteles:8
 senales:4
 leer:VirtualBrake
@@ -104,7 +104,7 @@ fin:1
 | Clave | Qué es | Límites |
 | --- | --- | --- |
 | `gen` | Generación: sube con cada configuración de la sesión | 1 a 2²⁴−1 |
-| `cada` | Llamadas a `getdata()` por ciclo. Con 5 salen 10 ciclos por segundo | 1 a 60 |
+| `cada` | Llamadas a `getdata()` por ciclo; hay una por fotograma. Python pide 3: 10 ciclos por segundo a 30 FPS | 1 a 60 |
 | `carteles`, `senales` | Cuántos se piden hacia delante | 0 a 10 |
 | `leer` | Mando cuyo valor va en cada ciclo, sacado de `campos.json` | 60 |
 | `escribir` | `<mínimo>/<máximo>/<mando>`: lo único que una orden puede mover, y hasta dónde | 6 |
@@ -195,7 +195,7 @@ escritos: soltar puede necesitar varios (V2 de LO_QUE_SABEMOS).
 | `orden_motivo` | `sesion`, `gen`, `vieja`, `caducada`, `mando`, `rango` o `fallo` |
 
 - FACT: el eco volvió en 52–79 ms en las 3 pruebas del laboratorio. En esas pruebas ningún mando cambió de
-  valor, así que **falta ver a este plugin mover una palanca**. Con V4 funciona (V1).
+  valor, pero el plugin de V5 sí movió la palanca el 2026-12-12 (§ 10).
 - **Confirmada** = `orden_seq` es la suya y `c_<mando>` está en lo pedido, con una tolerancia de 0,005.
 - Aplicada pero sin llegar a su valor: Python la repite con otro `seq`, tres veces como mucho. Después deja de
   mandar y avisa. Así no se repiten los 303 mandos en 11 minutos de V4 (P4).
@@ -245,15 +245,22 @@ Reglas del Lua: 5.0 (sin `%`, `#` ni `string.gmatch`), todo dentro de `pcall`, y
 **Humo en el juego,** para cerrar la Fase 2: saludo, 30 s de ciclos, una orden que **mueva de verdad** el freno con
 el tren parado, una orden fuera de rango rechazada y un cambio de cabina.
 
-**Hecho el 2026-12-12,** sin probar aún en el juego: el plugin (`build` `20261212a`), los dos lados con sus tests y la
+**Hecho el 2026-12-12:** el plugin (`build` `20261212a`), los dos lados con sus tests y la
 prueba de humo, `python -m nexus5.herramientas.humo <tren> --mover --cabina`. Al programarlo se añadió `rechazo_gen` y
 se precisó cómo acaban las listas y qué pasa al recuperar la llave.
+
+**Humo en el juego, 2026-12-12 (323 doble, las dos cabinas): todo bien.**
+
+- FACT: la orden mueve la palanca de B3 a B1 y vuelve, y el cilindro la sigue (3,44 → 2,58 bar). Eco en 140–156 ms.
+- FACT: la emergencia se rechaza por `rango`, y al cambiar de cabina empieza otra sesión con la configuración rechazada.
+- FACT: con `cada:5` salían 6,5–7,5 ciclos por segundo, no 10, porque depende de los FPS. Por eso ahora se pide 3.
+- FACT (usuario): se mueve la palanca de la cabina, pero **no la del HUD** del juego.
 
 ## 11. Dudas contestadas
 
 Contestadas por el usuario el 2026-12-12, todas con la recomendación.
 
-- **C1. 10 ciclos por segundo.** Es lo medido: 1 ms por ciclo, sin huecos. A 5 m/s son 50 cm entre ciclos. Se puede
+- **C1. 10 ciclos por segundo** como mínimo (a 30 FPS). Cuesta 1–2 ms por ciclo, sin huecos. A 5 m/s son 50 cm entre ciclos. Se puede
   subir sin cambiar el contrato.
 - **C2. La emergencia queda fuera del alcance de V5** en la v1, aunque vea que no llega a parar. Avisa en el panel
   y la pone el usuario.

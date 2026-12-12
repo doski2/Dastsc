@@ -27,6 +27,7 @@ SESION = "1797099520-15067-323219_64019;Dest=6"
 CONFIG = Config(
     sesion=SESION,
     gen=1,
+    cada=5,
     leer=("ThrottleAndBrake", "TrainBrakeControl", "Driver Blind "),
     escribir=(Rango("ThrottleAndBrake", -0.75, 0.0),),
     servicio="2G10",
