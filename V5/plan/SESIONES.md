@@ -6,8 +6,9 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-NexusLab va por la build `20261212c` (mandos de la DLL, funciones nuevas e `IsAtDestination`). V4
-está instalado. Todo desde `V5/` (`cd V5`).
+NexusLab va por la build `20261212c` (mandos de la DLL, funciones nuevas e `IsAtDestination`).
+Está instalado en el juego desde el 2026-12-12 a las 11:40, con las paradas de la prueba 1: al
+terminar hay que volver a V4. Todo desde `V5/` (`cd V5`).
 
 **Decidir (usuario):**
 1. ADR [0004](decisiones/0004-distancia-a-la-parada.md): distancia a la parada por la vía
@@ -48,6 +49,8 @@ incluidos):
   ahora en `tren_en_via`.
 - **Deuda D1 pagada:** CI en GitHub (`.github/workflows/v5.yml`) con ruff, pyright y pytest en Linux
   (3.12 y 3.13) y Windows (3.13). Primera ejecución en verde: 68 tests pasan y 1 se salta (`luac`).
+- **Deuda D3 pagada:** capturas y catálogos copiados a `Z:\Nexus-V5-capturas` (9 ficheros, 58 MB,
+  comprobados con SHA-256).
 
 ## 2026-12-12 (11) — Borrador del paquete de un tren
 

@@ -41,12 +41,13 @@ Pyright necesita `-p pyproject.toml`: sin él revisa todo el repo con otra confi
    otra vez.
 
    ```powershell
-   $copia = "<carpeta en otro disco o en la nube>"
-   robocopy datos\lab "$copia\lab" /E
-   robocopy datos\catalogos "$copia\catalogos" /E
+   $copia = "Z:\Nexus-V5-capturas"
+   robocopy datos\lab "$copia\lab" /E /COPY:DT /DCOPY:D /R:2 /W:2
+   robocopy datos\catalogos "$copia\catalogos" /E /COPY:DT /DCOPY:D /R:2 /W:2
    ```
 
-   `robocopy` con `/E` añade y actualiza, pero no borra nada de la copia.
+   `robocopy` con `/E` añade y actualiza, pero no borra nada de la copia. `Z:` es una carpeta de red
+   que no deja cambiar atributos: sin `/COPY:DT /DCOPY:D` falla con «Acceso denegado» y no copia.
 4. **Anotar en [SESIONES](../plan/SESIONES.md)** qué se hizo, qué salió y por dónde seguir.
 
 ## 3. Cuando se actualiza el juego o la app del RailDriver

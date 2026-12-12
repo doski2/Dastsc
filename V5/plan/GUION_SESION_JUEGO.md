@@ -66,6 +66,8 @@ uv run python -m nexus5.lab.itinerario $valle --captura datos\lab\<captura>.json
 uv run python -m nexus5.lab.itinerario $acela --captura datos\lab\<captura>.jsonl
 ```
 
+Después, copiar las capturas a `Z:` ([mantenimiento](../docs/mantenimiento.md) § 2).
+
 Los cambios de plugin valen al cargar un escenario nuevo. Las capturas quedan en `datos\lab\`.
 
 ## Si algo falla
