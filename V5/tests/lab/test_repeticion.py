@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from nexus5.config.carga import cargar
 from nexus5.lab.contrato import leer_ciclo
-from nexus5.lab.repeticion import SinSituar, a_lectura, informe, repetir
+from nexus5.lab.repeticion import a_lectura, informe, repetir
 from nexus5.montaje import montar
+from nexus5.situador import SinSituar
 
 
 def ciclo(i: int, x: float) -> str:

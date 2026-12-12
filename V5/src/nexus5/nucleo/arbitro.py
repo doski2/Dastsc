@@ -146,7 +146,11 @@ def decidir(
 
     peor = max(evaluados, key=lambda e: e.a_limite_ms2)
     if v_ms > V_ARRASTRE_MS:
-        pide = f"{peor.objetivo.motivo}: hacen falta {peor.a_limite_ms2:.2f} m/s²"
+        pide = f"{peor.objetivo.motivo}: "
+        hace_falta = peor.a_limite_ms2
+        pide += (
+            f"hacen falta {hace_falta:.2f} m/s²" if math.isfinite(hace_falta) else "ya no hay sitio"
+        )
         if peor.a_limite_ms2 > cap.a_max_ms2 * TOLERANCIA:
             return frenar(Modo.NO_LLEGA, cap.a_max_ms2, f"no llega a {pide}")
         if peor.a_limite_ms2 > confort * (FACTOR_VOLVER if memoria.apurando else TOLERANCIA):

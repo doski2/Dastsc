@@ -77,7 +77,7 @@ La meta de los dos es casi la misma: parar a ±2 m, no pasar un cartel por más 
 
 | | TSW6 V3 | Nexus V5 |
 | --- | --- | --- |
-| **Paradas en el juego** | 10 de 10, entre 0,2 y 0,8 m antes (2026-12-06; una, casi toda frenada por el jugador y el ACSES) | Todavía no conduce |
+| **Paradas en el juego** | 10 de 10, entre 0,2 y 0,8 m antes (2026-12-06; una, casi toda frenada por el jugador y el ACSES) | Todavía no conduce; ya puede ir en vivo, mirando |
 | **Paradas en el simulador** | 198 de 198 a ±2 m, siempre antes del punto | 460 de 460 a ±2 m, de 2,0 m antes a 0,5 m después. En la vía real de Cross City, 57 de 57, de 0,2 a 1,7 m antes |
 | **Deceleración máxima** | 0,62 m/s² (simulador) | 0,93 m/s² (simulador; meta: 1,0) |
 | **Precisión del freno** | Error medio por frenada casi siempre por debajo de 0,02 m/s² | — |

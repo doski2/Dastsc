@@ -259,6 +259,12 @@ proceso nexus5
   técnico (cada ciclo, para repetirlo). El técnico guarda la línea cruda, así que toda sesión se puede volver a pasar
   por el núcleo.
 - Un fallo de V5 se registra y V5 deja de mandar. No intenta seguir con datos a medias.
+- **Se configura en dos tiempos:** primero con el tren, para ver ya carteles y señales; cuando se sabe el escenario, otra
+  vez con sus paradas. Si al vehículo le falta un mando, se quita de la lista y se sigue.
+- **En modo «solo mirar»** la configuración no lleva ningún `escribir`: aunque V5 se equivocara, el plugin rechazaría la
+  orden. Como lo que pide no llega al tren, en cada ciclo olvida su orden (`paso.sin_mandar`).
+
+Hecho (2026-12-13): `agente/`, solo mirando. Faltan el panel, mandar y comparar con la DLL si el plugin calla.
 
 ## 10. Pruebas y salida de la fase
 

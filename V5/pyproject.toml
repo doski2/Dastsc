@@ -72,6 +72,7 @@ forbidden_modules = [
     "nexus5.situador",
     "nexus5.config",
     "nexus5.simulador",
+    "nexus5.agente",
     "nexus5.adaptadores",
     "nexus5.herramientas",
     "nexus5.lab",
@@ -88,6 +89,7 @@ forbidden_modules = [
     "nexus5.config",
     "nexus5.via",
     "nexus5.simulador",
+    "nexus5.agente",
     "nexus5.adaptadores",
     "nexus5.herramientas",
     "nexus5.lab",
@@ -104,6 +106,7 @@ forbidden_modules = [
     "nexus5.config",
     "nexus5.via",
     "nexus5.simulador",
+    "nexus5.agente",
     "nexus5.adaptadores",
     "nexus5.herramientas",
     "nexus5.lab",
@@ -128,6 +131,7 @@ forbidden_modules = [
     "nexus5.nucleo",
     "nexus5.via",
     "nexus5.simulador",
+    "nexus5.agente",
     "nexus5.adaptadores",
     "nexus5.herramientas",
     "nexus5.lab",
@@ -137,7 +141,13 @@ forbidden_modules = [
 name = "La vía son cuentas: no usa nada más del paquete"
 type = "forbidden"
 source_modules = ["nexus5.via"]
-forbidden_modules = ["nexus5.config", "nexus5.adaptadores", "nexus5.herramientas", "nexus5.lab"]
+forbidden_modules = [
+    "nexus5.config",
+    "nexus5.agente",
+    "nexus5.adaptadores",
+    "nexus5.herramientas",
+    "nexus5.lab",
+]
 
 [[tool.importlinter.contracts]]
 name = "Quien sitúa el tren solo conoce la vía y el núcleo"
@@ -149,6 +159,7 @@ forbidden_modules = [
     "nexus5.montaje",
     "nexus5.config",
     "nexus5.simulador",
+    "nexus5.agente",
     "nexus5.adaptadores",
     "nexus5.herramientas",
     "nexus5.lab",
@@ -158,13 +169,13 @@ forbidden_modules = [
 name = "El simulador no sabe del juego ni de herramientas"
 type = "forbidden"
 source_modules = ["nexus5.simulador"]
-forbidden_modules = ["nexus5.adaptadores", "nexus5.herramientas", "nexus5.lab"]
+forbidden_modules = ["nexus5.agente", "nexus5.adaptadores", "nexus5.herramientas", "nexus5.lab"]
 
 [[tool.importlinter.contracts]]
 name = "Producción no usa el laboratorio ni las herramientas"
 type = "forbidden"
-source_modules = ["nexus5.via", "nexus5.adaptadores"]
-forbidden_modules = ["nexus5.herramientas", "nexus5.lab"]
+source_modules = ["nexus5.via", "nexus5.adaptadores", "nexus5.agente"]
+forbidden_modules = ["nexus5.herramientas", "nexus5.lab", "nexus5.simulador"]
 
 [[tool.importlinter.contracts]]
 name = "Las herramientas no usan el laboratorio"

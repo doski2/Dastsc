@@ -14,34 +14,20 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from collections.abc import Iterable, Iterator, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from nexus5.config.carga import Cargado, cargar
 from nexus5.lab.contrato import Ciclo, CicloInvalido, leer_ciclo
 from nexus5.lab.itinerario import cargar as cargar_escenario
 from nexus5.lab.resumen import leer_captura
 from nexus5.montaje import montar, situador_via
-from nexus5.nucleo.cesion import MemoriaCesion
-from nexus5.nucleo.envio import MemoriaEnvio
 from nexus5.nucleo.lectura import CartelLeido, Lectura, SenalLeida
-from nexus5.nucleo.medidas import Medidas
-from nexus5.nucleo.mundo import Situacion
-from nexus5.nucleo.paso import Memoria, Piezas, Situador, paso
+from nexus5.nucleo.paso import Memoria, Piezas, Situador, paso, sin_mandar
 from nexus5.nucleo.tipos import Modo
+from nexus5.situador import SinSituar
 
 COMUNES = ("v", "acel", "nx", "ny", "nz", "grad", "masa", "long", "hora", "lim_via", "lim_senal")
-
-
-class SinSituar:
-    """La captura no dice qué parada tocaba ni la pendiente de cada coche."""
-
-    def al_empezar(self) -> None:
-        return None
-
-    def situar(self, medidas: Medidas, lectura: Lectura, memoria: Any) -> tuple[Situacion, None]:
-        return Situacion(), None
 
 
 def a_lectura(c: Ciclo) -> Lectura:
@@ -109,7 +95,7 @@ def repetir(lecturas: Iterable[Lectura], piezas: Piezas) -> Repeticion:
             salida.append(Intervencion(traza.t_s, v, d.modo, d.motivo, traza.posicion))
         frenaba = traza.posicion is not None
         # La palanca la llevó el jugador: la orden no llega a existir.
-        memoria = replace(memoria, envio=MemoriaEnvio(), cesion=MemoriaCesion())
+        memoria = sin_mandar(memoria)
     return Repeticion(sum(modos.values()), modos, tuple(salida), avisos)
 
 

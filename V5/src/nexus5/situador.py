@@ -99,6 +99,16 @@ def comparar(
     return (Comparacion(etapa, fin_m, odo_m) if andado >= COMPROBAR_M else antes), True
 
 
+class SinSituar:
+    """Cuando no se sabe qué escenario es: ni andenes ni la pendiente de cada coche."""
+
+    def al_empezar(self) -> None:
+        return None
+
+    def situar(self, medidas: Medidas, lectura: Lectura, memoria: None) -> tuple[Situacion, None]:
+        return Situacion(), None
+
+
 @dataclass(frozen=True, slots=True)
 class SituadorVia:
     """Lo usa `nucleo.paso`. `etapas`: el servicio del jugador con sus andenes; vacío si no se sabe

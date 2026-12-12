@@ -28,10 +28,21 @@ Comprobado con las capturas y los 512 escenarios de `scenarios.db`:
 **Propuesta:** huella con margen de 2 s. Si empatan y sus paradas son distintas, desempatar con la posición
 inicial o con la vía en la que está el tren. Si aun así no hay uno solo, V5 lo dice y deja elegir al usuario.
 
+## Hecho: sin índice (2026-12-13, sin juego)
+
+`nexus5.adaptadores.juego.reconocer`, comprobado con las capturas que traen los datos: acierta en las 6 de escenario (4 de la 323, 2 del Acela) y no se inventa nada en las 7 partidas de conducción rápida.
+
+- FACT: la hora de inicio también está en `ScenarioProperties.xml`, que es texto. Leer los 512 cuesta 0,18 s y deja
+  1,9 candidatos de media (82 en el peor caso, a las 12:00). Solo esos se convierten con `serz`.
+- Si empatan, primero mira si son copias (misma ruta y mismas paradas); después, dónde está el tren. Si no hay uno
+  solo, V5 lo dice y sigue sin andenes; el usuario puede decirle cuál es con `--escenario`.
+- 69 escenarios están empaquetados (`.ap`), sin `Scenario.bin` suelto: V5 lo avisa, pero no los lee.
+- FACT: corrigió un error de la sesión 28. La captura `20261212T114527` es del 2P11, no del 2R73.
+
 ## Falta
 
 1. Por qué 83 no tienen números de vehículo: ¿no los trae el escenario o no los leyó V3?
-2. Cuánto tarda el índice propio de V5, que tiene que convertir todos los `Scenario.bin` con `serz`.
+2. Leer los escenarios empaquetados en `.ap`.
 3. Si `hora − esc_t` aguanta al reanudar una partida guardada, y al pasar de medianoche.
 4. De qué ruta es una conducción rápida. Sin paradas no se necesita para parar, pero sí para el signo de la
    pendiente (J33), aunque la altura `ny` también lo da.

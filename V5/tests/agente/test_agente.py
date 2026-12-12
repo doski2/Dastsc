@@ -1,0 +1,331 @@
+"""El proceso en vivo, solo mirando: reconoce, decide, apunta y no manda nada."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable, Sequence
+from concurrent.futures import Future
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from nexus5.adaptadores.ficheros.sesion import CONDUCCION, SESION, TECNICO, Registro, leer_tecnico
+from nexus5.adaptadores.juego.contrato import Config, Saludo
+from nexus5.adaptadores.juego.reconocer import Huella, SinEscenario
+from nexus5.agente import bucle
+from nexus5.agente.__main__ import correr
+from nexus5.agente.bucle import Agente, Entorno
+from nexus5.agente.preparar import Viaje, en_el_momento, en_otro_hilo
+from nexus5.nucleo.lectura import CartelLeido, Lectura
+from nexus5.via.geometria import Anden, Segmento, Tramo, TrozoDeAnden
+from nexus5.via.itinerario import Etapa
+from nexus5.via.red import Red
+from nexus5.via.servicio import Parada
+
+LOCO = ("DTG", "CrossCity", "[CC] Class 323 DMS(A)")
+U = (0.8, 0.6)
+
+
+def etapa(nombre: str, desde: float | None, paso: bool = False) -> Etapa:
+    anden = None
+    if desde is not None:
+        anden = Anden(nombre, [TrozoDeAnden("A", desde, desde + 170)], "Marker - platform")
+    return Etapa(Parada(nombre, nombre, 0, 0, paso, "cPickUpPassengers"), anden)
+
+
+def viaje(_: Huella) -> Viaje:
+    red = Red({"A": Tramo([Segmento("cCurveStraight", 3000, (0.0, 0.0), U)])}, [])
+    etapas = (etapa("Uno", 1000), etapa("Sin|sitio", None), etapa("Paso", None, paso=True))
+    return Viaje(Path("Rutas/la-ruta/Scenarios/el-escenario"), "2G10", etapas, red)
+
+
+@dataclass
+class Plugin:
+    """Contesta como el de verdad: hasta que no acepta la configuración, solo datos comunes."""
+
+    no_tiene: set[str] = field(default_factory=lambda: set[str]())
+    configs: list[Config] = field(default_factory=lambda: list[Config]())
+    crudo: str = ""
+    sesion: str = "s1"
+    seq: int = 0
+    t: float = 100.0
+    s: float = 100.0
+    """Metros por la vía del centro del primer coche."""
+    v: float = 0.0
+    palanca: float | None = 0.0
+    carteles: tuple[CartelLeido, ...] = ()
+    callado: bool = False
+
+    def _falta(self) -> str | None:
+        return next((m for m in self.configs[-1].leer if m in self.no_tiene), None)
+
+    @property
+    def gen(self) -> int:
+        buenas = [c for c in self.configs if not set(c.leer) & self.no_tiene]
+        return buenas[-1].gen if buenas else 0
+
+    def saludo(self) -> Saludo | None:
+        falta = self._falta() if self.configs else None
+        if falta is None:
+            return Saludo("b", self.sesion, "", self.gen)
+        return Saludo("b", self.sesion, "", self.gen, f"no_existe:{falta}", self.configs[-1].gen)
+
+    def configurar(self, config: Config) -> None:
+        self.configs.append(config)
+
+    def ciclo(self) -> Lectura | None:
+        if self.callado:
+            return None
+        self.seq, self.t, self.s = self.seq + 1, self.t + 0.1, self.s + self.v * 0.1
+        self.crudo = f"ciclo {self.seq}"
+        x, z = self.s * U[0], self.s * U[1]
+        datos = {
+            **{"v": self.v, "acel": 0.0, "nx": x % 1024, "nz": z % 1024, "grad": 0.0},
+            **{"long": 144.2, "masa": 264.0, "hora": 30_000.0 + self.t, "esc_t": self.t},
+            **{"lim_via": 26.8, "lim_senal": None},
+        }
+        lectura = Lectura(self.sesion, self.gen, self.seq, self.t, "323219", datos)
+        if not self.gen:
+            return lectura
+        leer = next(c for c in self.configs if c.gen == self.gen).leer
+        mandos = dict.fromkeys(leer, 0.0) | {"ThrottleAndBrake": self.palanca}
+        if "DoorInterlock" in mandos:
+            mandos["DoorInterlock"] = 1.0
+        return replace(lectura, mandos=mandos, carteles=self.carteles)
+
+
+@dataclass
+class Prueba:
+    carpeta: Path
+    plugin: Plugin = field(default_factory=Plugin)
+    dicho: list[str] = field(default_factory=lambda: list[str]())
+    cambios: dict[str, Any] = field(default_factory=lambda: dict[str, Any]())
+    agente: Agente = field(init=False)
+
+    def __post_init__(self) -> None:
+        base = Entorno(
+            fuente=self.plugin,
+            loco=lambda: LOCO,
+            viaje=viaje,
+            lanzar=en_el_momento,
+            sesiones=self.carpeta,
+            decir=self.dicho.append,
+        )
+        self.agente = Agente(replace(base, **self.cambios))
+
+    def vueltas(self, n: int) -> None:
+        for _ in range(n):
+            self.agente.vuelta()
+
+    def acabar(self) -> Path:
+        self.agente.cerrar()
+        return sorted(self.carpeta.iterdir())[-1]
+
+    @property
+    def texto(self) -> str:
+        return "\n".join(self.dicho)
+
+
+def lineas(carpeta: Path) -> list[dict[str, Any]]:
+    return [json.loads(x) for x in (carpeta / CONDUCCION).read_text("utf-8").splitlines()]
+
+
+def test_un_viaje_entero(tmp_path: Path) -> None:
+    p = Prueba(tmp_path)
+    p.plugin.v = 20.0
+    p.vueltas(200)  # 400 m
+    assert "tren: [CC] Class 323" in p.texto
+    assert "servicio: 2G10, 2 paradas" in p.texto
+    assert "Sin|sitio: la ruta no dice dónde está el andén" in p.texto
+    assert "siguiente parada: Uno" in p.texto
+    p.vueltas(150)
+    assert "V5 frenaría: Uno a " in p.texto
+    p.plugin.s, p.plugin.v = 1153.0, 2.0
+    p.vueltas(5)
+    p.plugin.v = 0.0
+    p.vueltas(3)
+    assert "parado en Uno, a 4 m del final del andén" in p.texto
+
+    carpeta = p.acabar()
+    assert carpeta.name.endswith("_class323")
+    sesion = json.loads((carpeta / SESION).read_text("utf-8"))
+    assert (sesion["modo"], sesion["tren"], sesion["formacion"]) == ("mirar", "class323", "doble")
+    assert (sesion["ruta"], sesion["escenario"]) == ("la-ruta", "el-escenario")
+    assert sesion["config"]["frenado/margen_parada_m"] == [5.0, "usuario"]
+    assert sesion["paradas"][0] == {"nombre": "Uno", "paso": False, "anden_m": 170.0}
+
+    tecnico = list(leer_tecnico(carpeta))
+    assert [x["linea"] for x in tecnico] == [f"ciclo {i}" for i in range(1, 359)]
+    assert tecnico[-1]["v5"]["parada"] == "Uno"
+    apuntes = lineas(carpeta)
+    assert [x["evento"] for x in apuntes if "evento" in x][:3] == ["inicio", "tren", "escenario"]
+    assert 34 <= sum("modo" in x for x in apuntes) <= 37  # una por segundo
+
+
+def test_no_puede_mover_nada(tmp_path: Path) -> None:
+    p = Prueba(tmp_path)
+    p.plugin.v = 20.0
+    p.vueltas(400)
+    assert "V5 frenaría" in p.texto
+    assert [c.escribir for c in p.plugin.configs] == [(), ()]
+    assert not hasattr(bucle.Fuente, "ordenar")
+
+
+def test_configuracion_en_dos_tiempos(tmp_path: Path) -> None:
+    """Primero el tren; cuando se sabe el escenario, también sus paradas."""
+    futuro: Future[Viaje] = Future()
+    lanzados: list[Callable[[], Any]] = []
+
+    def lanzar[T](trabajo: Callable[[], T], /) -> Future[T]:
+        lanzados.append(trabajo)
+        if len(lanzados) == 1:
+            return en_el_momento(trabajo)
+        return futuro  # pyright: ignore[reportReturnType]
+
+    p = Prueba(tmp_path, cambios={"lanzar": lanzar})
+    p.plugin.v = 20.0
+    p.vueltas(50)
+    assert [c.paradas for c in p.plugin.configs] == [()]
+    assert p.agente.s is not None
+    assert p.agente.s.narrador.parada is None
+    futuro.set_result(viaje(Huella(0.0, "")))
+    p.vueltas(50)
+    assert p.plugin.configs[-1].gen == 2
+    assert p.plugin.configs[-1].servicio == "2G10"
+    assert p.plugin.configs[-1].paradas == ("Uno", "Paso")  # la de la barra no cabe
+    assert "siguiente parada: Uno" in p.texto
+
+
+def test_si_falta_un_mando_sigue_sin_el(tmp_path: Path) -> None:
+    p = Prueba(tmp_path, Plugin(no_tiene={"DoorInterlock"}))
+    p.vueltas(60)
+    assert p.texto.count("no tiene DoorInterlock") == 1
+    assert "DoorInterlock" not in p.plugin.configs[-1].leer
+    assert p.plugin.configs[-1].paradas == ("Uno", "Paso")
+    assert p.plugin.gen == p.plugin.configs[-1].gen
+
+
+def test_un_tren_que_no_conoce_se_graba(tmp_path: Path) -> None:
+    p = Prueba(tmp_path, cambios={"loco": lambda: ("Otro", "Cosa", "Vapor")})
+    p.vueltas(20)
+    assert p.texto.count("V5 no conoce este tren, solo graba: Otro / Cosa / Vapor") == 1
+    assert p.plugin.configs == []
+    carpeta = p.acabar()
+    assert carpeta.name.endswith("_desconocido")
+    assert len(list(leer_tecnico(carpeta))) == 20
+
+
+def test_la_dll_puede_tardar(tmp_path: Path) -> None:
+    respuestas: list[Sequence[str]] = [(), (), LOCO]
+    p = Prueba(tmp_path, cambios={"loco": lambda: respuestas.pop(0)})
+    p.vueltas(15)
+    assert "tren:" not in p.texto
+    p.vueltas(60)
+    assert "tren:" in p.texto
+    assert len(list(leer_tecnico(p.acabar()))) == 75  # lo de antes también se guarda
+
+
+def test_la_dll_falla(tmp_path: Path) -> None:
+    def loco() -> Sequence[str]:
+        raise FileNotFoundError("RailDriver64.dll")
+
+    p = Prueba(tmp_path, cambios={"loco": loco})
+    p.vueltas(250)
+    assert "solo graba: FileNotFoundError" in p.texto
+
+
+def test_sin_escenario_mira_los_carteles(tmp_path: Path) -> None:
+    def ninguno(_: Huella) -> Viaje:
+        raise SinEscenario("ninguno empieza a las 08:20")
+
+    p = Prueba(tmp_path, cambios={"viaje": ninguno})
+    p.plugin.v, p.plugin.carteles = 26.0, (CartelLeido(2, 9.0, 300.0),)
+    p.vueltas(30)
+    assert p.texto.count("así que sin andenes: ninguno empieza a las 08:20") == 1
+    assert "V5 frenaría: cartel de 20 mph" in p.texto
+
+
+def test_sesion_nueva_al_cambiar_de_cabina(tmp_path: Path) -> None:
+    p = Prueba(tmp_path)
+    p.vueltas(10)
+    p.plugin.sesion, p.plugin.seq, p.plugin.configs = "s2", 0, []
+    p.vueltas(10)
+    assert p.texto.count("sesión nueva") == 2
+    assert p.plugin.configs[0].sesion == "s2"
+    p.acabar()
+    assert len(list(tmp_path.iterdir())) == 2
+
+
+def test_el_tiempo_hacia_atras_es_otra_partida(tmp_path: Path) -> None:
+    p = Prueba(tmp_path)
+    p.vueltas(10)
+    p.plugin.t = 5.0
+    p.vueltas(1)
+    assert "ha ido hacia atrás" in p.texto
+    assert p.texto.count("sesión nueva") == 2
+
+
+def test_un_fallo_no_para_la_grabacion(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def roto(*_: Any) -> Any:
+        raise ZeroDivisionError("ay")
+
+    p = Prueba(tmp_path)
+    monkeypatch.setattr(bucle, "paso", roto)
+    p.vueltas(20)
+    assert p.texto.count("V5 ha fallado y deja de decidir; sigue grabando") == 1
+    carpeta = p.acabar()
+    assert len(list(leer_tecnico(carpeta))) == 20
+    fallo = next(x for x in lineas(carpeta) if x.get("evento") == "fallo")
+    assert "ZeroDivisionError" in fallo["detalle"]
+
+
+def test_avisos_repetidos_una_vez(tmp_path: Path) -> None:
+    p = Prueba(tmp_path)
+    p.plugin.palanca = None
+    p.vueltas(100)
+    assert p.texto.count("falta un dato: palanca de freno") == 1
+
+
+def test_avisa_si_no_llegan_ciclos(tmp_path: Path) -> None:
+    p = Prueba(tmp_path)
+    p.plugin.callado = True
+    t = 0.0
+
+    def dormir(_: float) -> None:
+        nonlocal t
+        t += 1.0
+        if t == 40:
+            p.plugin.callado = False
+        if t == 41:
+            raise KeyboardInterrupt
+
+    def vueltas_de_una() -> bool:
+        hubo = Agente.vuelta(p.agente)
+        p.plugin.callado = p.plugin.callado or hubo
+        return hubo
+
+    p.agente.vuelta = vueltas_de_una
+    with pytest.raises(KeyboardInterrupt):
+        correr(p.agente, p.dicho.append, lambda: t, dormir)
+    assert p.texto.count("No llegan ciclos") == 1
+    assert p.texto.count("Llegan ciclos.") == 1
+
+
+def test_el_tecnico_se_lee_aunque_se_corte(tmp_path: Path) -> None:
+    r = Registro(tmp_path / "s")
+    for i in range(30):
+        r.tecnico({"linea": i}, i / 10)
+    entero = (tmp_path / "s" / TECNICO).read_bytes()
+    assert 20 <= len(list(leer_tecnico(tmp_path / "s"))) < 30  # como si se hubiera ido la luz
+    r.cerrar()
+    r.cerrar()
+    assert (tmp_path / "s" / TECNICO).read_bytes()[: len(entero)] == entero
+    assert [x["linea"] for x in leer_tecnico(tmp_path / "s")] == list(range(30))
+
+
+def test_en_otro_hilo() -> None:
+    assert en_otro_hilo(lambda: 3).result(timeout=5) == 3
+    with pytest.raises(ValueError, match="mal"):
+        en_otro_hilo(lambda: int("mal")).result(timeout=5)

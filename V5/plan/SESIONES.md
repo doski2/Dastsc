@@ -12,12 +12,13 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 - **V4 está puesto en el juego.** Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`.
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
-**La Fase 3 está cerrada. Siguiente paso, la Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)), **empezando por «solo mirando»:**
-1. El proceso en vivo (`agente/`): lee al plugin, pasa cada ciclo por `paso` y escribe los dos logs. No manda nada. Se
-   puede escribir y probar sin el juego, con las capturas.
-2. Saber qué escenario está cargado (R-09): sin él no hay andenes.
-3. Avisar de las paradas que no tienen marcador en la ruta. Hoy se saltan en silencio (en Cross City no hay ninguna).
-4. Con eso, una sesión en el juego conduciendo el usuario.
+**Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md))**, paso 1, «solo mirando»: escrito y probado con capturas. Falta el juego:**
+1. Con el juego cerrado o en el menú: `powershell -ExecutionPolicy Bypass -File herramientas\lab_instalar.ps1 -Modo v5`.
+2. `uv run python -m nexus5.agente` (lo puede lanzar Claude) y cargar un escenario de la 323 en Cross City.
+3. Conducir normal, con paradas. Mirar si reconoce el escenario y si la distancia cuadra con lo que se ve.
+4. Al acabar, Ctrl+C y `-Modo v4`. Queda todo en `datos/sesiones/`.
+
+**Después, sin juego:** el informe de una sesión (paso 2): paradas del jugador frente a lo que habría hecho V5.
 
 **Por ver la próxima vez que V5 esté puesto en el juego:** que con un ciclo cada 3 fotogramas lleguen unos 10
 por segundo (el cambio se hizo después del humo).
@@ -39,12 +40,26 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 
 ---
 
+## 2026-12-13 (29) — Fase 4, paso 1: V5 en vivo, solo mirando (sin juego)
+
+- **`agente/`:** el bucle en vivo. Cada sesión del plugin empieza de cero: tren (DLL), configuración, escenario y ruta, lo lento en
+  otro hilo. Dice por la consola la parada siguiente, cuándo frenaría y por qué, y dónde se ha parado.
+- **No puede mover nada:** la configuración no lleva `escribir`. Hay un test con el plugin Lua de verdad: rechaza la orden.
+- **R-09 resuelta sin índice** (`reconocer.py`): la hora sale de los `ScenarioProperties.xml` en 0,2 s. Acierta con las capturas.
+  Encontró que la captura `114527` es del 2P11 y no del 2R73.
+- **Dos logs por sesión** en `datos/sesiones/`. El técnico, comprimido, se lee aunque el programa se corte.
+- **`lab/en_vivo.py`:** el mismo proceso con una captura, o con una sesión grabada, en el sitio del juego.
+- Con las capturas: 0,4 ms por ciclo, p99 de 1,6.
+- **Sin ver todavía:** todo con el juego delante. Los escenarios en `.ap` no se leen. Si a un tren le faltan varios mandos, el plugin los
+  dice de uno en uno y cada uno cuesta 2 s.
+
 ## 2026-12-12 (28) — V5 sabe dónde está en la vía real; cierre de la Fase 3 (sin juego)
 
 - **`situador.py`:** une la red de vías con el núcleo: parada siguiente, distancia con su calidad (las cinco condiciones de la
   0004), parada hecha por las puertas (`DoorInterlock`) y pendiente de cada coche.
-- **Con dos capturas reales de Cross City:** distancia `buena` en todas las aproximaciones, salvo en las que el tren fue de
-  verdad por otra vía (Barnt Green 4) o ya se había pasado. Cada ciclo, 0,3 ms; el peor, 39.
+- **Con dos capturas reales de Cross City:** distancia `buena` en todas las aproximaciones, salvo cuando el tren ya se había
+  pasado del andén (Wylde Green). Cada ciclo, 0,3 ms. *Corregido en la sesión 29:* aquí ponía que en Barnt Green el tren fue por
+  otra vía, y no: la captura `114527` se había emparejado con el escenario equivocado.
 - **Dos fallos que solo salían con datos reales:** las clotoides finales se dibujaban rectas y V5 perdía Chester Road durante
   1,7 s en plena frenada (J44); y la pendiente se lee en la punta, no en el centro del coche (J43).
 - **`lab/conducir.py`, nuevo:** V5 hace un servicio entero por la vía real con el tren simulado, leyendo lo mismo que en el juego.

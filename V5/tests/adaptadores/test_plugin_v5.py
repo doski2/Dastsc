@@ -20,6 +20,9 @@ import pytest
 from nexus5.adaptadores.juego import rutas
 from nexus5.adaptadores.juego.contrato import Config, OrdenTexto, Rango, Saludo, texto_config
 from nexus5.adaptadores.juego.enlace import CICLO, CONFIG, ERROR, ORDEN, SALUDO, Enlace
+from nexus5.adaptadores.juego.reconocer import Huella, SinEscenario
+from nexus5.agente.bucle import Agente, Entorno
+from nexus5.agente.preparar import Viaje, en_el_momento
 from nexus5.config.tren import cargar_tren
 from nexus5.herramientas.humo import Fallo, Humo, tren_de_prueba
 from nexus5.nucleo.lectura import Lectura
@@ -491,3 +494,40 @@ def test_humo_dice_si_no_hay_plugin(partida: Partida) -> None:
     partida.juego.llave = 0
     with pytest.raises(Fallo, match="no llegan ciclos"):
         humo.configurar(espera_s=3)
+
+
+# ---------------------------------------------------------------- el agente mirando
+
+
+def test_el_agente_mirando_no_puede_mover_la_palanca(partida: Partida, tmp_path: Path) -> None:
+    """De punta a punta con el Lua: se configura sola, decide, y una orden suya se rechazaría."""
+    dicho: list[str] = []
+
+    def sin_escenario(_: Huella) -> Viaje:
+        raise SinEscenario("de mentira")
+
+    partida.juego.mandos |= {"ThrottleAndBrake": 0.0, "TrainBrakeControl": 0.0}
+    agente = Agente(
+        Entorno(
+            fuente=partida.enlace,
+            loco=lambda: ("DTG", "CrossCity", "[CC] Class 323 DMS(A)"),
+            viaje=sin_escenario,
+            lanzar=en_el_momento,
+            sesiones=tmp_path / "sesiones",
+            decir=dicho.append,
+        )
+    )
+    partida.juego.carteles = [(2, 4.5, 60.0)]
+    for _ in range(250):
+        partida.juego.simt += 0.1
+        partida.ciclos()
+        assert agente.vuelta()
+    texto = "\n".join(dicho)
+    assert "este vehículo no tiene" in texto  # el juego falso solo tiene cinco mandos
+    assert "V5 frenaría: no llega a cartel de 10 mph" in texto
+    assert partida.juego.escritos == []
+
+    c = partida.ordena(gen=partida.saluda().config)
+    assert c.eco.motivo == "mando"
+    assert partida.juego.escritos == []
+    agente.cerrar()

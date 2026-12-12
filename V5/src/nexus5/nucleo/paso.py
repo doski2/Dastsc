@@ -88,6 +88,12 @@ class Traza:
     avisos: tuple[str, ...]
 
 
+def sin_mandar(memoria: Memoria) -> Memoria:
+    """La memoria cuando V5 solo mira: lo que pidió no llegó al tren, así que no hay nada que
+    confirmar ni que ceder."""
+    return replace(memoria, envio=MemoriaEnvio(), cesion=MemoriaCesion())
+
+
 def paso(memoria: Memoria, lectura: Lectura, piezas: Piezas) -> tuple[Memoria, Orden | None, Traza]:
     medidas = normalizar(lectura, piezas.campos)
     situacion, m_situador = piezas.situador.situar(medidas, lectura, memoria.situador)

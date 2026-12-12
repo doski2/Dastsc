@@ -1,7 +1,7 @@
 # Nexus V5 — base nueva desde cero (Train Simulator Classic)
 
 Versión nueva del proyecto, empezada desde cero con lo aprendido en Nexus V4 y en TSW6 V3.
-Estado: **Fase 3 cerrada: el núcleo conduce la 323 por la vía real de Cross City, sin el juego**. La Fase 1 se cerró el 2026-12-12 ([decisión 0007](plan/decisiones/0007-seguridad-y-cesion.md)) con
+Estado: **Fase 4, paso 1: V5 ya puede ir en vivo, solo mirando. Falta probarlo en el juego**. La Fase 1 se cerró el 2026-12-12 ([decisión 0007](plan/decisiones/0007-seguridad-y-cesion.md)) con
 tres documentos aprobados: [estructura](docs/estructura.md), [contrato con el plugin](docs/contrato-plugin.md) y
 [arquitectura](docs/arquitectura.md).
 
@@ -62,6 +62,13 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 | `python -m nexus5.lab.repeticion <tren> <captura>…` | Pasa una captura real por el núcleo: cuándo habría frenado V5 y por qué. Con `--escenario`, también en los andenes. |
 | [src/nexus5/situador.py](src/nexus5/situador.py) | Dónde está el tren en la vía, a qué distancia está la parada y si V5 se puede fiar ([0004](plan/decisiones/0004-distancia-a-la-parada.md)). |
 | `python -m nexus5.lab.conducir <tren> <escenario> [--mph 60] [--llano]` | V5 hace un servicio entero por la vía real, con el tren simulado, y dice dónde para en cada andén. |
+
+## En vivo (Fase 4)
+
+| Pieza | Qué hace |
+|---|---|
+| `python -m nexus5.agente [--escenario <carpeta>]` | V5 **mirando**: conduces tú. Reconoce el tren y el escenario, dice cuándo frenaría y lo guarda en `datos/sesiones/`. No puede mover nada. Antes, `lab_instalar.ps1 -Modo v5` y cargar el escenario. |
+| `python -m nexus5.lab.en_vivo <tren> <captura o sesión>` | Lo mismo con una captura o una sesión ya grabada, sin el juego. |
 
 ## Laboratorio (Fase L)
 

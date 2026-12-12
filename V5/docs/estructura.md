@@ -58,9 +58,9 @@ V5/
     via/                      red de vías, posición del tren y distancia          hoy
     config/                   carga, valida y resuelve las capas                  hoy
     adaptadores/juego/        plugin, DLL y ficheros del juego (serz)             hoy
-    adaptadores/ficheros/     lo que guardó V4 (hoy) y logs de sesión de V5       hoy, F4
+    adaptadores/ficheros/     lo que guardó V4 y logs de sesión de V5             hoy
     simulador/                tren simulado y batería de pruebas                  hoy
-    agente/                   el proceso en vivo                                  F4
+    agente/                   el proceso en vivo; de momento, solo mira           hoy
     panel/                    página local, solo de lectura                       F4
     situador.py               dónde está el tren y a qué distancia está la parada   hoy
     montaje.py                une núcleo, políticas y familia de mando            hoy
@@ -224,7 +224,7 @@ La clave de cada andén es el nombre del marcador en `Tracks.bin`, que es el mis
 | --- | --- | --- |
 | Tren | `GetLocoName()` de la DLL (§ 3.1) | Nivel «desconocido» |
 | Formación | Longitud y masa del plugin (§ 3.5) | Física base, con aviso |
-| Escenario | Hora de inicio y número de vehículo ([R-09](../plan/investigaciones/R-09-que-escenario-esta-cargado.md)) | Sin paradas: V5 frena para carteles y señales, y la parada es del jugador |
+| Escenario | Hora de inicio y número de vehículo, sin índice ([R-09](../plan/investigaciones/R-09-que-escenario-esta-cargado.md)) | Sin paradas: V5 frena para carteles y señales, y la parada es del jugador |
 | Ruta | La carpeta donde está el escenario | Igual que sin escenario |
 
 La huella del escenario ha acertado en las 4 capturas comprobadas, y 345 de los 512 escenarios que indexó V4 la
@@ -234,10 +234,10 @@ tienen única. El resto y las conducciones rápidas están en R-09.
 
 | Carpeta | Qué hay | ¿Se puede borrar? |
 | --- | --- | --- |
-| `sesiones/<fecha>_<tren>/` | Conducción (1 por segundo), técnico (cada ciclo) y configuración usada | **No.** Copia en `Z:` |
+| `sesiones/<fecha>_<tren>/` | `conduccion.jsonl` (1 por segundo y los eventos), `tecnico.jsonl.gz` (cada ciclo, unos 4 MB por hora) y `sesion.json` (tren, escenario y configuración) | **No.** Copia en `Z:` |
 | `lab/`, `catalogos/` | Capturas de laboratorio | **No.** Copia en `Z:` |
 | `serz/`, `rutas/`, `escenarios/` | Ficheros del juego convertidos e índice de escenarios | Sí, se rehacen |
-| `ensayos/` | Recorridos simulados | Sí |
+| `ensayos/` | Recorridos simulados y capturas repetidas | Sí |
 | `plugin_respaldo/` | Copias del plugin antes de cada cambio | No |
 
 Los logs de una sesión no se rotan ni se borran solos (principio 8 del plan). `sesiones/` va aquí y no en la
