@@ -11,7 +11,7 @@
 -- Todo con pcall: un fallo se escribe en plugins/NexusLab_error.txt y no para el juego.
 -- Funciones globales con prefijo Lab_ (por si el juego carga varios plugins en el mismo estado).
 
-LAB_BUILD = "20261212f"
+LAB_BUILD = "20261212g"
 LAB_CONTRATO = "lab-1"
 
 LAB_F_CICLO = "plugins/NexusLab_ciclo.txt"
@@ -53,7 +53,7 @@ gLab = {
 	ultimaConfig = -1000, ultimaSimt = 0, ms = 0, renameOk = -1,
 	ordenSeq = -1, ordenT = -1, ordenN = 0, ordenRechazo = "", rechazoSeq = -1,
 	existentes = nil, rvSaludo = nil, inicio = 1, tuvoLlave = 0,
-	diagN = 0, diagT = -1000,
+	diagN = 0, diagT = -1000, scriptN = 0, scriptErr = "",
 	mandosTxt = "", listaMandos = nil, servicio = nil, paradas = {},
 }
 
@@ -402,6 +402,9 @@ function Lab_ciclo()
 			"|orden_n:" .. gLab.ordenN .. "|orden_rechazo:" .. gLab.ordenRechazo ..
 			"|orden_rech_seq:" .. string.format("%d", gLab.rechazoSeq)
 	end
+	if gLab.scriptN > 0 then
+		d = d .. "|script_n:" .. gLab.scriptN .. "|script_err:" .. gLab.scriptErr
+	end
 	d = d .. "|simt:" .. string.format("%.3f", simt)
 
 	Lab_escribir(d)
@@ -426,6 +429,26 @@ function Lab_escribir(d)
 		end
 	end
 end
+
+-- El envoltorio de la app llama al script original de la locomotora y después a getdata(): si el
+-- original falla, el plugin no corre. Le pasa a la P42DC cuando una señal le manda un límite que no es
+-- un número (R-02, 2026-12-12). El envoltorio guarda el original en estas globales ANTES de cargar
+-- este fichero, así que aquí se protegen. El original se corta donde se cortaba; el fallo sale en
+-- el ciclo (script_n, script_err).
+function Lab_proteger(original)
+	if type(original) ~= "function" then return original end
+	return function(intervalo)
+		local ok, err = pcall(original, intervalo)
+		if not ok then
+			gLab.scriptN = gLab.scriptN + 1
+			gLab.scriptErr = Lab_txt(err)
+		end
+	end
+end
+
+previous_update = Lab_proteger(previous_update)
+previous_MainUpdate = Lab_proteger(previous_MainUpdate)
+previous_Run = Lab_proteger(previous_Run)
 
 -- Punto de entrada. El juego llama a la función global `getdata()` del plugin unas 26 veces por
 -- segundo y NUNCA a `Update` (sonda del 2026-12-12; el Update del Lua de V4 es código muerto).

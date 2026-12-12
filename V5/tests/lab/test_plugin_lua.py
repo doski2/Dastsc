@@ -102,7 +102,7 @@ class JuegoFalso:
 
 
 class Plugin:
-    def __init__(self, carpeta: Path, juego: JuegoFalso) -> None:
+    def __init__(self, carpeta: Path, juego: JuegoFalso, antes: str = "") -> None:
         self.carpeta = carpeta
         self.juego = juego
         lua = lupa.LuaRuntime(unpack_returned_tuples=True)
@@ -114,6 +114,7 @@ class Plugin:
         g = lua.globals()
         g.Call = juego.call
         g.SysCall = juego.syscall
+        lua.execute(antes)  # lo que el envoltorio define antes de cargar el plugin
         lua.execute(PLUGIN.read_text(encoding="utf-8"))
         self.lua = lua
 
@@ -190,6 +191,30 @@ def test_sigue_escribiendo_si_pierde_la_llave(plugin: Plugin) -> None:
     plugin.juego.jugador = 0
     plugin.frames(20)
     assert plugin.ciclo().seq == 3
+
+
+def test_un_fallo_del_script_de_la_loco_no_calla_el_plugin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # P42DC, 2026-12-12: su Update calcula math.mod(nil, 10) si la señal no manda un límite, y el
+    # envoltorio de la app llama a getdata() justo después.
+    (tmp_path / "plugins").mkdir()
+    monkeypatch.chdir(tmp_path)
+    envoltorio = """
+        llamadas = 0
+        previous_update = function(intervalo)
+            llamadas = llamadas + intervalo
+            if llamadas > 5 then math.mod(limite, 10) end
+        end
+    """
+    plugin = Plugin(tmp_path, JuegoFalso(), antes=envoltorio)
+    plugin.lua.execute("function Update(i) previous_update(i) getdata() end")
+    for _ in range(10):
+        plugin.lua.globals().Update(1)
+    c = plugin.ciclo()
+    assert plugin.lua.globals().llamadas == 10  # el original se sigue llamando
+    assert c.seq == 2 and c.numero("script_n") == 5
+    assert "number expected" in str(c.valores["script_err"])
 
 
 def test_diagnostico_de_un_vehiculo_sin_llave(plugin: Plugin) -> None:

@@ -76,8 +76,18 @@
   toda la conducción. No hay `NexusLab_error.txt`.
 - FACT: el script de la locomotora siguió corriendo: `SpeedoUnits`, que escribe su `Update`, va con
   la velocidad en 3 539 de 3 569 muestras. El envoltorio llama a `getdata()` justo después.
-- INFERENCE (por descarte): `GetIsEngineWithKey` no vale 1 en esta conducción rápida. V4 usa la misma
-  condición, así que tampoco recibiría datos. Falta medirlo con un diagnóstico que no dependa de la llave.
+- **No era la llave** (primera sospecha, descartada en la prueba 3b): el diagnóstico tenía una línea de
+  cada locomotora del escenario, incluida la segunda P42 del tren, y ninguna de la que se conducía.
+- FACT: el `Update` original de la P42DC falla en cada fotograma y corta el envoltorio antes de
+  `getdata()`. Error recogido en el juego: ``bad argument #1 to `mod' (number expected, got nil)``, 648
+  veces en 12,6 s.
+- INFERENCE (desensamblado): el `nil` es `gTStrackspeed`, que sale de
+  `tonumber(string.sub(mensaje, 8))` en `OnCustomSignalMessage`. La señal no manda ahí un número.
+- FACT: arreglado en la build `20261212g`. El envoltorio guarda el script original en las globales
+  `previous_update`, `previous_MainUpdate` y `previous_Run` **antes** de cargar el plugin, y NexusLab las
+  envuelve con `pcall`. El fallo sale en el ciclo (`script_n`, `script_err`). Con eso la P42DC escribe:
+  130 ciclos en 12,6 s.
+- V4 se carga con el mismo envoltorio, así que con este tren le pasará lo mismo (INFERENCE).
 - La grabadora ya no se queda sin datos: tras 2 s de silencio lee los mandos por la DLL.
 
 ## Fuentes externas (GitHub, 2026-12-12)

@@ -67,8 +67,9 @@ simulador.
 
 ### P42DC (2026-12-12, visto con NexusLab; V5 R-02)
 
-- [ ] Comprobar si V4 recibe datos con la P42DC en conducción rápida. NexusLab se quedó mudo y la causa
-      probable es `GetIsEngineWithKey`, la misma condición que usa el Lua de V4.
+- [ ] V4 no recibirá datos con la P42DC: el script de la locomotora falla en cada fotograma y el juego no
+      llega a llamar al plugin (V5 J37). En NexusLab se arregla envolviendo `previous_update` con `pcall`
+      (`Lab_proteger`); falta llevarlo al Lua de V4 y probarlo.
 
 ### A tener en cuenta
 

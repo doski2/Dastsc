@@ -89,16 +89,20 @@ Pasos, por este orden:
 
 ## 3b. Si el plugin calla
 
-Con la P42DC no escribió nada en una conducción entera (2026-12-12, R-02). La captura lo avisa y pasa a
+Con la P42DC no escribió nada en una conducción entera (2026-12-12, R-02): el script de la locomotora
+fallaba y cortaba la llamada al plugin. Desde la build `20261212g` eso ya no lo calla. La captura lo avisa y pasa a
 leer la DLL tras 2 segundos, así que la prueba no se pierde: hay mandos, velocidad y presiones, pero
 no posición, carteles ni señales.
 
 1. ¿El juego está en pausa o en un menú? Entonces es normal.
 2. ¿El tren está parcheado? Tiene que haber un `.rdbak` junto a su script (§ 3).
 3. `plugins\NexusLab_error.txt`: un fallo de Lua. Va a un test.
-4. `plugins\NexusLab_diag.txt`: qué contesta el juego sobre la llave a cada vehículo que no la tiene.
-   La captura lo borra al empezar.
-5. Los cambios del plugin solo valen al cargar otra vez el escenario, y los de la captura, al
+4. `plugins\NexusLab_diag.txt`: una línea por cada vehículo sin llave. Si falta el que se conduce y
+   tampoco hay ciclos, el juego no llega a llamar al plugin en él. La captura borra el fichero al
+   empezar: hay que cargar la conducción **con la captura ya en marcha**.
+5. En los ciclos, `script_err` es un fallo del script de la locomotora. No calla al plugin, pero puede
+   dejar parados algunos indicadores de la cabina.
+6. Los cambios del plugin solo valen al cargar otra vez el escenario, y los de la captura, al
    volver a lanzarla.
 
 ## 4. Al añadir un tren o una ruta

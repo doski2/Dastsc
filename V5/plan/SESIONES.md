@@ -6,18 +6,17 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Pausa del 2026-12-12 tras la prueba 3. Todo desde `V5/` (`cd V5`).
+Hechas las pruebas 1 a 3b (2026-12-12). Todo desde `V5/` (`cd V5`).
 
 **Cómo está todo:**
-- NexusLab, build `20261212f`, **está puesto en el juego**: V4 no recibe datos hasta volver con
-  `herramientas\lab_instalar.ps1 -Modo v4`. El juego se quedó cerrado.
+- NexusLab, build `20261212g`, **está puesto en el juego**: V4 no recibe datos hasta volver con
+  `herramientas\lab_instalar.ps1 -Modo v4`.
 - Las capturas están copiadas en `Z:` hasta `20261212T135044.jsonl`.
 
 **Con juego**, siguiendo [GUION_SESION_JUEGO](GUION_SESION_JUEGO.md) (comandos incluidos):
-1. Prueba 3b: un minuto en cabina con la P42DC, para saber por qué calla el plugin (R-02).
-2. Prueba 4: el Acela de Baltimore a BWI, una parada buena (ADR 0004).
-3. Prueba 5: la 323 sencilla hasta New Street 08A, andén de 51 m (R-01, R-07).
-4. Volver a V4 y copiar las capturas.
+1. Prueba 4: el Acela de Baltimore a BWI, una parada buena (ADR 0004).
+2. Prueba 5: la 323 sencilla hasta New Street 08A, andén de 51 m (R-01, R-07).
+3. Volver a V4 y copiar las capturas.
 
 La grabadora la puede lanzar Claude con el usuario ya en cabina: así se ve enseguida si llegan ciclos.
 
@@ -28,9 +27,19 @@ La grabadora la puede lanzar Claude con el usuario ya en cabina: así se ve ense
 3. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
 4. R-02: modo de escritura `rename`, muescas, captura con `--sin-raildriver`.
 
-**Decidir (usuario) y sin juego:** nada pendiente.
+**Sin juego:** quitar de NexusLab el diagnóstico de la llave (D7), después de las pruebas 4 y 5.
+
+**Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-12 (16) — Prueba 3b: por qué callaba el plugin con la P42DC
+
+- **No era la llave.** El `Update` de la P42DC falla en cada fotograma (`mod` con `nil`) y corta la llamada al
+  plugin. Arreglado en la build `20261212g` y comprobado en el juego (R-02, J37).
+- Fallo del propio diagnóstico: solo apuntaba el primer minuto y la captura lo borraba al arrancar. Hubo
+  que recargar la conducción con la grabadora en marcha.
+- V4 tendrá el mismo problema con ese tren: apuntado en `PENDIENTES.md`.
 
 ## 2026-12-12 (15) — Prueba 3 con juego: el freno de la P42DC
 
