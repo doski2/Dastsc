@@ -37,6 +37,34 @@
   dice otra cosa (35 / 91 / 4,5). Hay que fiarse solo del `.bin` al que apunta el blueprint.
 - Falta: el Acela y el ICE T (¿sueltos o dentro de un `.ap`?) y comparar con `dll`.
 
+## Fichas de la app frente a los blueprints (2026-12-12, sin juego)
+
+`python -m nexus5.lab.fichas_app --todas` lee las 861 fichas de `FullEngineData` de la app del
+RailDriver (J28) y las compara mando a mando con `blueprint.mandos` del `.bin` que cita cada ficha
+(todos sueltos en disco, ninguno dentro de un `.ap`):
+
+- **La app copia el blueprint.** Coinciden las 861 en nombre, mínimo, máximo, valor por defecto,
+  muescas (con nombre y sin nombre), número de muescas y si el mando se queda en muesca. Hay dos
+  diferencias de forma:
+  - la app **ordena las muescas por valor** (99 mandos, todos de la Class 350 de Cross City);
+  - si un mando está **repetido en el blueprint** con valores distintos, la app se queda con la
+    **última definición**. Pasa en 80 locomotoras: `AWS` en las 350 y la 444, `TVM_Display` en
+    los TGV, `SpeedometerKPH` en el ICE TD y la BR648.
+- Hay nombres con **espacios al final** («Sander » en la EMD F7 B): son parte del nombre y así hay
+  que pedirlos al juego. `blueprint.mandos` ya no los recorta.
+- **Con el juego (323):** los rangos de la DLL en la captura de la sesión (4) coinciden con la
+  ficha en los 95 mandos que dio la DLL (la ficha tiene 96).
+- `blueprint.mandos` saca además `DefaultValue`, `NumberOfNotches` y `RestInNotchedPosition`.
+
+Conclusión: para un tren nuevo no hace falta la app. El blueprint del motor ya da el catálogo de
+mandos y muescas, y la app solo sirve para saber qué `.bin` es el motor de cada locomotora.
+
+Falta:
+- saber qué definición usa el juego cuando un mando está repetido. La prueba más fácil es la Class
+  350 en Cross City, con `AWS`, comparando con la lista de la DLL;
+- qué mando es el freno de servicio y cuál la tracción en cada tren (punto 3 de «Qué hay que
+  medir»).
+
 ## Salida
 
 Herramienta `herramientas.tren <loco>` que genera `trenes/<id>/campos.json` y `muescas.json`

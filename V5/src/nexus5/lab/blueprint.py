@@ -116,6 +116,12 @@ class Mando:
     maximo: float | None
     muescas: list[tuple[str, float]]
     """(nombre, valor) en el orden del blueprint, p. ej. («Brake 2», -0.5)."""
+    defecto: float | None = None
+    """`DefaultValue`: el valor al cargar el tren."""
+    numero_de_muescas: int | None = None
+    """`NumberOfNotches`: muescas iguales sin nombre (si no las hay con nombre)."""
+    en_muesca: bool | None = None
+    """`RestInNotchedPosition`: el mando se queda en una muesca (no es continuo)."""
 
 
 def _flotante(texto: str | None) -> float | None:
@@ -125,13 +131,26 @@ def _flotante(texto: str | None) -> float | None:
         return None
 
 
+def _entero(texto: str | None) -> int | None:
+    valor = _flotante(texto)
+    return round(valor) if valor is not None else None
+
+
+def _si_no(texto: str | None) -> bool | None:
+    if texto is None:
+        return None
+    return texto.strip() == "eTrue"
+
+
 def mandos(xml: Path) -> list[Mando]:
     """Mandos de la cabina (`cControlValue`) con su rango y sus muescas con nombre (R-03)."""
     raiz = ET.parse(xml).getroot()
     lista: list[Mando] = []
     for control in raiz.iter("cControlContainerBlueprint-cControlValue"):
-        nombre = (control.findtext("ControlName") or "").strip()
-        if not nombre:
+        # Sin `strip`: el nombre es tal cual (hay mandos como «Sander » con un espacio al final, y
+        # así hay que pedirlos al juego).
+        nombre = control.findtext("ControlName") or ""
+        if not nombre.strip():
             continue
         muescas: list[tuple[str, float]] = []
         for nodo in control.iter():
@@ -139,7 +158,8 @@ def mandos(xml: Path) -> list[Mando]:
                 continue
             ident = (nodo.findtext("Identifier") or "").strip()
             valor = _flotante(nodo.findtext("Value"))
-            if ident and valor is not None:
+            # Las muescas sin nombre también cuentan (interruptores de 3 posiciones, luces…).
+            if valor is not None:
                 muescas.append((ident, valor))
         lista.append(
             Mando(
@@ -147,6 +167,9 @@ def mandos(xml: Path) -> list[Mando]:
                 _flotante(control.findtext("MinimumValue")),
                 _flotante(control.findtext("MaximumValue")),
                 muescas,
+                _flotante(control.findtext("DefaultValue")),
+                _entero(control.findtext(".//NumberOfNotches")),
+                _si_no(control.findtext(".//RestInNotchedPosition")),
             )
         )
     return lista

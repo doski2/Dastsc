@@ -10,15 +10,26 @@ NexusLab va por la build `20261212c` (mandos de la DLL, funciones nuevas e `IsAt
 está instalado. Todo desde `V5/` (`cd V5`).
 
 1. **Decidir (usuario):** ADR [0004](decisiones/0004-distancia-a-la-parada.md), distancia a la
-   parada por la vía (Propuesta). **Sin juego:** comparar los mandos de `FullEngineData` de la app
-   (J28) con `blueprint --muescas` (R-03).
+   parada por la vía (Propuesta). **Sin juego:** R-03 punto 3, reconocer el freno de servicio y la
+   tracción de cada tren a partir de su catálogo de mandos.
 2. **Con juego** (`lab_instalar.ps1 -Modo lab`, `escenario <dir> --lab`, `captura`; luego
    `itinerario <escenario> --captura`): lo que pide 0004 (sentido contrario, Acela con δ y
-   longitud); `rename`; muescas; captura con `--sin-raildriver`.
+   longitud); la Class 350 en Cross City (qué `AWS` usa el juego, R-03); `rename`; muescas;
+   captura con `--sin-raildriver`.
 3. **Decidir (nueva pregunta para PREGUNTAS):** V5 depende de la app del RailDriver para que corra
    el plugin (J27). ¿Se acepta esa dependencia, o V5 parchea los scripts por su cuenta?
 
 ---
+
+## 2026-12-12 (9) — Mandos de la app frente a los blueprints
+
+- `nexus5.lab.fichas_app`: lee las fichas de `FullEngineData` de la app y las compara con el
+  blueprint de cada motor. **Coinciden las 861.** La app solo ordena las muescas por valor y, con un
+  mando repetido (80 locomotoras), toma la última definición.
+- En la 323, la DLL da los mismos rangos que la ficha (95 mandos).
+- `blueprint.mandos` saca también el valor por defecto, el número de muescas y si el mando se
+  queda en muesca, y ya no recorta los nombres («Sander »).
+- Conclusión (R-03): el catálogo de mandos de un tren nuevo sale del blueprint, sin la app.
 
 ## 2026-12-12 (8) — ADR 0004, distancia a la parada (Propuesta)
 
