@@ -1,0 +1,118 @@
+"""El informe de sesión, con un viaje inventado en el que se sabe todo lo que pasó."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from nexus5.config.carga import cargar
+from nexus5.herramientas.informe import Analisis, analizar, escribir, informe_de
+from nexus5.montaje import montar, situador_via
+from nexus5.nucleo.lectura import CartelLeido, Lectura
+from nexus5.simulador.tren import Fisica, Tren, avanzar
+from nexus5.via.geometria import Anden, Segmento, Tramo, TrozoDeAnden
+from nexus5.via.itinerario import Etapa
+from nexus5.via.red import Red
+from nexus5.via.servicio import Parada
+
+U = (0.8, 0.6)
+PUNTA = 12.0
+FIN = 2170.0
+ALTO, BAJO = 26.8, 15.0
+CARGADO = cargar("class323", sesion={"longitud_m": 144.2})
+FISICA = Fisica.de_config(CARGADO.config)
+
+
+def viaje(
+    frena_en: float, palanca: float = -0.5, cartel: float | None = None, factor: float = 1.0
+) -> list[Lectura]:
+    """A 20 m/s hasta que la punta llega a `frena_en`; después, freno fijo hasta parar. El origen de
+    NX/NZ salta y la aceleración llega al revés, como en la segunda cabina."""
+    tren, salida = Tren(700.0, 20.0, 0.25), list[Lectura]()
+    t, quieto = 0.0, 0
+    while quieto < 30 and t < 400:
+        punta = tren.x_m
+        quieto += tren.v_ms == 0
+        mando = palanca if punta >= frena_en else 0.25
+        x, z = (punta - PUNTA) * U[0], (punta - PUNTA) * U[1]
+        pasado = cartel is not None and punta >= cartel
+        carteles = ()
+        if cartel is not None and not pasado:
+            carteles = (CartelLeido(2, BAJO, cartel - punta),)
+        datos = {
+            **{"v": tren.v_ms, "acel": -tren.acel_ms2, "nx": x % 1024, "nz": z % 1024},
+            **{"grad": 0.0, "long": 144.2, "lim_via": BAJO if pasado else ALTO, "lim_senal": None},
+        }
+        mandos = {"ThrottleAndBrake": mando, "DoorInterlock": 1.0, "TrainBrakeControl": 0.0}
+        mandos["TrainBrakeControl"] = max(0.0, -mando)
+        salida.append(Lectura("s", 1, len(salida), t, "rv", datos, mandos, carteles))
+        rueda = FISICA.resistencia(tren.v_ms, ()) if mando > 0 else 0.0
+        tren = avanzar(FISICA, tren, min(mando, 0.0), 0.1, (), rueda, factor)
+        t = round(t + 0.1, 6)
+    return salida
+
+
+def analisis(lecturas: list[Lectura]) -> Analisis:
+    red = Red({"A": Tramo([Segmento("cCurveStraight", 4000, (0.0, 0.0), U)])}, [])
+    anden = Anden("Uno", [TrozoDeAnden("A", FIN - 170, FIN)], "Marker - platform")
+    etapas = [Etapa(Parada("Uno", "Uno", 0, 0, False, "cPickUpPassengers"), anden)]
+    return analizar(lecturas, montar(CARGADO, situador_via(CARGADO, red, etapas)), FISICA)
+
+
+def test_tu_parada_y_la_de_v5() -> None:
+    a = analisis(viaje(frena_en=1830))
+    (x,) = a.llegadas
+    assert x.parada.nombre == "Uno"
+    assert x.tuya is not None
+    assert x.v5 is not None
+    assert x.parada.fin_m - x.tuya.puntos[0].x_m == pytest.approx(FIN - 1830, abs=3)
+    tu_m = x.parada.fin_m - x.tuya.final.x_m
+    assert 10 < tu_m < 100
+    # V5 llega a su sitio, 5 m antes del final, salga como salga la tuya.
+    assert x.v5.parado
+    assert x.parada.fin_m - x.v5.final.x_m == pytest.approx(5.0, abs=2)
+    assert 0.3 < x.v5.decel_max_ms2 < 1.0
+    # Este viaje lo hizo el propio simulador: con la misma palanca, el mismo sitio.
+    assert x.error_simulador_m == pytest.approx(0.0, abs=0.5)
+    texto = escribir(a, "Prueba")
+    assert f"{tu_m:.1f} m".replace(".", ",") in texto
+    assert "Nunca se pasó del límite" in texto
+
+
+def test_si_el_tren_frena_distinto_se_ve_en_el_error() -> None:
+    (x,) = analisis(viaje(frena_en=1830, factor=1.1)).llegadas
+    assert x.error_simulador_m is not None
+    assert x.error_simulador_m > 15
+
+
+def test_no_se_mete_si_frenas_antes() -> None:
+    a = analisis(viaje(frena_en=1600, palanca=-0.5))
+    assert a.llegadas == ()  # a más de 200 m del andén no es una parada
+    a = analisis(viaje(frena_en=1700))
+    assert a.llegadas[0].v5 is None
+    assert "no habría hecho falta" in escribir(a, "")
+
+
+def test_el_cartel_que_te_saltas() -> None:
+    a = analisis(viaje(frena_en=1830, cartel=1500.0))
+    (p,) = a.pasos
+    assert p.limite_ms == BAJO
+    assert p.v_ms == pytest.approx(20.0, abs=0.1)
+    assert p.v5_ms is not None
+    assert p.v5_ms <= BAJO + 0.45
+    assert a.exceso_max_ms == pytest.approx(5.0, abs=0.1)
+    assert a.exceso_s > 10
+    assert "por encima del límite durante" in escribir(a, "")
+
+
+def test_pasar_de_largo() -> None:
+    a = analisis(viaje(frena_en=2150))
+    assert a.llegadas == ()
+
+
+def test_sesion_sin_escenario(tmp_path: Path) -> None:
+    (tmp_path / "sesion.json").write_text(json.dumps({"tren": "class323"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="no se supo"):
+        informe_de(tmp_path)

@@ -129,7 +129,7 @@ Una línea, unos 3 000 caracteres como mucho (FACT: 2 949 de mediana en el labor
 | `contrato`, `build`, `sesion`, `gen` | Quién habla y con qué configuración | |
 | `seq` | Número de ciclo de la sesión, de uno en uno | |
 | `rv` | Número del vehículo | |
-| `v`, `acel` | Velocidad y aceleración, con signo | m/s, m/s² |
+| `v`, `acel` | Velocidad y aceleración, con signo. El de `acel` depende de la cabina (J46) | m/s, m/s² |
 | `nx`, `ny`, `nz` | Centro del primer vehículo, dentro de la tesela (J30, J31) | m |
 | `grad` | Pendiente **del tramo de vía**, no del tren: su signo lo pone Python (J33) | % |
 | `masa`, `long` | Del tren entero | t, m |

@@ -29,8 +29,6 @@ class Medidas:
     t_s: float
     v_ms: float | None
     """Siempre positiva: el sentido lo pone `situar`."""
-    acel_ms2: float | None
-    """Positiva si el tren gana velocidad, vaya hacia donde vaya."""
     palanca: float | None
     """Posición de la palanca de freno, en las unidades del juego."""
     limite_ms: float | None
@@ -51,15 +49,12 @@ def normalizar(lectura: Lectura, campos: Mapping[str, Campo]) -> Medidas:
     for nombre, c in campos.items():
         x = (lectura.mandos if c.es_mando else lectura.datos).get(c.origen)
         valores[nombre] = x * c.factor if x is not None and isfinite(x) else None
-    v, acel = valores.get("velocidad_ms"), valores.get("aceleracion_ms2")
-    if v is not None and v < 0 and acel is not None:
-        acel = -acel
+    v = valores.get("velocidad_ms")
     limites = [_limite(lectura.datos.get(k)) for k in ("lim_via", "lim_senal")]
     carteles = [c for c in lectura.carteles if _limite(c.limite) is not None]
     return Medidas(
         t_s=lectura.simt,
         v_ms=None if v is None else abs(v),
-        acel_ms2=acel,
         palanca=valores.get("mando_freno"),
         limite_ms=min((x for x in limites if x is not None), default=None),
         carteles=tuple(

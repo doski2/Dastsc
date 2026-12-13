@@ -17,7 +17,6 @@ from nexus5.nucleo.mundo import (
 
 CAMPOS = {
     "velocidad_ms": Campo("v", False),
-    "aceleracion_ms2": Campo("acel", False),
     "mando_freno": Campo("Palanca", True),
     "cilindro_pa": Campo("BAR", True, 100000.0),
 }
@@ -45,9 +44,20 @@ def test_normalizar_pasa_a_si_y_lo_que_falta_es_none() -> None:
     assert normalizar(lectura(datos={"v": None}), CAMPOS).v_ms is None
 
 
-def test_marcha_atras_la_velocidad_es_positiva_y_la_frenada_tambien() -> None:
-    m = normalizar(lectura(datos={"v": -10.0, "acel": 0.5}), CAMPOS)
-    assert (m.v_ms, m.acel_ms2) == (10.0, -0.5)
+@pytest.mark.parametrize("signo_v", [1, -1])
+@pytest.mark.parametrize("signo_acel", [1, -1])
+def test_la_frenada_sale_de_la_velocidad_y_no_de_la_aceleracion(
+    signo_v: int, signo_acel: int
+) -> None:
+    """J46: la aceleración del juego cambia de signo con la cabina."""
+
+    def con(t: float, v: float) -> Lectura:
+        datos = {"v": v * signo_v, "acel": 0.5 * signo_acel, "lim_via": 25.0}
+        return lectura(t, datos=datos)
+
+    mundo = mirar(con(0.0, 10.0), con(0.1, 9.95), con(0.2, 9.9))
+    assert mundo.v_ms == pytest.approx(9.9)
+    assert mundo.decel_ms2 == pytest.approx(0.5)
 
 
 def test_el_limite_es_el_menor_y_los_imposibles_no_cuentan() -> None:
@@ -60,10 +70,14 @@ def test_el_limite_es_el_menor_y_los_imposibles_no_cuentan() -> None:
 
 
 def test_un_hueco_empieza_los_filtros_de_nuevo() -> None:
-    otra = {"v": 20.0, "acel": -1.0, "lim_via": 25.0}
-    assert mirar(lectura(0), lectura(0.1, datos=otra)).decel_ms2 == pytest.approx(0.625)
-    tras_pausa = mirar(lectura(0), lectura(9.0, datos=otra))
-    assert (tras_pausa.decel_ms2, tras_pausa.dt_s) == (1.0, None)
+    def con(t: float, v: float) -> Lectura:
+        return lectura(t, datos={"v": v, "lim_via": 25.0})
+
+    frena = con(0.0, 20.0), con(0.1, 19.95)
+    assert mirar(*frena).decel_ms2 == pytest.approx(0.5)
+    assert mirar(*frena, con(0.2, 19.85)).decel_ms2 == pytest.approx(0.625)
+    tras_pausa = mirar(*frena, con(9.0, 12.0))
+    assert (tras_pausa.decel_ms2, tras_pausa.dt_s) == (None, None)
 
 
 def test_un_rojo_hay_que_verlo_tres_veces() -> None:

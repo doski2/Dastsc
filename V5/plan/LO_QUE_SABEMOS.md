@@ -69,6 +69,8 @@ Inventario de partida para V5 (2026-12-11). Cada punto lleva su evidencia:
 | J43 | **`Gradient` se lee en la punta del tren,** no en el centro del primer coche: su signo cambia 11–12 m antes de que `getNearPosition` llegue al empalme de los dos tramos. Explica casos sueltos con el signo contrario de J33: contándolo, 474 de 474 bien. | FACT en la 323 (2026-12-12, dos empalmes medidos y dos capturas comprobadas con la altura). |
 | J44 | **Las clotoides de `Track Tiles` se pueden dibujar exactas:** la curvatura es `Sharpness` por la distancia al punto recto (`L0` al empezar; crece o mengua según `TraversalSign`), hacia el lado `−CurveSign · TraversalSign`. Antes la última de cada tramo se dibujaba recta y acababa hasta 6,8 m fuera de su sitio, y V5 perdía el andén en plena frenada. Ahora el peor empalme de la red queda a 0,64 m. | FACT (2026-12-12, 534 clotoides y 1280 empalmes de Cross City). |
 | J45 | **En Cross City, tres andenes de parada son más cortos que la 323 doble** (144,2 m): Bournville Platform 2 (141 m), New Street 12A (131 m) y 08A (51 m). Ahí V5 avisa y para el jugador (0006). | FACT (2026-12-12, `lab.conducir`). |
+| J46 | **`GetAcceleration` cambia de signo con la cabina; la velocidad no.** En la primera cabina de la 323, aceleración y cambio de velocidad van igual (7364 ciclos a 1); en la otra, al revés (9604 a 0). V5 saca la deceleración de la velocidad: filtradas, se separan 0,02 m/s² (p99). | FACT (2026-12-13, sesión 30). |
+| J47 | **En una bajada del 2,63 % la pendiente empuja menos de lo que sale de J42:** unos 0,096–0,100 m/s² por cada 1 %, y no 0,106. La teoría (g) da 0,098. El error va del lado seguro y no se cambia `fisica.json` por una sola cuesta. | INFERENCE (2026-12-13, bajada a Bromsgrove). |
 
 ---
 

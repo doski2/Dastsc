@@ -70,7 +70,8 @@ class EstadoMundo:
     """Desde el ciclo anterior; `None` en el primero o tras un hueco."""
     v_ms: float | None
     decel_ms2: float | None
-    """Medida y filtrada, positiva al frenar."""
+    """Lo que baja la velocidad de un ciclo a otro, filtrado; positiva al frenar. No sale de la
+    aceleración que da el juego: en una de las dos cabinas llega con el signo al revés (J46)."""
     resistencia_ms2: float
     """Lo que decelera el tren sin freno ni tracción. Negativa: la cuesta empuja."""
     palanca: float | None
@@ -87,6 +88,7 @@ class EstadoMundo:
 @dataclass(frozen=True, slots=True)
 class MemoriaMundo:
     t_s: float | None = None
+    v_ms: float | None = None
     decel_ms2: float | None = None
     rojo_m: float | None = None
     rojo_veces: int = 0
@@ -121,11 +123,10 @@ def actualizar(
         dt, memoria = None, MemoriaMundo()
 
     v = medidas.v_ms
-    decel = None if medidas.acel_ms2 is None else -medidas.acel_ms2
-    if decel is None:
-        decel = memoria.decel_ms2
-    elif memoria.decel_ms2 is not None and dt is not None:
-        decel = memoria.decel_ms2 + dt / (TAU_FILTRO_S + dt) * (decel - memoria.decel_ms2)
+    decel = memoria.decel_ms2
+    if v is not None and memoria.v_ms is not None and dt is not None:
+        ahora = (memoria.v_ms - v) / dt
+        decel = ahora if decel is None else decel + dt / (TAU_FILTRO_S + dt) * (ahora - decel)
 
     cuentan = [g for g in situacion.por_coche_pct if abs(g) >= perfil.umbral_pendiente_pct]
     pendiente = perfil.pendiente_ms2_por_pct * sum(cuentan) / max(len(situacion.por_coche_pct), 1)
@@ -163,6 +164,7 @@ def actualizar(
     return mundo, replace(
         memoria,
         t_s=medidas.t_s,
+        v_ms=v,
         decel_ms2=decel,
         rojo_m=rojo,
         rojo_veces=veces,

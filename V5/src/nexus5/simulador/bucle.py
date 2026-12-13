@@ -135,8 +135,10 @@ def simular(
             seq=n,
             simt=t,
             datos={
-                "v": tren.v_ms,
-                "acel": tren.acel_ms2 + (azar.gauss(0, esc.ruido_ms2) if esc.ruido_ms2 else 0.0),
+                "v": max(0.0, tren.v_ms + azar.gauss(0, esc.ruido_ms2 * DT_S))
+                if esc.ruido_ms2 and tren.v_ms > 0
+                else tren.v_ms,
+                "acel": tren.acel_ms2,
                 "nx": tren.x_m,
                 "long": esc.longitud_m,
                 "lim_via": limite,

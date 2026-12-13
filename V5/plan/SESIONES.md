@@ -15,8 +15,10 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 
 **Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)): paso 1, «solo mirando», **probado en el juego** (sesión 30).
 
-**Lo siguiente, sin juego: paso 2,** el informe de una sesión: paradas del jugador frente a lo que habría hecho V5. Hay una
-sesión real para hacerlo: `datos/sesiones/20261213T005752_class323_2` (Barnt Green, Longbridge, Northfield y Kings Norton).
+Paso 2, el **informe de sesión**, hecho (sesión 31): `python -m nexus5.herramientas.informe`.
+
+**Lo siguiente: paso 3, que V5 mande el freno.** Antes hace falta, con el juego y el tren parado, ver si la palanca acepta
+valores entre muescas (R-02). Conviene otra sesión mirando, desde la segunda cabina, para ver el arreglo de J46 en el juego.
 
 **Para volver a probar con el juego:** en el menú o cerrado, `herramientas\lab_instalar.ps1 -Modo v5`; después
 `uv run python -m nexus5.agente` (lo puede lanzar Claude). Al acabar, Ctrl+C y `-Modo v4`.
@@ -38,6 +40,19 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 
 ---
 
+## 2026-12-13 (31) — Fase 4, paso 2: el informe de una sesión (sin juego)
+
+- **`herramientas/informe.py`:** tu parada y la que habría hecho V5, lado a lado, y los carteles. V5 conduce el tren simulado desde
+  donde habría tomado la palanca, por la vía, las cuestas, los límites y las señales que se grabaron.
+- **Con la sesión 30,** V5 habría parado a 5,9 · 5,7 · 5,8 · 5,8 · 5,0 m del final (el jugador, a 6,8 · 6,9 · 19,8 · 37 · 16), con
+  0,78 m/s² como mucho (el jugador, 1,17). Es un cálculo.
+- **Cuánto fiarse:** cada frenada se repite también con la palanca del jugador. En cuatro el tren simulado para a 0,3–2,4 m del de
+  verdad. En la de Bromsgrove, a 161 m, tras 3,3 km: en una bajada del 2,63 % la pendiente empuja algo menos de lo que cree V5 (J47).
+- **Fallo grave encontrado y arreglado (J46):** desde la segunda cabina la aceleración del juego llega con el signo al revés. V5
+  creía que el freno fallaba y pedía más del necesario (`apurar` en 1040 ciclos; ahora, 0). Ahora usa el cambio de la velocidad.
+  El simulador no podía verlo, porque daba el signo bueno.
+- **Comprobado:** la batería completa (632 casos) cumple. 331 tests. El arreglo no se ha visto en el juego.
+
 ## 2026-12-13 (30) — V5 en el juego, solo mirando: funciona
 
 El usuario condujo el 5O03 / 2U03 con la 323 doble, de la salida a Bromsgrove y, desde la otra cabina, hasta Kings Norton.
@@ -47,7 +62,8 @@ El usuario condujo el 5O03 / 2U03 con la 323 doble, de la salida a Bromsgrove y,
 - **Unos 16 ciclos por segundo** (se esperaban 10), hueco máximo de 0,3 s, 8 ciclos perdidos en total y ningún error del plugin.
 - **Paradas del jugador,** hasta el final del andén: 6,8 · 6,9 · 19,8 · 37 · 16 m. V5 apunta a 5 m.
 - **Dónde habría empezado a frenar V5:** Barnt Green a 1333 m (77 mph), Longbridge a 208 m (29,5), Northfield a 815 m (60),
-  Kings Norton a 362 m (39,4). El jugador frenó más tarde, así que V5 pasaba a `apurar`; nunca a `no_llega`.
+  Kings Norton a 362 m (39,4). Nunca `no_llega`. *Corregido en la sesión 31:* aquí ponía que V5 pasaba a `apurar` porque el
+  jugador frenaba más tarde, y no: era el signo de la aceleración (J46). Arreglado, no apura ni una vez.
 - **Arreglado: 3,9 ms por ciclo con la parada a 23 km.** Buscaba todo el camino en cada ciclo. Ahora recuerda el recorrido desde
   el final de cada tramo: repetida la sesión, de 2,96 a 0,23 ms, con las 20.188 decisiones idénticas.
 - **Arreglado: carpetas de un instante.** Al cambiar de cabina el juego pasa por otros vehículos; las sesiones de menos de 50

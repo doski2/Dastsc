@@ -32,7 +32,7 @@ def mundo(
     frena: tuple[str, ...] = (),
     dt: float | None = 0.1,
 ) -> EstadoMundo:
-    medidas = Medidas(t, v, -decel, palanca, 30.0, (), ())
+    medidas = Medidas(t, v, palanca, 30.0, (), ())
     return EstadoMundo(
         t, dt, v, decel, resistencia, palanca, 30.0, None, Situacion(), frena, 144.0, medidas
     )

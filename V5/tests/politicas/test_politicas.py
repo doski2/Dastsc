@@ -25,7 +25,7 @@ def mundo(
     aws: float = 0.0,
     frena: tuple[str, ...] = (),
 ) -> EstadoMundo:
-    medidas = Medidas(0.0, v, 0.0, 0.0, limite, carteles, (), {"aws_aviso": aws})
+    medidas = Medidas(0.0, v, 0.0, limite, carteles, (), {"aws_aviso": aws})
     return EstadoMundo(
         t_s=0.0,
         dt_s=0.1,

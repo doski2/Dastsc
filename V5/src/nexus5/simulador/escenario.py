@@ -48,7 +48,7 @@ class Escenario:
     factor_real: float = 1.0
     """Cuánto frena este tren respecto a `fisica.json`."""
     ruido_ms2: float = 0.0
-    """Desviación típica del ruido de la aceleración leída."""
+    """Ruido de la velocidad leída, en m/s² (el error de cada lectura, partido por un ciclo)."""
     latencia: int = 1
     """Ciclos desde que V5 escribe la orden hasta que el plugin la aplica."""
     cuesta_conocida: bool = True

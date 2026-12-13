@@ -64,7 +64,7 @@ DOS = etapa("Dos", "B", 500, 670)
 
 
 def medir(t: float, v: float | None, valores: dict[str, float]) -> Medidas:
-    return Medidas(t, v, None, None, None, (), (), dict(valores))
+    return Medidas(t, v, None, None, (), (), dict(valores))
 
 
 @dataclass
