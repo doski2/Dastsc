@@ -24,6 +24,9 @@ TRAS_FRENAR_S = 5.0
 CUESTA_ABAJO_MS = 3.0
 """Cuesta abajo, el conductor deja que el tren se acerque solo al límite."""
 PARADO_FIN_S = 25.0
+FINAL_M = 60.0
+"""Los últimos metros antes del final del andén, en los que V5 no debería soltar para volver a
+frenar (como en `herramientas.informe`)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +63,8 @@ class Resultado:
     """Veces que V5 ha cambiado la palanca de posición."""
     modos: Mapping[str, int]
     avisos: tuple[str, ...]
+    refrenadas: tuple[str, ...] = ()
+    """Andenes en los que V5 soltó en los últimos metros y volvió a frenar."""
 
     @property
     def exceso_max_ms(self) -> float:
@@ -220,4 +225,25 @@ def simular(
         cambios,
         dict(modos),
         tuple(avisos),
+        refrenadas(muestras, esc, fisica),
     )
+
+
+def refrenadas(muestras: list[Muestra], esc: Escenario, fisica: Fisica) -> tuple[str, ...]:
+    """Andenes en los que, ya cerca del final y antes de pararse, el freno pasó de puesto a suelto
+    y volvió a ponerse."""
+    salida: list[str] = []
+    for a in esc.andenes:
+        estados: list[bool] = []
+        for m in muestras:
+            if m.x_m < a.fin_m - FINAL_M:
+                continue
+            if m.v_ms <= 0 or m.x_m > a.fin_m:
+                break
+            frena = (m.palanca - fisica.suelto) * fisica.sentido > 1e-6
+            if not estados or estados[-1] != frena:
+                estados.append(frena)
+        tres = zip(estados, estados[1:], estados[2:], strict=False)
+        if any(x and not y and z for x, y, z in tres):
+            salida.append(a.nombre)
+    return tuple(salida)

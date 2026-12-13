@@ -231,7 +231,7 @@ function pintar(e) {
   if (!a) { texto("que", "Esperando al juego"); $("que").className = ""; texto("por", "Carga un escenario y entra en cabina."); html("avisos", ""); return; }
   if (vieja) { texto("que", "Juego en pausa o cerrado"); $("que").className = ""; texto("por", "V5 sigue en cuanto lleguen datos."); html("avisos", ""); return; }
 
-  texto("v", f(a.v_mph, a.v_mph >= 0.1 && a.v_mph < 10 ? 1 : 0));
+  texto("v", f(a.v_mph, 1));
   const mas = a.v_mph - a.limite_mph;
   $("v").className = hay(a.limite_mph) && hay(a.v_mph) ? (mas > 1 ? "pasa" : mas > -2 ? "cerca" : "") : "";
   texto("lim", f(a.limite_mph));

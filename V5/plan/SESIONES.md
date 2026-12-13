@@ -19,26 +19,30 @@ Paso 2, el **informe de sesión**, hecho (sesión 31): `python -m nexus5.herrami
 
 **Paso 3, mandar el freno: probado en el juego (sesión 33).** V5 paró solo en tres andenes, a 3,4 · 4,7 · 5,8 m (objetivo, 5).
 
-**Últimos metros pulidos (sesión 34), sin ver en el juego:** V5 usa la palanca entre muescas y ya no suelta para volver a frenar.
+**Últimos metros:** la palanca entre muescas, **probada en el juego** (sesión 38, 2P11): 6 paradas de V5 a 1,6–5,3 m del final.
+En dos todavía soltaba y volvía a frenar; **arreglado sin juego** en la sesión 38 (frenada final con el freno más suave).
 
 **Paso 4, ceder la palanca: hecho sin juego (sesión 35).**
 
 **Paso 6, el panel en vivo: hecho (sesión 36).** Se abre solo con `Iniciar_Nexus_V5.bat`.
 
 **Lo siguiente:**
-1. Copiar a `Z:` y pasar el informe de las sesiones nuevas de `datos/sesiones/` (posteriores a `20261213T030537_class323`).
-2. Con ellas, el paso 5 (medir y ajustar) y el 7 (las 10 sesiones de salida). **Todavía no hay ninguna parada en el juego con la
-   palanca entre muescas.**
-3. Preguntar al usuario qué le parece el panel: lo ha tenido delante 6 minutos.
+1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261213T030537_class323`; no se copiaron en la sesión
+   38 porque el juego seguía abierto) y pasar el informe a las que vengan.
+2. Ver en el juego la frenada final de la sesión 38: el informe dice si «soltó el freno a menos de 60 m».
+3. El paso 5 (medir y ajustar) y el 7 (las 10 sesiones de salida): `20261213T161609_class323` es la primera buena.
+4. **F11 choca con el panel:** en el navegador es pantalla completa, y V5 la lee en todo Windows: en la sesión 38 el usuario la
+   pulsó para el panel y V5 soltó y retomó la palanca sin querer. Cambiar la tecla o quitarla.
+5. Preguntar al usuario qué le parece el panel.
 
 **Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
 
 **Mientras el usuario juega, con los logs** (decisión suya, 2026-12-13): arranca `Iniciar_Nexus_V5.bat`, conduce y después se pasa el
-informe. Queda por ver ahí: que no suelta en los últimos metros, cuánto frenan −0,30 a −0,45, una parada desde la segunda
+informe. Queda por ver ahí: la frenada final (sesión 38), cuánto frenan −0,35 a −0,45, una parada desde la segunda
 cabina (J46), y qué pasa si toma la palanca o frena el tren. Con `humo class323 --entre`, si algún día apetece, −0,20 a −0,10.
 
-**Aplazado por el usuario: F11.** No le llega a V5 con el juego delante (J49). Para quitarle el freno, mover la palanca, que
-funciona, o parar el programa.
+**Aplazado por el usuario: F11.** No le llega a V5 con el juego delante (J49), pero sí con el navegador del panel delante
+(sesión 38). Para quitarle el freno, mover la palanca, que funciona, o parar el programa.
 
 **Para volver a probar con el juego:** en el menú o cerrado, `herramientas\lab_instalar.ps1 -Modo v5`; después
 `uv run python -m nexus5.agente` (lo puede lanzar Claude). Al acabar, Ctrl+C y `-Modo v4`.
@@ -57,6 +61,27 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-13 (38) — Primer viaje entero de V5 en el juego; la frenada final, sin soltar y volver a frenar (sin juego)
+
+- **Sesión del usuario** `20261213T161609_class323` (2P11, 19,6 km, 29 min, V5 con el freno): paradas de V5 a 3,0 · 5,2 · 5,2 · 4,2 ·
+  1,6 · 5,3 m del final (objetivo, 5); en Barnt Green el jugador tomó la palanca a 56 m y paró a 23. Nunca más de 1 mph por encima
+  del límite. Lo medido cuadra con `fisica.json`: −0,25 → 0,38, −0,30 → 0,46, −0,50 → 0,76 m/s². Cedió bien las 5 veces que se le
+  tomó la palanca. La sesión `20261213T145259_class323` es de 1 minuto, sin paradas.
+- **F11 llega con el navegador delante:** el usuario la pulsó para poner el panel a pantalla completa y V5 la tomó como «suelta» y
+  «vuelve» (a los 58 s, antes de empezar a moverse).
+- **Fallo: en Alvechurch y Bournville soltaba y volvía a frenar en los últimos metros.** Causa: −0,25 es lo más suave y frena más de
+  lo que hace falta al final (cuesta arriba, o si el freno es algo más fuerte), así que soltaba por la deceleración necesaria y
+  volvía a frenar. **Arreglo (`nucleo/arbitro.py`, `_final`):** a menos de 150 m de la parada, si el freno más suave ya se queda
+  corto, se suelta; se vuelve a frenar una sola vez, cuando ese freno deja el tren en el punto, y sin la reserva de
+  `EMPEZAR_FINO` (`Decision.justo`); y ya no se suelta salvo que se quede más de 2 m corto. Nunca mientras el freno entra ni por
+  debajo de 2 m/s. Un rojo detrás del andén no le cambia la parada.
+- **La batería mide ahora cuántas paradas sueltan y vuelven a frenar en los últimos 60 m** (`Resultado.refrenadas`, se lista
+  con `--fallos`; no es un fallo de la A.3). Batería completa: de 189 de 460 a 83 de 460, casi todas con el freno un 10–20 %
+  distinto de lo medido. Paradas a ±2 m: de 460 a 454 de 460; las 6 que no, cortas (hasta −3,5 m, llegando a 8 mph cuesta
+  abajo con el freno ×0,8). Cambios de palanca, como antes.
+- **La sesión de hoy repetida con el tren simulado:** ya no suelta en los últimos metros en ninguna parada; Alvechurch, a 4,9 m.
+- **Comprobado:** 374 tests, ruff, pyright y 11 contratos. Falta verlo en el juego.
 
 ## 2026-12-13 (37) — D7: NexusLab ya no se queda escribiendo sin llave (sin juego)
 

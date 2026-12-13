@@ -147,6 +147,13 @@ def test_entre_muescas_pide_lo_justo_y_algo_mas() -> None:
     assert MANDO_FINO.mandar(pide(0.40), tarde, m)[0] == -0.25
 
 
+def test_la_frenada_final_empieza_sin_reserva() -> None:
+    """Sesión 38: con reserva, la frenada final frenaba de más y volvía a soltar."""
+    justo = Decision(Modo.FRENAR, 0.42, "", justo=True)
+    assert MANDO_FINO.mandar(justo, mundo(), MemoriaCurva())[0] == -0.25
+    assert MANDO_FINO.mandar(pide(0.42), mundo(), MemoriaCurva())[0] == -0.35
+
+
 def test_se_planifica_con_las_muescas_de_verdad() -> None:
     cap = MANDO_FINO.capacidad(mundo(), MemoriaCurva())
     assert (cap.a_confort_ms2, cap.a_max_ms2) == (0.8, 1.2)  # 0007, A5

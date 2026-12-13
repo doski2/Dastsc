@@ -98,6 +98,38 @@ def test_cerca_del_punto_no_se_suelta() -> None:
     assert decision(1, objetivo(1.5)).modo is Modo.FRENAR
 
 
+def test_la_parada_con_el_freno_mas_suave_suelta_antes_de_llegar() -> None:
+    """Sesión 38: el freno más suave paraba antes, así que soltaba y volvía a frenar al final."""
+    # A 8 m/s el freno más suave para en 84 m: a 120 m, sobran 31.
+    o = objetivo(120, margen_m=5.0)
+    d, m = decidir(8, [Propuesta("prueba", (o,))], CAP, PERFIL, FRENANDO)
+    assert d.modo is Modo.LIBRE
+    assert m.final == ("prueba", "A")
+
+
+def test_suelto_hasta_el_final_frena_justo_y_ya_no_suelta() -> None:
+    final = MemoriaArbitro(final=("prueba", "A"))
+    assert decision(8, objetivo(95, margen_m=5.0), memoria=final).modo is Modo.LIBRE
+    d = decision(8, objetivo(89.5, margen_m=5.0), memoria=final)
+    assert (d.modo, d.justo) == (Modo.FRENAR, True)
+    assert d.motivo == "A: hasta parar"
+    puesto = MemoriaArbitro(True, activos=frozenset({("prueba", "A")}), final=("prueba", "A"))
+    # A 5 m/s para en 33 m: con 2 m de menos sigue frenando; con 12, suelta.
+    assert decision(5, objetivo(39, margen_m=5.0), memoria=puesto).modo is Modo.FRENAR
+    assert decision(5, objetivo(50, margen_m=5.0), memoria=puesto).modo is Modo.LIBRE
+    # Mientras el freno entra o a paso de hombre, no suelta.
+    entrando = Capacidad(0.38, 0.76, 1.13, retardo_s=0.3, a_ahora_ms2=0.2)
+    assert decision(5, objetivo(50, margen_m=5.0), cap=entrando, memoria=puesto).modo is Modo.FRENAR
+    assert decision(1, objetivo(10, margen_m=5.0), memoria=puesto).modo is Modo.FRENAR
+
+
+def test_la_parada_que_se_hacia_asi_no_la_cambia_un_rojo_detras() -> None:
+    puesto = MemoriaArbitro(True, activos=frozenset({("prueba", "A")}), final=("prueba", "A"))
+    rojo = objetivo(9000, clave="rojo")
+    d = decision(5, objetivo(39, margen_m=5.0), rojo, memoria=puesto)
+    assert (d.modo, d.motivo) == (Modo.FRENAR, "A: hasta parar")
+
+
 def test_un_objetivo_de_mantener_no_empieza_la_frenada() -> None:
     o = objetivo(0, a_ms2=0.2, mantener=True)
     assert decision(20, o).modo is Modo.LIBRE

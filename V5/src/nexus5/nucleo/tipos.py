@@ -94,6 +94,9 @@ class Decision:
     motivo: str
     evaluados: tuple[Evaluado, ...] = ()
     """El que manda primero; los demás, de más a menos exigente."""
+    justo: bool = False
+    """Se empieza con lo justo, sin reserva: la frenada final, que se empieza cuando el freno más
+    suave deja el tren en el punto. Con reserva frenaría de más y volvería a soltar (sesión 38)."""
 
     @property
     def ganador(self) -> Evaluado | None:

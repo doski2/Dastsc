@@ -181,6 +181,15 @@ class Resumen:
                 salida.append(f"{r.escenario}: {r.ordenes} órdenes para {r.cambios} cambios")
         return salida
 
+    def refrenadas(self) -> list[str]:
+        """Dónde suelta y vuelve a frenar en los últimos metros. No es un fallo de la A.3, pero se
+        nota en la cabina (sesión 38)."""
+        return [
+            f"{r.escenario}: suelta y vuelve a frenar en {a}"
+            for r in self.resultados
+            for a in r.refrenadas
+        ]
+
     def cumple(self) -> bool:
         errores = self.errores_m
         bien = sum(e is not None and abs(e) <= PRECISION_M for e in errores)
@@ -207,6 +216,12 @@ class Resumen:
         if rojos:
             lineas.append(
                 f"rojos: {len(rojos)} · para entre {min(rojos):.1f} y {max(rojos):.1f} m antes"
+            )
+        con_anden = sum(bool(r.paradas) for r in self.resultados)
+        if con_anden:
+            refrenan = sum(bool(r.refrenadas) for r in self.resultados)
+            lineas.append(
+                f"suelta y vuelve a frenar en los últimos 60 m: {refrenan} de {con_anden}"
             )
         apuros = sum("apurar" in r.modos for r in self.resultados)
         lineas.append(
@@ -250,7 +265,7 @@ def main(argv: list[str] | None = None) -> None:
         r = correr(cargado, escenarios)
         print(f"\n## {nombre}\n{r.texto()}")
         if args.fallos:
-            print("\n".join(f"- {x}" for x in r.fallos()))
+            print("\n".join(f"- {x}" for x in (*r.fallos(), *r.refrenadas())))
         if nombre.startswith("Episodios"):
             for clase in ("parada", "reduccion"):
                 pares = [

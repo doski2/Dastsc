@@ -31,6 +31,9 @@ SUBIR_FINO, BAJAR_FINO, EMPEZAR_FINO = 1.05, 1.0, 0.85
 """Lo mismo cuando la palanca se queda entre muescas. Se pide algo más de lo justo: entre muescas
 enteras la reserva sale sola, y sin ella un freno algo más flojo de lo medido no llega a un rojo
 cuesta abajo (batería, sesión 34)."""
+JUSTO = 1.1
+"""Si el árbitro pide empezar con lo justo (`Decision.justo`): la frenada final se empieza cuando ya
+casi basta el freno más suave, y uno más fuerte haría soltar otra vez."""
 ENTRE_CAMBIOS_S = 2.0
 """Tiempo mínimo entre dos cambios, salvo para apurar o soltar."""
 ORDEN_S = 0.15
@@ -210,7 +213,7 @@ class MandoCurva:
         ahora = m.muesca if m.muesca is not None else puesta
         fino = p.enteras is not None and len(p.muescas) > len(p.enteras)
         if ahora < 0:
-            return la_que_llega(EMPEZAR_FINO if fino else EMPEZAR)
+            return la_que_llega(JUSTO if decision.justo else EMPEZAR_FINO if fino else EMPEZAR)
         sube = la_que_llega(SUBIR_FINO if fino else SUBIR)
         baja = la_que_llega(BAJAR_FINO if fino else BAJAR)
         i = sube if sube > ahora else min(baja, ahora)

@@ -28,6 +28,8 @@ V_FINAL_MS = 4.0
 CORTO_SIGUE_M, CORTO_EMPIEZA_M = 2.0, 0.3
 """Lo que puede quedarse corto el tren: frenando, sin que merezca la pena soltar; y sin frenar, para
 empezar."""
+FINAL_DESDE_M = 150.0
+"""Frenando, una parada a menos de esto ya se hace con el freno más suave."""
 D_MIN_M = 1.0
 """Suelo de la distancia útil mientras no se ha llegado: ir 0,01 m/s de más no es un infinito."""
 FACTOR_SOLTAR = 0.5
@@ -55,6 +57,9 @@ class MemoriaArbitro:
     apurando: bool = False
     activos: frozenset[tuple[str, str]] = frozenset()
     """(política, clave) de los objetivos por los que se está frenando."""
+    final: tuple[str, str] | None = None
+    """La parada que ya se hace con el freno más suave: soltando hasta el momento justo y después,
+    con él puesto, hasta parar."""
 
 
 def necesaria(
@@ -90,23 +95,46 @@ def _clave(e: Evaluado) -> tuple[str, str]:
 
 
 def _final(
-    v_ms: float, evaluados: Sequence[Evaluado], cap: Capacidad, frenando: bool
-) -> Evaluado | None:
-    """La parada a la que ya se llega con el freno más suave.
+    v_ms: float, evaluados: Sequence[Evaluado], cap: Capacidad, memoria: MemoriaArbitro
+) -> tuple[Evaluado, bool] | None:
+    """La parada que ya se hace con el freno más suave, y si toca tenerlo puesto o suelto.
+
+    Con el freno más suave (−0,25 en la 323) el tren puede parar antes de lo que hace falta. Soltar
+    entonces por la deceleración necesaria hacía soltar y volver a frenar en los últimos metros
+    (sesión 38). Así que, desde `FINAL_DESDE_M`, se suelta en cuanto ese freno se queda corto y se
+    vuelve a frenar justo cuando deja el tren en el punto. Solo se suelta otra vez si el freno
+    resulta más fuerte de lo que se creía.
 
     A paso de hombre la deceleración necesaria engaña: cambia mucho en un metro. Soltar por ella a
     1 m/s dejaba llegar al punto en marcha (TSW6 V3), y cuesta arriba el tren se paraba solo.
     """
-    if v_ms >= V_FINAL_MS or cap.a_minima_ms2 <= 0:
+    if cap.a_minima_ms2 <= 0:
+        return None
+    paradas = [e for e in evaluados if e.objetivo.es_parada]
+    # La que ya se hacía así sigue siendo la misma, aunque otra (un rojo detrás) pida más.
+    e = next((e for e in paradas if _clave(e) == memoria.final), paradas[0] if paradas else None)
+    if e is None:
+        return None
+    clave, o = _clave(e), e.objetivo
+    en_final = memoria.final == clave
+    por_ella = memoria.frenando and o.distancia_m <= FINAL_DESDE_M
+    if not (en_final or por_ella or v_ms < V_FINAL_MS):
         return None
     v_tras = max(0.0, v_ms - max(0.0, cap.a_ahora_ms2) * cap.retardo_s)
     para_en = (v_ms + v_tras) / 2 * cap.retardo_s + v_tras**2 / (2 * cap.a_minima_ms2)
-    corto = CORTO_SIGUE_M if frenando else CORTO_EMPIEZA_M
-    for e in evaluados:
-        o = e.objetivo
-        if o.es_parada and o.distancia_m - o.margen_m - para_en <= corto:
-            return e
-    return None
+    corto = o.distancia_m - o.margen_m - para_en
+    sigue = corto <= CORTO_SIGUE_M
+    if en_final and memoria.frenando:
+        # Mientras el freno entra, la cuenta cambia con el retardo: no se suelta por eso. A paso de
+        # hombre, tampoco: soltar ahí solo sirve para llegar al punto en marcha.
+        return e, sigue or cap.retardo_s > 0 or v_ms < V_ARRASTRE_MS
+    if en_final:
+        return e, corto <= CORTO_EMPIEZA_M
+    if por_ella:
+        if corto <= CORTO_SIGUE_M:
+            return (e, True) if v_ms < V_FINAL_MS else None
+        return e, sigue
+    return (e, True) if corto <= CORTO_EMPIEZA_M else None
 
 
 def decidir(
@@ -146,18 +174,25 @@ def decidir(
     entra = inicio * (FACTOR_HEREDAR if memoria.frenando else 1.0)
     activos = [e for e in evaluados if _clave(e) in memoria.activos or e.a_plan_ms2 >= entra]
 
-    def frenar(modo: Modo, a: float, motivo: str, por: Evaluado) -> tuple[Decision, MemoriaArbitro]:
+    def frenar(
+        modo: Modo,
+        a: float,
+        motivo: str,
+        por: Evaluado,
+        final: tuple[str, str] | None = None,
+        justo: bool = False,
+    ) -> tuple[Decision, MemoriaArbitro]:
         apura = modo in (Modo.APURAR, Modo.NO_LLEGA)
         orden = (por, *(e for e in evaluados if e is not por))
         claves = frozenset(_clave(e) for e in (por, *activos))
-        return Decision(modo, a, motivo, orden), MemoriaArbitro(True, apura, claves)
+        return Decision(modo, a, motivo, orden, justo), MemoriaArbitro(True, apura, claves, final)
 
     ganador = activos[0] if activos else evaluados[0]
     a, quien = ganador.a_plan_ms2, ganador.objetivo.motivo
     if v_ms < V_PARADO_MS:
         parada = next((e for e in evaluados if e.objetivo.es_parada), None)
         if memoria.frenando and parada is not None:
-            return frenar(Modo.PARADO, 0.0, parada.objetivo.motivo, parada)
+            return frenar(Modo.PARADO, 0.0, parada.objetivo.motivo, parada, memoria.final)
         return Decision(Modo.LIBRE, 0.0, "parado", evaluados), MemoriaArbitro()
 
     peor = max(evaluados, key=lambda e: e.a_limite_ms2)
@@ -176,15 +211,26 @@ def decidir(
     umbral = suelta if memoria.frenando else inicio
     if cap.frena_otro and a <= cap.a_ahora_ms2 * TOLERANCIA:
         return Decision(Modo.LIBRE, 0.0, f"{quien}: ya frena el jugador", evaluados), memoria
-    if (e := _final(v_ms, evaluados, cap, memoria.frenando)) is not None:
-        pedida = min(max(e.a_plan_ms2, cap.a_minima_ms2), confort)
-        return frenar(Modo.FRENAR, pedida, f"{e.objetivo.motivo}: hasta parar", e)
+    final: tuple[str, str] | None = None
+    if (fin := _final(v_ms, evaluados, cap, memoria)) is not None:
+        e, puesto = fin
+        final = _clave(e)
+        if puesto:
+            pedida = min(max(e.a_plan_ms2, cap.a_minima_ms2), confort)
+            motivo = f"{e.objetivo.motivo}: hasta parar"
+            return frenar(Modo.FRENAR, pedida, motivo, e, final, justo=True)
+        # Suelta hasta el momento justo: esta parada ya no hace frenar por la regla de siempre.
+        activos = [e for e in activos if _clave(e) != final]
+        if activos:
+            ganador = activos[0]
+            a, quien = ganador.a_plan_ms2, ganador.objetivo.motivo
+        else:
+            a, quien = 0.0, f"{e.objetivo.motivo}: suelto hasta el final"
     if activos and a > 0 and a >= umbral:
-        return frenar(Modo.FRENAR, min(a, confort), quien, ganador)
+        return frenar(Modo.FRENAR, min(a, confort), quien, ganador, final)
     # Pasarse del límite no espera al umbral, aunque otro objetivo más lejano pida algo más.
     if (directo := next((e for e in evaluados if e.objetivo.a_ms2 is not None), None)) is not None:
         pedida = min(directo.a_plan_ms2, confort)
-        return frenar(Modo.FRENAR, pedida, directo.objetivo.motivo, directo)
-    return Decision(Modo.LIBRE, 0.0, quien if a > 0 else "todo en orden", evaluados), (
-        MemoriaArbitro()
-    )
+        return frenar(Modo.FRENAR, pedida, directo.objetivo.motivo, directo, final)
+    libre = quien if a > 0 or final is not None else "todo en orden"
+    return Decision(Modo.LIBRE, 0.0, libre, evaluados), MemoriaArbitro(final=final)

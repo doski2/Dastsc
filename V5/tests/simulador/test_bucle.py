@@ -36,6 +36,8 @@ def test_bateria_de_andenes() -> None:
     r = correr(CARGADO, andenes())
     assert r.fallos() == []
     assert r.cumple()
+    # Soltar y volver a frenar en los últimos 60 m: antes de la sesión 38, en 16 de 35.
+    assert len(r.refrenadas()) <= 5
 
 
 def test_bateria_de_carteles_rojos_y_cuestas() -> None:
