@@ -547,7 +547,7 @@ def test_el_agente_mandando_mueve_la_palanca(partida: Partida, tmp_path: Path) -
         )
     )
     partida.juego.carteles = [(2, 4.5, 60.0)]
-    for _ in range(250):
+    for _ in range(300):
         partida.juego.simt += 0.1
         partida.ciclos()
         assert agente.vuelta()
@@ -575,7 +575,7 @@ def test_el_agente_mirando_no_puede_mover_la_palanca(partida: Partida, tmp_path:
         )
     )
     partida.juego.carteles = [(2, 4.5, 60.0)]
-    for _ in range(250):
+    for _ in range(300):
         partida.juego.simt += 0.1
         partida.ciclos()
         assert agente.vuelta()

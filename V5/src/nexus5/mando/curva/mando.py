@@ -7,6 +7,7 @@
 3. Cuánto frena de verdad cada muesca se corrige con lo medido, cuando el freno ya ha hecho todo su
    efecto. Lo aprendido vale para las frenadas siguientes.
 4. En `libre`, si el freno es de V5, se suelta. Parado no se toca: lo suelta el jugador (0007, A2).
+5. Nunca afloja un freno que ha puesto el jugador, y menos una emergencia.
 
 Nunca da tracción: ninguna posición de la curva pasa de `suelto`. Parte de TSW6 V3
 (`mando/curva/mando.py`), que tiene una palanca casi continua y
@@ -134,6 +135,10 @@ class MandoCurva:
         ]
         return max(valen, default=0)
 
+    def _aprieta_mas(self, palanca: float | None, posicion: float) -> bool:
+        """¿Frena más la palanca, tal como está, que esa posición? Cuenta también la emergencia."""
+        return palanca is not None and (palanca - posicion) * self.perfil.sentido > TOLERANCIA
+
     def capacidad(self, mundo: EstadoMundo, memoria: MemoriaCurva) -> Capacidad:
         p, v, libre = self.perfil, mundo.v_ms or 0.0, mundo.resistencia_ms2
         m = seguir(mundo, memoria, p)
@@ -163,7 +168,10 @@ class MandoCurva:
         m = seguir(mundo, memoria, p)
         if decision.modo is Modo.CEDER:
             # Si frena el tren, se recuerda dónde dejó V5 la palanca para quitar después su freno.
-            return None, m if mundo.frena_el_tren else replace(m, muesca=None)
+            mas = m.muesca is not None and self._aprieta_mas(mundo.palanca, p.posicion(m.muesca))
+            if mundo.frena_el_tren and not (mas and mundo.t_s - m.cambio_s > ORDEN_PERDIDA_S):
+                return None, m
+            return None, replace(m, muesca=None)
         if decision.modo is Modo.SIN_DATOS or decision.a_ms2 is None:
             return (None if m.muesca is None else p.posicion(m.muesca)), m
         puesta = p.muesca(mundo.palanca) if mundo.palanca is not None else -1
@@ -180,6 +188,8 @@ class MandoCurva:
         if decision.modo is Modo.PARADO:
             return (None if m.muesca is None else p.posicion(m.muesca)), m
         i = self._elegir(decision, mundo, m, puesta)
+        if m.muesca is None and self._aprieta_mas(mundo.palanca, p.posicion(i)):
+            return None, m  # el jugador ya frena más: V5 no le afloja el freno
         if i != m.muesca:
             m = replace(m, muesca=i, cambio_s=mundo.t_s)
         return p.posicion(i), m

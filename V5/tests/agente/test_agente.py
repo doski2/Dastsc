@@ -65,6 +65,8 @@ class Plugin:
     fisica: Fisica | None = None
     """Con ella, el tren frena según la palanca; sin ella, va siempre a `v`."""
     freno_ms2: float = 0.0
+    castigo: bool = False
+    """El tren frena por su cuenta (AWS sin atender) hasta que la palanca esté a 0 (J50)."""
 
     def ordenar(self, orden: OrdenTexto) -> None:
         self.ordenes.append(orden)
@@ -87,8 +89,10 @@ class Plugin:
     def _rodar(self) -> None:
         if self.fisica is None or self.palanca is None:
             return
+        self.castigo = self.castigo and self.palanca != 0.0
+        freno = -0.75 if self.castigo else min(self.palanca, 0.0)
         tren = Tren(0.0, self.v, self.palanca, self.freno_ms2)
-        nuevo = avanzar(self.fisica, tren, min(self.palanca, 0.0), 0.1)
+        nuevo = avanzar(self.fisica, tren, freno, 0.1)
         self.v, self.freno_ms2 = nuevo.v_ms, nuevo.freno_ms2
 
     def _falta(self) -> str | None:
@@ -126,6 +130,8 @@ class Plugin:
             return lectura
         leer = next(c for c in self.configs if c.gen == self.gen).leer
         mandos = dict.fromkeys(leer, 0.0) | {"ThrottleAndBrake": self.palanca}
+        if "TrainBrakeControl" in mandos:
+            mandos["TrainBrakeControl"] = 1.0 if self.castigo else max(0.0, -(self.palanca or 0.0))
         if "DoorInterlock" in mandos:
             mandos["DoorInterlock"] = 1.0
         return replace(lectura, mandos=mandos, carteles=self.carteles, eco=self.eco)
@@ -490,6 +496,52 @@ def test_si_el_jugador_mueve_el_freno_es_suyo(tmp_path: Path) -> None:
     assert "el jugador toma la palanca" in p.texto
     assert p.plugin.palanca == -0.75
     assert len(p.plugin.ordenes) == antes
+
+
+def test_una_emergencia_del_jugador_no_se_toca(tmp_path: Path) -> None:
+    p = mandando(tmp_path)
+    hasta_que_frene(p)
+    p.vueltas(30)
+    antes = len(p.plugin.ordenes)
+    p.plugin.palanca = -1.0
+    p.vueltas(400)
+    assert p.plugin.v == 0.0
+    assert p.plugin.palanca == -1.0
+    assert len(p.plugin.ordenes) == antes
+
+    # La frenada era suya. Al volver a andar, la siguiente ya es de V5.
+    p.plugin.palanca, p.plugin.v = 0.0, 12.0
+    p.vueltas(900)
+    assert "V5 vuelve a mandar" in p.texto
+    assert p.plugin.v == 0.0
+    assert 1170 - (p.plugin.s + 12.0) == pytest.approx(5.0, abs=2)
+
+
+def test_parado_con_las_puertas_abiertas_no_pita(tmp_path: Path) -> None:
+    pitidos: list[int] = []
+    p = mandando(tmp_path, pitar=lambda: pitidos.append(1))
+    p.plugin.v, p.plugin.palanca, p.plugin.castigo = 0.0, -0.25, True
+    p.vueltas(50)
+    assert "está frenando el tren" in p.texto
+    assert pitidos == []
+
+
+def test_si_frena_el_tren_v5_espera_y_despues_para_en_su_sitio(tmp_path: Path) -> None:
+    pitidos: list[int] = []
+    p = mandando(tmp_path, pitar=lambda: pitidos.append(1))
+    hasta_que_frene(p)
+    p.vueltas(30)
+    antes = len(p.plugin.ordenes)
+    p.plugin.castigo = True
+    p.vueltas(40)
+    assert len(p.plugin.ordenes) == antes  # ni una orden mientras frena el tren
+    assert "está frenando el tren" in p.texto
+    assert pitidos == [1]
+    p.plugin.palanca = 0.0  # el jugador contesta y suelta
+    p.vueltas(900)
+    assert len(p.plugin.ordenes) > antes
+    assert p.plugin.v == 0.0
+    assert 1170 - (p.plugin.s + 12.0) == pytest.approx(5.0, abs=2)
 
 
 def test_pita_si_la_palanca_no_responde(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

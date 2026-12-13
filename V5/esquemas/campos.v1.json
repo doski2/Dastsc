@@ -82,6 +82,9 @@
         },
         "aws_aviso": {
           "$ref": "#/$defs/campo"
+        },
+        "hombre_muerto": {
+          "$ref": "#/$defs/campo"
         }
       }
     }

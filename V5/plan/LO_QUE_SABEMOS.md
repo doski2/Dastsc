@@ -73,6 +73,7 @@ Inventario de partida para V5 (2026-12-11). Cada punto lleva su evidencia:
 | J47 | **En una bajada del 2,63 % la pendiente empuja menos de lo que sale de J42:** unos 0,096–0,100 m/s² por cada 1 %, y no 0,106. La teoría (g) da 0,098. El error va del lado seguro y no se cambia `fisica.json` por una sola cuesta. | INFERENCE (2026-12-13, bajada a Bromsgrove). |
 | J48 | **La palanca de la 323 se queda entre dos muescas si el plugin se lo pide,** y el freno la sigue en proporción: el cilindro va a 1,2 · 1,7 · 2,3 · 2,9 · 3,5 bar con −0,25 · −0,375 · −0,5 · −0,625 · −0,75. Cuánto decelera en las intermedias no se ha medido. | FACT (2026-12-13, sesión 33, parado). |
 | J49 | **En este PC el juego se ejecuta como administrador** (`RUNASADMIN` en `RailWorks64.exe`), y Steam y V5 no. Con el juego delante, ni `GetAsyncKeyState` ni `RegisterHotKey` recibieron ninguna tecla. Saldrían quitando esa marca o arrancando V5 como administrador: sin probar. | FACT lo primero; INFERENCE la causa (2026-12-13, sesión 33). |
+| J50 | **En la 323, si frena el propio tren, no suelta hasta que la palanca está a 0.** `DVDAlarm` avisa 5 s antes de que frene el hombre muerto. | FACT (captura `20261212T004803`, tres frenadas; R-08). |
 
 ---
 

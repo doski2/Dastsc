@@ -211,6 +211,7 @@ class FamiliaMando(Protocol):
    siguientes.
 4. **No cambia de muesca por poco:** hay un tiempo mínimo entre cambios. Cada cambio es una orden, y solo una (A.3).
 5. En `libre`, si V5 venía frenando, suelta a 0 y deja de mandar. Nunca vuelve a dar tracción.
+6. **Nunca afloja un freno que ha puesto el jugador:** si su palanca ya frena más, también en emergencia, no la toca.
 
 ### 7.2 `tuberia` (el Acela, Fase 5)
 

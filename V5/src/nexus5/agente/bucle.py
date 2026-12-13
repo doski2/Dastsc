@@ -54,6 +54,7 @@ INTENTOS_LOCO = 10
 ESPERA_CICLOS = 2000
 """Sin saber el tren después de tantos ciclos, la carpeta se llama «desconocido»."""
 
+ANDANDO_MS = 0.5
 MIN_CICLOS = 50
 """Unos 3 s. Al cambiar de cabina el juego pasa un instante por otros vehículos: no se guardan."""
 
@@ -306,9 +307,13 @@ class Agente:
             self._configurar(s, c.leer, c.servicio, c.paradas)
 
     def _alarma(self, s: Sesion, traza: Traza) -> None:
-        """Pita una vez cuando V5 manda y no puede con la frenada, o la palanca no le responde."""
+        """Pita una vez cuando V5 manda y no puede con la frenada, la palanca no le responde o frena
+        el propio tren. Parado no: con las puertas abiertas se retiene solo (R-08)."""
+        andando = (traza.mundo.v_ms or 0.0) > ANDANDO_MS
         mal = self.manda and (
-            traza.decision.modo is Modo.NO_LLEGA or traza.envio is EstadoEnvio.PERDIDA
+            traza.decision.modo is Modo.NO_LLEGA
+            or traza.envio is EstadoEnvio.PERDIDA
+            or (andando and bool(traza.mundo.frena_el_tren))
         )
         if mal and not s.alarma:
             self.e.pitar()

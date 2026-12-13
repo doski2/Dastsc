@@ -40,6 +40,13 @@ se pone a 1 aunque la palanca pida menos.
   `TimeToPenalty`, `SpeedReductionAlert` y `SignalSpeedLimit`, sin ver en acción.
 - UNKNOWN: si en el Acela el mando interno delata también una penalización.
 
+**Cómo avisa y cómo suelta** (captura `20261212T004803`, 2026-12-13):
+
+- FACT: `DVDAlarm` pasa a 1 cuando el hombre muerto pide respuesta. Sin contestar, el tren frenó a los 5 s. En marcha, avisa cada
+  200 a 300 s.
+- FACT: las tres veces, el tren no soltó su freno hasta que la palanca estuvo a 0. Con el AWS, además, hubo que atenderlo.
+- Por eso, si frena el tren mientras frenaba V5, la palanca se queda donde la dejó V5 y la pone a 0 el jugador (0007, A4).
+
 **Señales en rojo que luego se abren.** ¿Frenaría V5 sin necesidad? Con la deceleración necesaria para parar
 20 m antes de cada rojo visible, en las cinco capturas:
 

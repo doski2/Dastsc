@@ -14,6 +14,9 @@ Se guarda en `informe.md`, en la carpeta de la sesión. Tiene dos partes:
 Lo segundo es un cálculo. Para saber cuánto fiarse, cada parada se repite también con la palanca que
 llevaste tú: lo que se separe de donde paraste es el error del tren simulado. Las señales se ven
 como estaban cuando pasaste tú, y no antes. La configuración es la de ahora, no la de aquel día.
+
+También dice cuánto frenó de verdad cada posición de la palanca, frente a `fisica.json`, y, si el
+freno lo llevaba V5, cómo lo usó.
 """
 
 from __future__ import annotations
@@ -22,7 +25,8 @@ import argparse
 import json
 import math
 from bisect import bisect_right
-from collections.abc import Iterable, Sequence
+from collections import defaultdict
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from itertools import pairwise
 from pathlib import Path
@@ -35,6 +39,7 @@ from nexus5.adaptadores.juego.reconocer import Huella
 from nexus5.agente.preparar import por_carpeta
 from nexus5.config.carga import cargar
 from nexus5.montaje import montar, situador_via
+from nexus5.nucleo.envio import EstadoEnvio
 from nexus5.nucleo.lectura import Eco, Lectura
 from nexus5.nucleo.paso import Memoria, Piezas, Traza, paso, sin_mandar
 from nexus5.nucleo.tipos import Modo, Orden
@@ -56,6 +61,12 @@ RUMBO_M = 2.0
 SALTO_M = 500.0
 """Entre dos ciclos, más que esto es que ha saltado el origen de NX/NZ."""
 DURACION_MAX_S = 600.0
+REPOSO_S = 4.0
+"""Con la palanca quieta, lo que se espera antes de medir cuánto frena."""
+TRAMO_MIN_S = 2.0
+V_MEDIR_MS = 2.0
+FINAL_M = 60.0
+"""Los últimos metros antes del andén, en los que V5 no debería soltar para volver a frenar."""
 DE_MAS_M = 60.0
 VENTANA_S = 1.0
 """La deceleración máxima es la media de este rato: un pico de un ciclo no se nota."""
@@ -117,6 +128,8 @@ class Viajado:
     bajadas: list[Bajada]
     pasadas: list[str]
     """Andenes que se dejaron atrás sin parar, mientras eran la parada siguiente."""
+    frena_el_tren: set[int] = field(default_factory=lambda: set[int]())
+    """Ciclos en los que frenaba el propio tren."""
 
 
 def repasar(lecturas: Iterable[Lectura], piezas: Piezas) -> Viajado:
@@ -142,6 +155,8 @@ def repasar(lecturas: Iterable[Lectura], piezas: Piezas) -> Viajado:
         r.lecturas.append(lectura)
         r.puntos.append(Punto(z.t_s, x, m.v_ms, m.palanca, m.limite_ms))
         r.por_coche.append(m.situacion.por_coche_pct)
+        if m.frena_el_tren:
+            r.frena_el_tren.add(i)
 
         if z.posicion is None:
             ahora = None
@@ -400,6 +415,142 @@ class Analisis:
     exceso_max_ms: float
     metros: float
     segundos: float
+    posiciones: tuple[Medida, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class Medida:
+    """Lo que frenó una posición de la palanca, sin contar el rodar ni la cuesta."""
+
+    palanca: float
+    segundos: float
+    real_ms2: float
+    fisica_ms2: float
+    """Lo que dice `fisica.json` a esas mismas velocidades."""
+
+
+def medir_freno(r: Viajado, fisica: Fisica) -> tuple[Medida, ...]:
+    """De los ratos con la palanca quieta y el tren andando, de menos a más freno."""
+    sumas: defaultdict[float, list[float]] = defaultdict(lambda: [0.0, 0.0, 0.0])
+
+    def tramo(desde: int, hasta: int) -> None:
+        palanca = r.puntos[desde].palanca
+        if palanca is None or (palanca - fisica.suelto) * fisica.sentido <= TOLERANCIA:
+            return
+        empieza = r.puntos[desde].t_s + REPOSO_S
+        ks = [k for k in range(desde, hasta) if r.puntos[k].t_s >= empieza]
+        ks = [k for k in ks if r.puntos[k].v_ms >= V_MEDIR_MS]
+        if not ks or (dura := r.puntos[ks[-1]].t_s - r.puntos[ks[0]].t_s) < TRAMO_MIN_S:
+            return
+        vs = [r.puntos[k].v_ms for k in ks]
+        libre = sum(
+            fisica.resistencia(v, r.por_coche[k]) for v, k in zip(vs, ks, strict=True)
+        ) / len(ks)
+        suma = sumas[round(palanca, 2)]
+        suma[0] += dura
+        suma[1] += vs[0] - vs[-1] - libre * dura
+        suma[2] += sum(fisica.freno(palanca, v) for v in vs) / len(vs) * dura
+
+    desde = 0
+    for k, p in enumerate(r.puntos):
+        a, b = r.puntos[desde], r.puntos[max(k - 1, 0)]
+        quieta = (
+            k not in r.frena_el_tren
+            and p.palanca is not None
+            and a.palanca is not None
+            and abs(p.palanca - a.palanca) <= TOLERANCIA
+            and 0 <= p.t_s - b.t_s <= VENTANA_S
+        )
+        if not quieta:
+            tramo(desde, k)
+            desde = k
+    tramo(desde, len(r.puntos))
+    medidas = [Medida(x, s, v / s, f / s) for x, (s, v, f) in sumas.items()]
+    return tuple(sorted(medidas, key=lambda m: (m.palanca - fisica.suelto) * fisica.sentido))
+
+
+@dataclass(frozen=True, slots=True)
+class Uso:
+    """Cómo llevó V5 el freno, según lo que apuntó el agente."""
+
+    ordenes: int
+    cesiones: tuple[str, ...]
+    """Qué venía cuando el jugador le tomó la palanca."""
+    frena_el_tren: int
+    sueltas: tuple[str, ...]
+    """Andenes en los que soltó el freno en los últimos metros."""
+    perdidas: int
+    """Veces que la palanca no le respondió."""
+
+
+def usar_freno(apuntes: Iterable[Mapping[str, Any]], suelto: float) -> Uso:
+    """De los apuntes del técnico, solo los ciclos en los que V5 tenía permiso para mandar."""
+    ordenes = tren = perdidas = 0
+    cesiones, sueltas = list[str](), list[str]()
+    antes: tuple[bool, bool, bool] = (False, False, False)
+    for x in apuntes:
+        v5: Mapping[str, Any] | None = x.get("v5")
+        if v5 is None or not x.get("manda"):
+            continue
+        motivo = str(v5.get("motivo", ""))
+        cede = v5.get("modo") == Modo.CEDER.value
+        ahora = (
+            cede and motivo.startswith("lleva la palanca"),
+            cede and motivo.startswith("frena ") and (v5.get("v_mph") or 0) > 1,
+            x.get("envio") == EstadoEnvio.PERDIDA.value,
+        )
+        empieza = [b and not a for a, b in zip(antes, ahora, strict=True)]
+        parada, falta = v5.get("parada"), v5.get("a_fin_anden_m")
+        if empieza[0]:
+            donde = "" if parada is None or falta is None else f", a {falta:.0f} m de {parada}"
+            cesiones.append(f"a {v5.get('v_mph') or 0:.0f} mph{donde}")
+        tren, perdidas, antes = tren + empieza[1], perdidas + empieza[2], ahora
+        if (orden := x.get("orden")) is None:
+            continue
+        ordenes += 1
+        valor = orden[-1][1]
+        cerca = parada is not None and falta is not None and 0 <= falta <= FINAL_M
+        if cerca and abs(valor - suelto) <= TOLERANCIA and (v5.get("v_mph") or 0) > 0:
+            sueltas.append(str(parada))
+    return Uso(ordenes, tuple(cesiones), tren, tuple(sueltas), perdidas)
+
+
+def _escribir_uso(u: Uso) -> list[str]:
+    def veces(n: int) -> str:
+        return "1 vez" if n == 1 else f"{n} veces"
+
+    lineas = ["", "## Cómo llevó V5 el freno", "", f"- Movió la palanca {veces(u.ordenes)}."]
+    if u.cesiones:
+        lineas.append(f"- Se la tomaste {veces(len(u.cesiones))}: {' · '.join(u.cesiones)}.")
+    if u.frena_el_tren:
+        lineas.append(f"- El propio tren frenó {veces(u.frena_el_tren)} (AWS u hombre muerto).")
+    if u.perdidas:
+        lineas.append(f"- **La palanca no le respondió {veces(u.perdidas)}.**")
+    if u.sueltas:
+        donde = ", ".join(dict.fromkeys(u.sueltas))
+        lineas.append(f"- **Soltó el freno a menos de {FINAL_M:.0f} m del andén:** {donde}.")
+    else:
+        lineas.append(f"- No soltó el freno en los últimos {FINAL_M:.0f} m de ninguna parada.")
+    return lineas
+
+
+def _escribir_posiciones(posiciones: Sequence[Medida]) -> list[str]:
+    if not posiciones:
+        return []
+    return [
+        "",
+        "## Cuánto frena cada posición",
+        "",
+        "Con la palanca quieta y descontando el rodar y la cuesta.",
+        "",
+        "| Palanca | Medido | `fisica.json` | Segundos |",
+        "|---|---|---|---|",
+        *(
+            f"| {_n(m.palanca, 2)} | {_n(m.real_ms2, 2)} m/s² | {_n(m.fisica_ms2, 2)} m/s² "
+            f"| {_n(m.segundos, 0)} |"
+            for m in posiciones
+        ),
+    ]
 
 
 def _tu_frenada(r: Viajado, hasta: int, principio: int, fisica: Fisica) -> int | None:
@@ -469,7 +620,14 @@ def analizar(lecturas: Iterable[Lectura], piezas: Piezas, fisica: Fisica) -> Ana
     metros = r.puntos[-1].x_m if r.puntos else 0.0
     segundos = r.puntos[-1].t_s - r.puntos[0].t_s if r.puntos else 0.0
     return Analisis(
-        tuple(llegadas), tuple(pasos), tuple(r.pasadas), exceso_s, exceso, metros, segundos
+        tuple(llegadas),
+        tuple(pasos),
+        tuple(r.pasadas),
+        exceso_s,
+        exceso,
+        metros,
+        segundos,
+        medir_freno(r, fisica),
     )
 
 
@@ -490,9 +648,9 @@ def _fila(nombre: str, quien: str, f: Frenada, fin_m: float) -> str:
     )
 
 
-def escribir(a: Analisis, titulo: str, mandaba: bool = False) -> str:
-    """El informe en Markdown. `mandaba`: el freno lo llevaba V5, así que lo real no es «tú»."""
-    real, calculado = ("En el juego", "Simulador") if mandaba else ("Tú", "V5")
+def escribir(a: Analisis, titulo: str, uso: Uso | None = None) -> str:
+    """El informe en Markdown. Con `uso`, el freno lo llevaba V5, así que lo real no es «tú»."""
+    real, calculado = ("Tú", "V5") if uso is None else ("En el juego", "Simulador")
     lineas = [
         f"# {titulo}",
         "",
@@ -564,6 +722,9 @@ def escribir(a: Analisis, titulo: str, mandaba: bool = False) -> str:
         )
     else:
         lineas.append("Nunca se pasó del límite en más de 1 mph.")
+    if uso is not None:
+        lineas += _escribir_uso(uso)
+    lineas += _escribir_posiciones(a.posiciones)
     return "\n".join(lineas) + "\n"
 
 
@@ -593,11 +754,14 @@ def informe_de(carpeta: Path) -> str:
     viaje = por_carpeta(ruta / "Scenarios" / datos["escenario"])(Huella(math.nan, ""))
     cargado = cargar(datos["tren"], datos["ruta"], {"longitud_m": largo})
     piezas = montar(cargado, situador_via(cargado, viaje.red, viaje.etapas))
-    analisis = analizar(lecturas, piezas, Fisica.de_config(cargado.config))
+    fisica = Fisica.de_config(cargado.config)
+    analisis = analizar(lecturas, piezas, fisica)
+    uso = None
     titulo = f"{datos['servicio']}, {datos['empezada'].replace('T', ' ')}"
-    if mandaba := datos.get("modo") == "mandar":
+    if datos.get("modo") == "mandar":
+        uso = usar_freno(leer_tecnico(carpeta), fisica.suelto)
         titulo += " (V5 llevaba el freno)"
-    return escribir(analisis, titulo, mandaba)
+    return escribir(analisis, titulo, uso)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

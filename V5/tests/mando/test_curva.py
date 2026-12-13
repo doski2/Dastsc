@@ -152,3 +152,33 @@ def test_se_planifica_con_las_muescas_de_verdad() -> None:
     assert (cap.a_confort_ms2, cap.a_max_ms2) == (0.8, 1.2)  # 0007, A5
     assert cap.a_minima_ms2 == pytest.approx(0.4)
     assert MANDO_FINO.mandar(pide(0.95), mundo(), MemoriaCurva())[0] == -0.5
+
+
+# ---------------------------------------------------------------- el freno del jugador
+
+
+@pytest.mark.parametrize(
+    ("palanca", "modo", "a"),
+    [
+        (-1.0, Modo.NO_LLEGA, 1.2),
+        (-1.0, Modo.APURAR, 1.0),
+        (-0.75, Modo.FRENAR, 0.45),
+        (-0.5, Modo.FRENAR, 0.3),
+    ],
+)
+def test_no_afloja_el_freno_del_jugador(palanca: float, modo: Modo, a: float) -> None:
+    posicion, m = MANDO_FINO.mandar(pide(a, modo), mundo(palanca), MemoriaCurva())
+    assert (posicion, m.muesca) == (None, None)
+
+
+def test_si_el_jugador_frena_poco_v5_pone_lo_que_falta() -> None:
+    assert MANDO_FINO.mandar(pide(0.5), mundo(-0.25), MemoriaCurva())[0] == -0.3
+
+
+def test_una_emergencia_del_jugador_mientras_frena_el_tren_es_suya() -> None:
+    suya = MemoriaCurva(muesca=0, cambio_s=90.0)
+    cede = Decision(Modo.CEDER, None, "")
+    _, m = MANDO_FINO.mandar(cede, mundo(-0.25, frena=("tren",)), suya)
+    assert m.muesca == 0
+    _, m = MANDO_FINO.mandar(cede, mundo(-1.0, frena=("tren",)), m)
+    assert m.muesca is None

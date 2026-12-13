@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from nexus5.nucleo.lectura import CartelLeido
@@ -120,3 +122,6 @@ def test_sin_velocidad_o_sin_limite_no_proponen_nada() -> None:
 def test_avisos() -> None:
     avisos = Avisos().proponer(mundo(aws=1.0, frena=("hombre muerto",))).avisos
     assert avisos == ("AWS: púlsalo", "está frenando el tren: hombre muerto")
+    m = mundo()
+    m = replace(m, medidas=replace(m.medidas, valores={"hombre_muerto": 1.0}))
+    assert Avisos().proponer(m).avisos == ("hombre muerto: contesta",)

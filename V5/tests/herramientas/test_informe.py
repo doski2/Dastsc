@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from nexus5.config.carga import cargar
-from nexus5.herramientas.informe import Analisis, analizar, escribir, informe_de
+from nexus5.herramientas.informe import Analisis, Uso, analizar, escribir, informe_de, usar_freno
 from nexus5.montaje import montar, situador_via
 from nexus5.nucleo.lectura import CartelLeido, Lectura
 from nexus5.simulador.tren import Fisica, Tren, avanzar
@@ -17,6 +17,7 @@ from nexus5.via.itinerario import Etapa
 from nexus5.via.red import Red
 from nexus5.via.servicio import Parada
 
+type Ciclo = dict[str, object]
 U = (0.8, 0.6)
 PUNTA = 12.0
 FIN = 2170.0
@@ -80,7 +81,44 @@ def test_tu_parada_y_la_de_v5() -> None:
     assert f"{tu_m:.1f} m".replace(".", ",") in texto
     assert "Nunca se pasó del límite" in texto
     assert "| Uno | Tú |" in texto
-    assert "| Uno | En el juego |" in escribir(a, "Prueba", mandaba=True)
+    assert "| Uno | En el juego |" in escribir(a, "Prueba", Uso(3, (), 0, (), 0))
+
+
+def test_cuanto_frena_cada_posicion() -> None:
+    (m,) = analisis(viaje(frena_en=1830, factor=0.9)).posiciones
+    assert m.palanca == -0.5
+    assert m.segundos > 5
+    assert m.real_ms2 == pytest.approx(0.9 * m.fisica_ms2, abs=0.02)
+    texto = escribir(analisis(viaje(frena_en=1830)), "Prueba")
+    assert "| -0,50 |" in texto
+
+
+def test_como_uso_v5_el_freno() -> None:
+    def ciclo(modo: str, motivo: str, falta: float, v: float = 20.0, **mas: object) -> Ciclo:
+        v5 = {"modo": modo, "motivo": motivo, "parada": "Uno", "a_fin_anden_m": falta, "v_mph": v}
+        return {"v5": v5, "manda": True, "envio": "nada", **mas}
+
+    def orden(x: float) -> list[object]:
+        return [1, ["ThrottleAndBrake", x]]
+
+    uso = usar_freno(
+        [
+            {"linea": "antes de saber el tren"},
+            ciclo("frenar", "Uno a 400 m", 400, orden=orden(-0.5)),
+            ciclo("ceder", "lleva la palanca el jugador (Uno)", 300),
+            ciclo("ceder", "lleva la palanca el jugador (Uno)", 299),
+            ciclo("ceder", "frena freno del tren", 200),
+            ciclo("libre", "Uno", 400, orden=orden(0.0)),
+            ciclo("libre", "Uno", 30, orden=orden(0.0)),
+            ciclo("ceder", "frena freno del tren", 5, v=0.0),  # puertas abiertas
+        ],
+        suelto=0.0,
+    )
+    assert uso == Uso(3, ("a 20 mph, a 300 m de Uno",), 1, ("Uno",), 0)
+    texto = escribir(analisis(viaje(frena_en=1830)), "Prueba", uso)
+    assert "Movió la palanca 3 veces" in texto
+    assert "Se la tomaste 1 vez: a 20 mph, a 300 m de Uno" in texto
+    assert "**Soltó el freno a menos de 60 m del andén:** Uno" in texto
 
 
 def test_si_el_tren_frena_distinto_se_ve_en_el_error() -> None:

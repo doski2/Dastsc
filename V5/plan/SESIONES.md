@@ -9,7 +9,7 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 
 **Cómo está todo:**
-- **V4 está puesto en el juego.** Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`, y las
+- **V5 está puesto en el juego** desde el final de la sesión 34. Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`, y las
   sesiones de V5 hasta `20261213T014453_class323`.
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
@@ -21,8 +21,14 @@ Paso 2, el **informe de sesión**, hecho (sesión 31): `python -m nexus5.herrami
 
 **Últimos metros pulidos (sesión 34), sin ver en el juego:** V5 usa la palanca entre muescas y ya no suelta para volver a frenar.
 
-**Lo siguiente, en el juego:** parado en un andén, `humo class323 --entre`, que ahora prueba también −0,20, −0,15 y −0,10 y dice
-el aire del cilindro; después, más paradas con `--mandar` y una desde la segunda cabina (J46).
+**Paso 4, ceder la palanca: hecho sin juego (sesión 35).**
+
+**Lo siguiente, sin juego:** paso 6, el panel en vivo. El paso 5, medir y ajustar, va saliendo de los informes: ya dicen cuánto
+frena cada posición.
+
+**Mientras el usuario juega, con los logs** (decisión suya, 2026-12-13): arranca `Iniciar_Nexus_V5.bat`, conduce y después se pasa el
+informe. Queda por ver ahí: que no suelta en los últimos metros, cuánto frenan −0,30 a −0,45, una parada desde la segunda
+cabina (J46), y qué pasa si toma la palanca o frena el tren. Con `humo class323 --entre`, si algún día apetece, −0,20 a −0,10.
 
 **Aplazado por el usuario: F11.** No le llega a V5 con el juego delante (J49). Para quitarle el freno, mover la palanca, que
 funciona, o parar el programa.
@@ -46,6 +52,19 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-13 (35) — Fase 4, paso 4: V5 cede la palanca y vuelve (sin juego)
+
+- **Fallo encontrado y arreglado:** si el jugador ya frenaba más de lo que quería V5, V5 le aflojaba el freno, y con la emergencia
+  puesta se la quitaba. Ahora nunca afloja un freno del jugador. No se había visto en el juego.
+- **Probado de principio a fin con el tren simulado:** emergencia del jugador (no se toca, y la siguiente frenada es de V5) y frenada
+  del propio tren (V5 espera y después para a 5,5 m del final).
+- **La 323 no suelta su freno hasta que la palanca está a 0** (J50, R-08). V5 no lo hace por el jugador: es A4.
+- **Avisos:** «hombre muerto: contesta» (`DVDAlarm`), y pita si frena el propio tren en marcha.
+- **El informe dice más:** cuánto frenó cada posición de la palanca y, si mandaba V5, cuántas veces la movió, cuándo se la tomaste y
+  si soltó en los últimos 60 m. En las sesiones guardadas, lo medido cuadra con `fisica.json` a 0,03 m/s² como mucho.
+- **`Iniciar_Nexus_V5.bat`,** para que el usuario lo arranque solo.
+- **Comprobado:** 358 tests y la batería, igual que en la sesión 34.
 
 ## 2026-12-13 (34) — Los últimos metros, sin soltar y volver a frenar (sin juego)
 

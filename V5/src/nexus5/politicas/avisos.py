@@ -14,5 +14,7 @@ class Avisos:
         avisos = [f"falta un dato: {x}" for x in mundo.faltan]
         if mundo.medidas.valores.get("aws_aviso"):
             avisos.append("AWS: púlsalo")
+        if mundo.medidas.valores.get("hombre_muerto"):
+            avisos.append("hombre muerto: contesta")
         avisos += [f"está frenando el tren: {s}" for s in mundo.frena_el_tren]
         return Propuesta("avisos", avisos=tuple(avisos))
