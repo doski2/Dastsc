@@ -181,8 +181,8 @@ escritos: soltar puede necesitar varios (V2 de LO_QUE_SABEMOS).
 - Con `SetControlValue`, **nunca** con `SetControlTargetValue`, que bloquea la palanca del jugador (J6).
 - El plugin **no repite** la orden: escribe una vez y deja la palanca libre. No hace falta una orden de «soltar el
   mando», ni un permiso que alguien tenga que borrar (P5).
-- FACT: si se le pide un valor entre dos muescas, la palanca de la 323 se queda ahí y el freno la sigue (J48). De momento
-  Python solo pide valores de `muescas.json`.
+- FACT: si se le pide un valor entre dos muescas, la palanca de la 323 se queda ahí y el freno la sigue (J48). Con
+  `paso_fino` en el tren, Python pide también posiciones entre la primera muesca y el servicio máximo.
 
 ### 7.3 El eco
 

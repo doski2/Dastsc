@@ -14,6 +14,12 @@
       "fuente": "R-01, J30"
     },
     {
+      "clave": "tren.mandos.freno.paso_fino",
+      "valor": 0.05,
+      "motivo": "la palanca se queda entre dos muescas y el freno la sigue en proporción; sin esto V5 solo usa las muescas",
+      "fuente": "R-02, J48"
+    },
+    {
       "clave": "tren.seguridad",
       "valor": [
         { "sistema": "freno del tren", "interno_mayor_que_palanca": "TrainBrakeControl" }

@@ -403,9 +403,9 @@ def test_mandando_para_en_el_anden(tmp_path: Path) -> None:
     assert "V5 frena: Uno a " in p.texto
     assert "frenaría" not in p.texto
     assert p.plugin.configs[-1].escribir == (Rango("ThrottleAndBrake", -0.75, 0.0),)
-    # Una orden solo cuando cambia de muesca, y nunca tracción ni emergencia.
+    # Una orden solo cuando cambia de posición, y nunca tracción ni emergencia.
     puestas = [o.mandos["ThrottleAndBrake"] for o in p.plugin.ordenes]
-    assert set(puestas) <= {0.0, -0.25, -0.5, -0.75}
+    assert all(-0.75 <= x <= -0.25 for x in puestas)  # tampoco suelta para volver a frenar
     assert len(puestas) < 12
     assert p.plugin.palanca is not None
     assert p.plugin.palanca < 0  # parado, el freno se queda puesto (A2)

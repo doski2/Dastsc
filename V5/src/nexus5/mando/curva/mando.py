@@ -1,7 +1,8 @@
 """Mando por curva: deceleración → muesca (arquitectura.md § 7.1).
 
 1. Lo que tiene que poner el freno es lo pedido menos lo que ya frenan el rodar y la cuesta.
-2. Se elige la muesca más suave que llega. Para subir se deja pasar un poco, y para bajar hace falta
+2. Se elige la muesca más suave que llega, o la posición intermedia si la palanca se queda en ella
+   (`paso_fino` en el tren). Para subir se deja pasar un poco, y para bajar hace falta
    que la de abajo sobre: así la palanca no baila cuando lo pedido cae entre dos muescas.
 3. Cuánto frena de verdad cada muesca se corrige con lo medido, cuando el freno ya ha hecho todo su
    efecto. Lo aprendido vale para las frenadas siguientes.
@@ -25,6 +26,10 @@ SUBIR = 1.15
 BAJAR = 1.0
 """Se baja si la de abajo, por esto, ya basta."""
 EMPEZAR = 1.02
+SUBIR_FINO, BAJAR_FINO, EMPEZAR_FINO = 1.05, 1.0, 0.85
+"""Lo mismo cuando la palanca se queda entre muescas. Se pide algo más de lo justo: entre muescas
+enteras la reserva sale sola, y sin ella un freno algo más flojo de lo medido no llega a un rojo
+cuesta abajo (batería, sesión 34)."""
 ENTRE_CAMBIOS_S = 2.0
 """Tiempo mínimo entre dos cambios, salvo para apurar o soltar."""
 ORDEN_S = 0.15
@@ -45,11 +50,14 @@ class PerfilCurva:
     sentido: int
     bandas_ms: tuple[float, ...]
     muescas: tuple[tuple[float, tuple[float, ...]], ...]
-    """(posición, m/s² en cada banda), de menos a más freno y sin la de soltar."""
+    """(posición, m/s² en cada banda), de menos a más freno y sin la de soltar. Puede llevar
+    posiciones entre dos muescas, si la palanca se queda en ellas."""
     apretar_ms3: float
     soltar_ms3: float
     a_confort_max_ms2: float
     """Se planifica con la muesca más fuerte que no pasa de aquí."""
+    enteras: frozenset[float] | None = None
+    """Las muescas de verdad, para planificar solo con ellas (0007, A5); `None`, todas."""
 
     def frena(self, i: int, v_ms: float) -> float:
         """Lo que frena la muesca `i` a esa velocidad; −1 es suelto."""
@@ -119,7 +127,11 @@ class MandoCurva:
 
     def _confort(self, v_ms: float) -> int:
         p = self.perfil
-        valen = [i for i in range(len(p.muescas)) if p.frena(i, v_ms) <= p.a_confort_max_ms2]
+        valen = [
+            i
+            for i, (x, _) in enumerate(p.muescas)
+            if (p.enteras is None or x in p.enteras) and p.frena(i, v_ms) <= p.a_confort_max_ms2
+        ]
         return max(valen, default=0)
 
     def capacidad(self, mundo: EstadoMundo, memoria: MemoriaCurva) -> Capacidad:
@@ -186,9 +198,11 @@ class MandoCurva:
             return tope
 
         ahora = m.muesca if m.muesca is not None else puesta
+        fino = p.enteras is not None and len(p.muescas) > len(p.enteras)
         if ahora < 0:
-            return la_que_llega(EMPEZAR)
-        sube, baja = la_que_llega(SUBIR), la_que_llega(BAJAR)
+            return la_que_llega(EMPEZAR_FINO if fino else EMPEZAR)
+        sube = la_que_llega(SUBIR_FINO if fino else SUBIR)
+        baja = la_que_llega(BAJAR_FINO if fino else BAJAR)
         i = sube if sube > ahora else min(baja, ahora)
         reciente = mundo.t_s - m.cambio_s < ENTRE_CAMBIOS_S
         return ahora if reciente and not (apura and i > ahora) else i

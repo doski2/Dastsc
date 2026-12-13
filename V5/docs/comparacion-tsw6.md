@@ -49,7 +49,7 @@ Solo se empieza a frenar cuando la cifra llega a **0,45 m/s²**, una frenada có
 | --- | --- | --- | --- |
 | **Palanca** | Casi continua: cualquier punto de 0,27 a 0,63 | Muescas: B1, B2 y B3 | Cada tren es como es |
 | **Cuánto frena** | De 0,33 a 0,91 m/s² | B1 0,39 · B2 0,76 · B3 1,03–1,13 m/s² | Medido en cada juego |
-| **De deceleración a palanca** | Curva al revés; entre muescas, la de más freno | Curva al revés y muesca | La 323 sí se queda entre muescas (2026-12-13): V5 aún no lo usa |
+| **De deceleración a palanca** | Curva al revés; entre muescas, la de más freno | Curva al revés y muesca | La 323 se queda entre muescas (2026-12-13): V5 lo usa, de 0,05 en 0,05 |
 | **Corrección** | Compara lo pedido con lo medido y ajusta | Igual, sin cambiar de muesca por poco | En V5, un cambio de muesca se nota |
 | **Respuesta del freno** | Fija: 1,45 s suelto, 0,9 s frenando | La dice el freno en cada momento | El Acela tiene que recargar aire |
 | **Frenos con memoria** | No los tiene | Familia `tuberia` (Acela) | El freno de aire recuerda lo gastado |

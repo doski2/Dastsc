@@ -68,7 +68,7 @@
 | Órdenes | Eco en **52–79 ms** (3 de 3, con `cada:5`). Los números son float32: el `seq` tiene que ser < 2²⁴ y ahora es el último aplicado más uno (J24). Las órdenes viejas del fichero se rechazan por sesión al recargar, como se diseñó. |
 | ¿Carga el juego cualquier `.lua`? | Sin probar (modo `aparte`). |
 | ¿Hace falta `SetRailDriverConnected`? | Sin aclarar: en todas las pruebas buenas estaba conectado (la captura lo hace al arrancar, como V4). Probar con `captura --sin-raildriver`. |
-| Prueba de muescas (punto 4) | Pendiente: mandar un valor entre muescas con el tren parado. |
+| Prueba de muescas (punto 4) | La 323 se queda donde se le pide y el cilindro la sigue, de −0,25 a −0,75 (J48). Falta por debajo de −0,25: `humo --entre`. |
 
 ## NexusLab mudo con la P42DC (2026-12-12, prueba 3)
 

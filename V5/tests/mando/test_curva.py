@@ -7,6 +7,7 @@ from dataclasses import replace
 import pytest
 
 from nexus5.mando.curva.mando import MandoCurva, MemoriaCurva, PerfilCurva
+from nexus5.montaje import afinar
 from nexus5.nucleo.medidas import Medidas
 from nexus5.nucleo.mundo import EstadoMundo, Situacion
 from nexus5.nucleo.tipos import Decision, Modo
@@ -119,3 +120,35 @@ def test_el_retardo_depende_de_por_donde_va_el_freno() -> None:
 def test_la_curva_puede_cambiar_con_la_velocidad() -> None:
     p = replace(P, bandas_ms=(5.0, 15.0), muescas=((-0.25, (0.6, 0.4)),))
     assert [p.frena(0, v) for v in (0, 10, 30)] == [0.6, pytest.approx(0.5), 0.4]
+
+
+# ---------------------------------------------------------------- entre muescas
+
+FINO = replace(
+    P, muescas=tuple(afinar(P.muescas, 0.05)), enteras=frozenset(x for x, _ in P.muescas)
+)
+MANDO_FINO = MandoCurva(FINO)
+
+
+def test_afinar_pone_posiciones_en_proporcion() -> None:
+    assert [x for x, _ in FINO.muescas][:3] == [-0.25, -0.3, -0.35]
+    assert FINO.muescas[-1] == (-0.75, (1.2,))
+    assert dict(FINO.muescas)[-0.35][0] == pytest.approx(0.56)
+    # Con un paso más grande que las muescas no hay nada que añadir.
+    assert afinar(P.muescas, 0.5) == list(P.muescas)
+
+
+def test_entre_muescas_pide_lo_justo_y_algo_mas() -> None:
+    posicion, m = MANDO_FINO.mandar(pide(0.45), mundo(), MemoriaCurva())
+    assert posicion == -0.35  # 0,56: con reserva para un freno más flojo de lo medido
+    # Solo afloja cuando la de abajo basta.
+    tarde = mundo(-0.35, t=200.0)
+    assert MANDO_FINO.mandar(pide(0.5), tarde, m)[0] == -0.35
+    assert MANDO_FINO.mandar(pide(0.40), tarde, m)[0] == -0.25
+
+
+def test_se_planifica_con_las_muescas_de_verdad() -> None:
+    cap = MANDO_FINO.capacidad(mundo(), MemoriaCurva())
+    assert (cap.a_confort_ms2, cap.a_max_ms2) == (0.8, 1.2)  # 0007, A5
+    assert cap.a_minima_ms2 == pytest.approx(0.4)
+    assert MANDO_FINO.mandar(pide(0.95), mundo(), MemoriaCurva())[0] == -0.5

@@ -112,6 +112,10 @@
                 "null"
               ]
             },
+            "paso_fino": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
             "emergencia": {
               "type": [
                 "number",

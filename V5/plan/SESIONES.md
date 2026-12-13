@@ -19,8 +19,10 @@ Paso 2, el **informe de sesión**, hecho (sesión 31): `python -m nexus5.herrami
 
 **Paso 3, mandar el freno: probado en el juego (sesión 33).** V5 paró solo en tres andenes, a 3,4 · 4,7 · 5,8 m (objetivo, 5).
 
-**Lo siguiente, sin juego:** usar la palanca entre muescas (la 323 lo admite) para no soltar y volver a frenar en los últimos metros.
-Después, en el juego: más paradas, y una desde la segunda cabina (J46).
+**Últimos metros pulidos (sesión 34), sin ver en el juego:** V5 usa la palanca entre muescas y ya no suelta para volver a frenar.
+
+**Lo siguiente, en el juego:** parado en un andén, `humo class323 --entre`, que ahora prueba también −0,20, −0,15 y −0,10 y dice
+el aire del cilindro; después, más paradas con `--mandar` y una desde la segunda cabina (J46).
 
 **Aplazado por el usuario: F11.** No le llega a V5 con el juego delante (J49). Para quitarle el freno, mover la palanca, que
 funciona, o parar el programa.
@@ -44,6 +46,19 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-13 (34) — Los últimos metros, sin soltar y volver a frenar (sin juego)
+
+- **V5 usa la palanca entre muescas** en la 323, de 0,05 en 0,05 (`paso_fino` en `ajustes.json`; sin él, solo muescas). Frena
+  con una posición suave desde el principio y la va bajando. Planifica igual que antes, con B2 (0007, A5).
+- **Solo de −0,25 en adelante,** que es lo medido (J48). Más abajo solo suavizaría los últimos 2 mph y, si ahí el juego no frenase
+  en proporción, la parada se iría hasta 6,5 m. Con lo elegido, en el peor caso, 3,1 m, y ningún rojo pasado.
+- **Pide algo más de lo justo** (`SUBIR_FINO`, `EMPEZAR_FINO`): sin esa reserva, un freno flojo cuesta abajo se pasaba un rojo.
+- **Las 8 paradas de las dos sesiones, recalculadas:** ninguna suelta en el tramo final; antes, las 8. Cuesta abajo sigue
+  frenando y soltando para mantener el límite.
+- **Wylde Green mide casi lo que el tren** (la 323 doble): ahí V5 lo centra y el objetivo es 2,4 m, no 5.
+- **`humo --entre`** prueba además posiciones por debajo de la primera muesca. Si el tren se mueve, vuelve al freno de servicio.
+- **Comprobado:** 347 tests y la batería (632 casos): 460 de 460 paradas a ±2 m y 0,76 m/s² como mucho. Falta en el juego.
 
 ## 2026-12-13 (33) — V5 lleva el freno en el juego por primera vez
 

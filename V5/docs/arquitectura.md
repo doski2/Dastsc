@@ -205,7 +205,8 @@ class FamiliaMando(Protocol):
 ### 7.1 `curva` (la 323)
 
 1. La deceleración que debe dar el freno es la pedida más lo que empuja la pendiente.
-2. La curva de `fisica.json` al revés da la posición, y se elige una muesca válida.
+2. La curva de `fisica.json` al revés da la posición, y se elige una muesca válida. Si la palanca se queda entre muescas
+   (`paso_fino` en el tren), también las de en medio, de la primera muesca en adelante. Planificar, solo con muescas enteras.
 3. Mide cuánto frena de verdad cada muesca, cuando el freno ya está quieto, y corrige la curva. Vale para las frenadas
    siguientes.
 4. **No cambia de muesca por poco:** hay un tiempo mínimo entre cambios. Cada cambio es una orden, y solo una (A.3).

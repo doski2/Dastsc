@@ -118,6 +118,8 @@ error de datos.
 }
 ```
 
+`paso_fino`, opcional, dice que la palanca se queda entre muescas y cada cuánto pedirla. Sin él, V5 solo usa las muescas.
+
 `ajustes.json` (esquema `nexus5-ajustes/1`) solo puede tocar claves de `tren.json`, `campos.json` y
 `muescas.json`, y cada ajuste lleva de dónde sale. El del Acela, con lo medido en R-07:
 

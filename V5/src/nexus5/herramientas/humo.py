@@ -8,7 +8,7 @@
 Con `--mover` pone una muesca de freno distinta de la que haya y pide la emergencia (el plugin tiene
 que negarse). Con `--entre` pide valores entre dos muescas y dice dónde se queda la palanca (R-02).
 Los dos **acaban con el freno de servicio puesto**: nunca sueltan el freno ni dan tracción, y con el
-tren en marcha no mandan nada.
+tren en marcha no mandan nada, salvo volver a ese freno si el tren se mueve durante la prueba.
 
 Los ciclos quedan en `datos/humo/<fecha>.jsonl`.
 """
@@ -35,8 +35,10 @@ PARADO_MS = 0.05
 TOLERANCIA = 0.005
 HUECO_S = 0.5
 CADUCA_S = 1.0
-REPOSO_S = 1.5
-"""De mover la palanca a mirar dónde se ha quedado."""
+REPOSO_S = 4.0
+"""De mover la palanca a mirar dónde se ha quedado y cuánto aire hay."""
+FLOJO = (0.8, 0.6, 0.4)
+"""Partes de la primera muesca que se prueban: con menos apenas frena."""
 
 
 class Fallo(Exception):
@@ -52,6 +54,7 @@ class TrenDePrueba:
     emergencia: float | None
     muescas: tuple[float, ...]
     """Muescas que frenan sin ser emergencia, de menos a más freno."""
+    cilindro: str | None = None
 
 
 def tren_de_prueba(p: PaqueteTren) -> TrenDePrueba:
@@ -73,6 +76,7 @@ def tren_de_prueba(p: PaqueteTren) -> TrenDePrueba:
                 key=lambda m: abs(m - suelto),
             )
         ),
+        cilindro=p.campos.get("cilindro_pa", {}).get("mando"),
     )
 
 
@@ -172,8 +176,8 @@ class Humo:
             raise Fallo(f"el tren tiene que estar parado (va a {v} m/s): no se manda nada")
         return c
 
-    def _ordenar(self, valor: float) -> tuple[Lectura, float]:
-        c = self._parado()
+    def _ordenar(self, valor: float, en_marcha: bool = False) -> tuple[Lectura, float]:
+        c = self.esperar("Tren", lambda c: True, 5.0) if en_marcha else self._parado()
         self._seq += 1
         orden = OrdenTexto(
             c.sesion, self.gen, self._seq, c.simt + CADUCA_S, {self.tren.freno: valor}
@@ -220,18 +224,31 @@ class Humo:
         self.decir("  El tren queda con el freno de servicio puesto: suéltalo tú.")
 
     def entre(self) -> None:
-        """Dónde se queda la palanca si se le pide un valor entre dos muescas (R-02)."""
-        puntos = (self.tren.suelto, *self.tren.muescas)
-        # La primera mitad soltaría casi todo el freno: con el tren parado no hace falta saberla.
-        for a, b in pairwise(puntos[1:]):
-            medio = (a + b) / 2
-            c, _ = self._ordenar(medio)
+        """Dónde se queda la palanca si se le pide un valor entre dos muescas, y cuánto aire hay en
+        el cilindro (R-02). Si con poco freno el tren se mueve, se vuelve al de servicio."""
+        t = self.tren
+        if not t.muescas:
+            raise Fallo("el tren no tiene muescas de freno conocidas")
+        puntos = [x for a, b in pairwise(t.muescas) for x in (a, (a + b) / 2)] + [t.muescas[-1]]
+        flojos = [round(t.suelto + (t.muescas[0] - t.suelto) * parte, 4) for parte in FLOJO]
+        for valor in (*reversed(puntos), *flojos):
+            c, _ = self._ordenar(valor)
             if c.eco.seq != self._seq:
-                raise Fallo(f"orden de poner {medio}: rechazada por «{c.eco.motivo}»")
+                raise Fallo(f"orden de poner {valor}: rechazada por «{c.eco.motivo}»")
             fin = c.simt + REPOSO_S
-            c = self.esperar("Palanca", lambda c, fin=fin: c.simt >= fin, 10.0)
-            quedo = c.mandos.get(self.tren.freno)
-            self.decir(f"✔ Entre {a} y {b}: pedido {medio}, la palanca se queda en {quedo}")
+
+            def reposado(c: Lectura, fin: float = fin) -> bool:
+                return c.simt >= fin or abs(c.datos.get("v") or 0.0) > PARADO_MS
+
+            c = self.esperar("Palanca", reposado, 15.0)
+            if c.simt < fin:
+                self._ordenar(t.servicio, en_marcha=True)
+                raise Fallo(f"con {valor} el tren se mueve: puesto el freno de servicio")
+            aire = c.mandos.get(t.cilindro) if t.cilindro else None
+            self.decir(
+                f"✔ Pedido {valor}: la palanca se queda en {c.mandos.get(t.freno)}"
+                + (f"; cilindro, {aire:.2f}" if aire is not None else "")
+            )
         self.poner(self.tren.servicio)
         self.decir("  El tren queda con el freno de servicio puesto: suéltalo tú.")
 

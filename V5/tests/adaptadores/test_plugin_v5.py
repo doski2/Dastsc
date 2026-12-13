@@ -470,8 +470,30 @@ def test_humo_entre_muescas_dice_donde_se_queda(partida: Partida) -> None:
     humo.configurar()
     humo.entre()
     pedidos = [valor for _, valor in partida.juego.escritos]
-    assert pedidos == [-0.375, -0.625, -0.75]
-    assert any("pedido -0.375, la palanca se queda en -0.375" in d for d in dicho), dicho
+    assert pedidos == [-0.75, -0.625, -0.5, -0.375, -0.25, -0.2, -0.15, -0.1, -0.75]
+    assert any("Pedido -0.15: la palanca se queda en -0.15; cilindro" in d for d in dicho), dicho
+
+
+def test_humo_vuelve_a_frenar_si_el_tren_se_mueve(partida: Partida) -> None:
+    humo, _ = _humo(partida)
+    humo.configurar()
+
+    def decir(texto: str) -> None:
+        if "Pedido -0.2:" in texto:
+            # Con el siguiente, más flojo, el tren echa a rodar en cuanto se ha movido la palanca.
+            dormir = humo.dormir
+
+            def rueda(s: float) -> None:
+                if partida.juego.mandos["ThrottleAndBrake"] == -0.15:
+                    partida.juego.respuestas["GetSpeed"] = 0.3
+                dormir(s)
+
+            humo.dormir = rueda
+
+    humo.decir = decir
+    with pytest.raises(Fallo, match=r"con -0\.15 el tren se mueve"):
+        humo.entre()
+    assert partida.juego.mandos["ThrottleAndBrake"] == -0.75
 
 
 def test_humo_no_manda_nada_en_marcha(partida: Partida) -> None:

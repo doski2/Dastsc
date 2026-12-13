@@ -7,6 +7,7 @@ piezas = montar(cargado, situador_via(cargado, red, etapas))
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from itertools import pairwise
 from typing import Any
 
 from nexus5.config.capas import ConfigResuelta
@@ -27,6 +28,21 @@ from nexus5.via.itinerario import Etapa
 from nexus5.via.red import Red
 
 
+def afinar(
+    muescas: Sequence[tuple[float, tuple[float, ...]]], paso: float
+) -> list[tuple[float, tuple[float, ...]]]:
+    """Posiciones cada `paso` entre las muescas, con el freno en proporción. Antes de la primera
+    no: no se ha medido que ahí el freno siga a la palanca (J48)."""
+    salida = list(muescas[:1])
+    for (x0, a0), (x1, a1) in pairwise(muescas):
+        trozos = max(1, round(abs(x1 - x0) / paso))
+        for i in range(1, trozos):
+            decels = tuple(a + (b - a) * i / trozos for a, b in zip(a0, a1, strict=True))
+            salida.append((round(x0 + (x1 - x0) * i / trozos, 4), decels))
+        salida.append((x1, a1))
+    return salida
+
+
 def _curva(c: ConfigResuelta) -> MandoCurva:
     sentido, suelto = (
         int(c.numero("tren.mandos.freno.sentido")),
@@ -34,13 +50,18 @@ def _curva(c: ConfigResuelta) -> MandoCurva:
     )
     factor = c.numero("fisica.factor_freno")
     tabla: Mapping[str, Any] = c.valor("fisica.curva.muescas")
-    muescas = [(float(x), tuple(float(a) * factor for a in decels)) for x, decels in tabla.items()]
+    muescas = sorted(
+        ((float(x), tuple(float(a) * factor for a in decels)) for x, decels in tabla.items()),
+        key=lambda m: m[0] * sentido,
+    )
+    paso = c.valor("tren.mandos.freno").get("paso_fino")
     return MandoCurva(
         PerfilCurva(
             suelto=suelto,
             sentido=sentido,
             bandas_ms=tuple(float(b) for b in c.valor("fisica.curva.bandas_ms")),
-            muescas=tuple(sorted(muescas, key=lambda m: m[0] * sentido)),
+            muescas=tuple(muescas if paso is None else afinar(muescas, paso)),
+            enteras=frozenset(x for x, _ in muescas),
             apretar_ms3=c.numero("fisica.respuesta.apretar_ms3"),
             soltar_ms3=c.numero("fisica.respuesta.soltar_ms3"),
             a_confort_max_ms2=c.numero("frenado.decel_max_ms2"),
