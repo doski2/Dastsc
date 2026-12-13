@@ -19,8 +19,10 @@ from nexus5.agente.__main__ import correr
 from nexus5.agente.bucle import Agente, Entorno
 from nexus5.agente.parar import Parar, Peticion, codigo_tecla, flanco
 from nexus5.agente.preparar import Viaje, en_el_momento, en_otro_hilo
+from nexus5.agente.unico import YaHayOtro, unico
 from nexus5.config.carga import cargar
 from nexus5.nucleo.lectura import CartelLeido, Eco, Lectura
+from nexus5.panel.estado import EstadoPanel
 from nexus5.simulador.tren import Fisica, Tren, avanzar
 from nexus5.via.geometria import Anden, Segmento, Tramo, TrozoDeAnden
 from nexus5.via.itinerario import Etapa
@@ -589,3 +591,68 @@ def test_la_tecla_cuenta_una_vez_por_pulsacion(tmp_path: Path) -> None:
     viejo = tmp_path / "PARAR"
     viejo.write_text("", encoding="utf-8")
     assert Parar(viejo, pulsada=lambda: False)() is None  # uno de otro día no para nada
+
+
+# ---------------------------------------------------------------- el panel
+
+
+def test_el_panel_cuenta_la_parada(tmp_path: Path) -> None:
+    panel = EstadoPanel()
+    p = mandando(tmp_path, panel=panel)
+    assert panel.foto()["quien"] == "manda"
+    hasta_que_frene(p)
+    p.vueltas(900)
+    foto = panel.foto()
+    assert foto["sesion"]["servicio"] == "2G10"
+    assert foto["ahora"]["modo"] == "parado"
+    (parada,) = foto["paradas"]
+    assert (parada["nombre"], parada["bien"], parada["quien"]) == ("Uno", True, "manda")
+    assert foto["frenada"]["titulo"] == "Uno"
+
+
+def test_si_el_panel_falla_v5_sigue(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def roto(*_: Any) -> None:
+        raise ZeroDivisionError("ay")
+
+    panel = EstadoPanel()
+    p = mandando(tmp_path, panel=panel)
+    hasta_que_frene(p)
+    monkeypatch.setattr(panel, "ciclo", roto)
+    p.vueltas(900)
+    assert p.texto.count("El panel ha fallado") == 1
+    assert p.plugin.v == 0.0
+    assert 1170 - (p.plugin.s + 12.0) == pytest.approx(5.0, abs=2)
+
+
+def test_no_puede_haber_dos_v5(tmp_path: Path) -> None:
+    candado = tmp_path / "datos" / "agente.lock"
+    with unico(candado), pytest.raises(YaHayOtro), unico(candado):
+        pass
+    with unico(candado):  # al acabar, queda libre
+        pass
+
+
+def test_si_otro_programa_configura_el_plugin_v5_lo_recupera(tmp_path: Path) -> None:
+    p = mandando(tmp_path)
+    p.vueltas(50)
+    suya = p.plugin.configs[-1]
+    p.plugin.configurar(replace(suya, gen=suya.gen + 3, escribir=()))
+    hasta_que_frene(p)
+    p.vueltas(900)
+    assert p.texto.count("otro programa ha cambiado el plugin") == 1
+    ultima = p.plugin.configs[-1]
+    assert (ultima.escribir, ultima.paradas) == (suya.escribir, suya.paradas)
+    assert p.plugin.v == 0.0
+    assert 1170 - (p.plugin.s + 12.0) == pytest.approx(5.0, abs=2)
+
+
+def test_tambien_lo_recupera_a_media_frenada(tmp_path: Path) -> None:
+    p = mandando(tmp_path)
+    hasta_que_frene(p)
+    p.vueltas(5)
+    suya = p.plugin.configs[-1]
+    p.plugin.configurar(replace(suya, gen=suya.gen + 1, escribir=()))
+    p.vueltas(900)
+    assert "no responde" not in p.texto
+    assert p.plugin.v == 0.0
+    assert 1170 - (p.plugin.s + 12.0) == pytest.approx(5.0, abs=2)

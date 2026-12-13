@@ -270,7 +270,12 @@ proceso nexus5
 - **En modo «solo mirar»** la configuración no lleva ningún `escribir`: aunque V5 se equivocara, el plugin rechazaría la
   orden. Como lo que pide no llega al tren, en cada ciclo olvida su orden (`paso.sin_mandar`).
 
-Hecho (2026-12-13): `agente/`, mirando (probado en el juego) y mandando con `--mandar` (tres paradas en el juego). Faltan el panel y comparar con la DLL si el plugin calla.
+Hecho (2026-12-13): `agente/`, mirando (probado en el juego) y mandando con `--mandar` (tres paradas en el juego). Falta comparar con la DLL si el plugin calla.
+
+- **Un solo V5 a la vez** (`agente/unico.py`). Dos configurarían el mismo plugin y cada uno le quitaría el permiso al otro.
+  Si otro programa lo configura, V5 vuelve a poner lo suyo, hasta cinco veces por sesión.
+- **El panel** (`panel/`) va en un hilo del mismo proceso, en `127.0.0.1:8767`. Recibe cada traza y no devuelve nada. Si
+  falla, se apaga y V5 sigue.
 
 ## 10. Pruebas y salida de la fase
 

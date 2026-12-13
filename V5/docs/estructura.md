@@ -61,7 +61,7 @@ V5/
     adaptadores/ficheros/     lo que guardó V4 y logs de sesión de V5             hoy
     simulador/                tren simulado y batería de pruebas                  hoy
     agente/                   el proceso en vivo; de momento, solo mira           hoy
-    panel/                    página local, solo de lectura                       F4
+    panel/                    página local, solo de lectura                       hoy
     situador.py               dónde está el tren y a qué distancia está la parada   hoy
     montaje.py                une núcleo, políticas y familia de mando            hoy
     herramientas/             generar un tren, informes, límites                  hoy

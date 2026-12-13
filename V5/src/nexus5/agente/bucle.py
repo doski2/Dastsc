@@ -23,7 +23,7 @@ import contextlib
 import math
 import time
 import traceback
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import Future
 from dataclasses import dataclass, field, replace
 from datetime import datetime
@@ -45,6 +45,7 @@ from nexus5.nucleo.envio import EstadoEnvio
 from nexus5.nucleo.lectura import Lectura
 from nexus5.nucleo.paso import Memoria, Piezas, Traza, paso, retomar, sin_mandar
 from nexus5.nucleo.tipos import Modo, Orden
+from nexus5.panel.estado import Palanca
 from nexus5.situador import SinSituar
 from nexus5.via.itinerario import Etapa
 
@@ -55,6 +56,8 @@ ESPERA_CICLOS = 2000
 """Sin saber el tren después de tantos ciclos, la carpeta se llama «desconocido»."""
 
 ANDANDO_MS = 0.5
+MAX_OTRAS = 5
+"""Si otro programa insiste más, no se pelea con él."""
 MIN_CICLOS = 50
 """Unos 3 s. Al cambiar de cabina el juego pasa un instante por otros vehículos: no se guardan."""
 
@@ -99,6 +102,19 @@ class Entorno:
     """Lo que pide el usuario sobre la palanca; se mira en cada vuelta."""
     pitar: Callable[[], None] = lambda: None
     """Para lo que hay que saber sin mirar la consola."""
+    panel: Pantalla | None = None
+
+
+class Pantalla(Protocol):
+    """El panel: solo mira. Si falla, se apaga y V5 sigue."""
+
+    def sesion(self, datos: Mapping[str, Any], palanca: Palanca | None, nueva: bool) -> None: ...
+
+    def quien(self, quien: str) -> None: ...
+
+    def evento(self, t_s: float, tipo: str, texto: str, datos: Mapping[str, Any]) -> None: ...
+
+    def ciclo(self, z: Traza, a_inicio_ms2: float) -> None: ...
 
 
 Apunte = tuple[str, dict[str, Any], float]
@@ -134,6 +150,8 @@ class Sesion:
     """La última enviada."""
     resuelta: int = 0
     """Última generación aceptada, o rechazada sin remedio."""
+    otras_configs: int = 0
+    """Veces que otro programa ha configurado el plugin."""
     mirado: float = 0.0
     """`simt` de la última vez que se miró el saludo."""
     # Apuntar
@@ -174,6 +192,8 @@ class Agente:
         """Se pierde para siempre con el fichero `PARAR` o con un fallo."""
         self.en_pausa = False
         """La tecla: V5 no manda hasta que se vuelva a pulsar."""
+        self.panel = entorno.panel
+        self._al_panel(lambda _: None)
 
     @property
     def manda(self) -> bool:
@@ -207,6 +227,9 @@ class Agente:
             for evento in s.narrador.contar(traza):
                 self._evento(s, evento)
             self._alarma(s, traza)
+            assert s.piezas is not None
+            a_inicio = s.piezas.perfil_arbitro.a_inicio_ms2
+            self._al_panel(lambda p: p.ciclo(traza, a_inicio))
             if (segundo := int(traza.t_s)) != s.apuntado:
                 s.apuntado = segundo
                 self._apuntar(s, "conduccion", datos["v5"])
@@ -237,6 +260,7 @@ class Agente:
         saludo = self.e.fuente.saludo()
         if saludo is not None and saludo.sesion == lectura.sesion:
             s.resuelta = saludo.config
+        self._presentar(s, nueva=True)
         self._contar(s, "inicio", f"sesión nueva, vehículo {lectura.rv}")
         return s
 
@@ -350,6 +374,7 @@ class Agente:
             return
         nombre = s.cargado.tren.tren["nombre"]
         self._contar(s, "tren", f"tren: {nombre}, {longitud:.0f} m", tren=id_tren)
+        self._presentar(s)
         for aviso in s.cargado.avisos:
             self._contar(s, "aviso", aviso)
         if falta := s.cargado.tren.falta_para_mandar(FAMILIAS):
@@ -411,6 +436,7 @@ class Agente:
         n = sum(not e.parada.paso for e in viaje.etapas)
         texto = f"servicio: {viaje.nombre}, {n} paradas"
         self._contar(s, "escenario", texto, carpeta=viaje.escenario.name)
+        self._presentar(s)
         for nombre in viaje.sin_marcador():
             texto = f"{nombre}: la ruta no dice dónde está el andén; la parada es tuya"
             self._contar(s, "aviso", texto)
@@ -437,6 +463,9 @@ class Agente:
     def _confirmar_config(self, s: Sesion, lectura: Lectura) -> None:
         """Si el plugin la rechaza porque le falta un mando, se le quita y se manda otra vez."""
         c = s.config
+        if c is not None and lectura.gen > c.gen and s.otras_configs < MAX_OTRAS:
+            self._recuperar(s, lectura.gen, c)
+            return
         if c is None or s.resuelta >= c.gen:
             return
         if lectura.gen == c.gen:
@@ -456,6 +485,48 @@ class Agente:
         s.resuelta = c.gen
         self._contar(s, "fallo", f"el plugin rechaza la configuración: {motivo}")
 
+    def _recuperar(self, s: Sesion, gen: int, c: Config) -> None:
+        """Otro programa ha configurado el plugin: se vuelve a poner lo de V5. Sin esto, el plugin
+        rechaza las órdenes y V5 acaba dejando de mandar (2026-12-13)."""
+        s.otras_configs += 1
+        s.resuelta = gen
+        s.config = replace(c, gen=gen)
+        self._contar(s, "aviso", "otro programa ha cambiado el plugin: V5 vuelve a configurarlo")
+        self._configurar(s, c.leer, c.servicio, c.paradas)
+        if s.memoria is not None and s.piezas is not None and s.memoria.envio.perdida:
+            s.memoria = retomar(s.memoria, s.piezas)
+
+    # ------------------------------------------------------------ el panel
+
+    def _al_panel(self, que: Callable[[Pantalla], None]) -> None:
+        if self.panel is None:
+            return
+        try:
+            self.panel.quien(self._quien())
+            que(self.panel)
+        except Exception as e:
+            self.panel = None
+            self.e.decir(f"          El panel ha fallado y se apaga; V5 sigue: {e!r}")
+
+    def _quien(self) -> str:
+        if not self.e.manda:
+            return "mira"
+        if not self.permiso:
+            return "no_manda"
+        return "pausa" if self.en_pausa else "manda"
+
+    def _presentar(self, s: Sesion, nueva: bool = False) -> None:
+        datos: dict[str, Any] = {}
+        palanca: Palanca | None = None
+        if s.cargado is not None:
+            datos["tren"] = s.cargado.tren.tren["nombre"]
+            freno = s.cargado.tren.freno
+            if freno is not None and None not in (freno["suelto"], freno["servicio_maximo"]):
+                palanca = Palanca(freno["suelto"], freno["servicio_maximo"])
+        if s.viaje is not None:
+            datos["servicio"] = s.viaje.nombre
+        self._al_panel(lambda p: p.sesion(datos, palanca, nueva))
+
     # ------------------------------------------------------------ apuntar
 
     def _contar(self, s: Sesion, tipo: str, texto: str, **datos: Any) -> None:
@@ -464,6 +535,7 @@ class Agente:
     def _evento(self, s: Sesion, evento: Evento) -> None:
         self._apuntar(s, "conduccion", evento.a_json())
         self.e.decir(f"{evento.t_s:8.1f}  {evento.texto}")
+        self._al_panel(lambda p: p.evento(evento.t_s, evento.tipo, evento.texto, evento.datos))
 
     def _apuntar(self, s: Sesion, donde: str, datos: dict[str, Any]) -> None:
         s.pendientes.append((donde, datos, s.t_s))

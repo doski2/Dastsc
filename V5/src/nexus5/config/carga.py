@@ -54,6 +54,17 @@ def buscar_ruta(carpeta_del_juego: str, raiz: Path = RAIZ) -> tuple[Path, Json] 
     return halladas[0] if halladas else None
 
 
+def preferencia(clave: str, raiz: Path = RAIZ) -> float:
+    """Un número que no depende del tren: el de `usuario.toml` o el de por defecto."""
+    claves = leer_json(RAIZ / "esquemas" / "claves.json", "claves")["claves"]
+    aportes = [Aporte(Capa.DEFECTO, None, DEFECTO)]
+    f = raiz / "config" / "usuario.toml"
+    if f.exists():
+        datos = {k: v for k, v in leer_toml(f, "usuario").items() if k != "esquema"}
+        aportes.append(Aporte(Capa.USUARIO, str(f), datos))
+    return resolver(aportes, claves).numero(clave)
+
+
 def cargar(
     tren: str,
     ruta: str | None = None,

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus V5</title>
+<!-- Todo en una pantalla y solo de lectura: pide /estado cinco veces por segundo. El lienzo mide 1280×800 y se escala
+     entero a la ventana. Estilo del panel de TSW6 V3. -->
+<style>
+:root {
+  color-scheme: dark;
+  --fondo: #111110; --caja: #1a1a19; --hueco: #262624; --borde: #2e2e2b;
+  --texto: #f0efec; --texto2: #c3c2b7; --tenue: #96958c;
+  --azul: #5a9ff0; --naranja: #e8743b; --verde: #2fb888; --malva: #9085e9; --rojo: #ee6f6f; --ambar: #e0a840;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fondo); color: var(--texto);
+  font: 15px/1.35 system-ui, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+#pantalla { position: absolute; width: 1280px; height: 800px; transform-origin: 0 0; padding: 12px; display: grid; gap: 10px;
+  grid-template-columns: 290px 1fr 330px; grid-template-rows: 28px 190px 118px minmax(0, 1fr); }
+.caja { background: var(--caja); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 14px; overflow: hidden; position: relative; }
+h2 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--texto2); }
+.k { color: var(--tenue); font-size: 13px; }
+.oculto { display: none !important; }
+
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 0 4px; white-space: nowrap; }
+header b { font-size: 16px; }
+#servicio { color: var(--texto2); overflow: hidden; text-overflow: ellipsis; }
+.chip { border: 1px solid currentColor; border-radius: 99px; padding: 1px 12px; font-size: 13px; font-weight: 600; color: var(--tenue); }
+.chip.manda { color: var(--naranja); } .chip.ok { color: var(--verde); } .chip.mal { color: var(--rojo); } .chip.ojo { color: var(--ambar); }
+#conexion { margin-left: auto; }
+
+#vel { grid-row: 2 / 4; display: flex; flex-direction: column; justify-content: space-between; }
+#v { font-size: 104px; font-weight: 600; line-height: 1; letter-spacing: -.03em; }
+#v.cerca { color: var(--ambar); } #v.pasa { color: var(--rojo); }
+.lim { display: flex; align-items: center; gap: 14px; }
+.cartel { width: 64px; height: 72px; border-radius: 6px; background: var(--texto); color: #111; display: grid; place-items: center; font-size: 30px; font-weight: 800; }
+
+#frase { display: flex; flex-direction: column; justify-content: center; }
+#que { font-size: 36px; font-weight: 600; line-height: 1.12; text-wrap: balance; }
+#que.frena { color: var(--naranja); } #que.libre { color: var(--azul); } #que.ojo { color: var(--ambar); } #que.mal { color: var(--rojo); }
+#frase:has(.aviso) { justify-content: flex-start; padding-top: 22px; }
+#por { font-size: 17px; color: var(--texto2); margin-top: 8px; }
+#avisos { position: absolute; left: 10px; right: 10px; bottom: 10px; display: grid; gap: 6px; }
+.aviso { padding: 8px 14px; border-radius: 8px; font-size: 19px; font-weight: 600; border: 1px solid var(--ambar);
+  background: color-mix(in srgb, var(--ambar) 26%, var(--caja)); }
+.aviso.mal { border-color: var(--rojo); background: color-mix(in srgb, var(--rojo) 30%, var(--caja)); }
+
+.barra { position: relative; height: 26px; border-radius: 6px; background: var(--hueco); margin: 10px 0 4px; }
+#pl { position: absolute; inset: 0 auto 0 0; background: var(--malva); border-radius: 6px; transition: width .2s linear; }
+#pl.emergencia { background: var(--rojo); }
+#pv { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--naranja); transition: left .2s linear; }
+.barra i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--borde); }
+.fila { display: flex; justify-content: space-between; gap: 10px; }
+.cifras { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.cifras > div { white-space: nowrap; }
+.cifras b { display: block; font-size: 26px; font-weight: 600; }
+
+#viene { grid-column: 2 / 4; }
+#via { position: relative; height: 78px; margin: 0 70px 0 10px; }
+.riel { position: absolute; left: 0; right: 0; top: 36px; height: 4px; border-radius: 2px; background: var(--borde); }
+.zona { position: absolute; top: 33px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--naranja) 45%, transparent); }
+.tren { position: absolute; left: -8px; top: 28px; width: 18px; height: 20px; border-radius: 4px; background: var(--azul); }
+.marca { position: absolute; transform: translateX(-50%); text-align: center; white-space: nowrap; font-size: 13px; }
+.marca::after { content: ""; position: absolute; left: 50%; width: 2px; height: 14px; background: currentColor; }
+.marca.sube { top: 0; } .marca.sube::after { top: 22px; }
+.marca.baja { top: 56px; } .marca.baja::after { top: -16px; }
+.marca.junto { transform: none; } .marca.junto::after { left: 0; }
+.marca.anden { color: var(--verde); } .marca.rojo { color: var(--rojo); } .marca.empieza { color: var(--naranja); }
+
+#grafica { grid-column: 1 / 3; display: flex; flex-direction: column; }
+#g { flex: 1; min-height: 0; }
+svg { display: block; width: 100%; height: 100%; }
+svg text { fill: var(--tenue); font-size: 12px; }
+.leyenda { display: flex; gap: 18px; font-size: 13px; color: var(--texto2); }
+.leyenda i { display: inline-block; width: 18px; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+
+#hoy { display: flex; flex-direction: column; min-height: 0; }
+#paradas { margin-bottom: 8px; }
+#paradas div { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+#paradas span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#paradas b.bien { color: var(--verde); } #paradas b.lejos { color: var(--ambar); }
+#eventos { flex: 1; overflow-y: auto; min-height: 0; font-size: 13px; color: var(--texto2); border-top: 1px solid var(--borde); padding-top: 6px; }
+#eventos div { padding: 2px 0; }
+#eventos em { font-style: normal; color: var(--tenue); margin-right: 8px; }
+</style>
+</head>
+<body>
+<div id="pantalla">
+  <header>
+    <b>Nexus V5</b><span class="chip" id="quien">—</span><span id="servicio"></span><span class="chip" id="conexion">conectando…</span>
+  </header>
+
+  <section class="caja" id="vel">
+    <div><h2>Velocidad</h2><div id="v">—</div><div class="k">mph</div></div>
+    <div class="lim"><div class="cartel" id="lim">—</div><div><div class="k">límite</div><div id="pend" class="k"></div></div></div>
+  </section>
+
+  <section class="caja" id="frase">
+    <div id="que">Esperando al juego</div><div id="por">Carga un escenario y entra en cabina.</div>
+    <div id="avisos" aria-live="assertive"></div>
+  </section>
+
+  <section class="caja">
+    <h2>Palanca de freno</h2>
+    <div class="barra"><div id="pl" style="width:0"></div><div id="pv" class="oculto"></div></div>
+    <div class="fila k"><span>suelta</span><span>servicio máximo</span></div>
+    <div class="cifras">
+      <div><span class="k">está en</span><b id="pn">—</b></div>
+      <div><span class="k">V5 pide</span><b id="vn">—</b></div>
+      <div><span class="k">frena, m/s²</span><b id="dn">—</b></div>
+    </div>
+  </section>
+
+  <section class="caja" id="viene"><h2>Los próximos 2 km</h2><div id="via"></div></section>
+
+  <section class="caja" id="grafica">
+    <div class="fila"><h2 id="gt">Frenada</h2><div class="leyenda oculto" id="ley">
+      <span><i style="color:var(--azul)"></i>el tren</span><span><i style="color:var(--naranja);border-top-style:dashed"></i>lo previsto al empezar</span></div></div>
+    <div id="g"><p class="k">Aquí sale la velocidad frente a los metros que faltan en cuanto V5 frene para un cartel, un rojo o un andén.</p></div>
+  </section>
+
+  <section class="caja" id="hoy">
+    <h2>Paradas de esta sesión</h2><div id="paradas"></div>
+    <div id="eventos"></div>
+  </section>
+</div>
+<script>
+"use strict";
+const VIA_M = 2000, $ = (id) => document.getElementById(id);
+const hay = (x) => typeof x === "number";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const f = (x, dec = 0) => (hay(x) ? x.toFixed(dec).replace(".", ",").replace("-", "−") : "—");
+const metros = (m) => (!hay(m) ? "—" : m >= 1000 ? f(m / 1000, 1) + " km" : f(m, m < 10 ? 1 : 0) + " m");
+const antes = new Map();
+function texto(id, t) { if (antes.get(id) !== t) { antes.set(id, t); $(id).textContent = t; } }
+function html(id, h) { if (antes.get(id) !== h) { antes.set(id, h); $(id).innerHTML = h; } }
+
+function ajustar() {
+  const s = Math.min(innerWidth / 1280, innerHeight / 800), p = $("pantalla").style;
+  p.transform = `scale(${s})`; p.left = (innerWidth - 1280 * s) / 2 + "px"; p.top = (innerHeight - 800 * s) / 2 + "px";
+}
+addEventListener("resize", ajustar); ajustar();
+
+const QUIEN = { manda: ["V5 lleva el freno", "manda"], mira: ["solo mira", "ojo"], pausa: ["V5 en pausa: frenas tú", "ojo"], no_manda: ["V5 no manda: frenas tú", "mal"] };
+
+/* Qué hace V5, en grande. Sin mando, se dice qué haría. */
+function frase(e, a) {
+  const o = a.objetivo, p = a.parada, manda = e.quien === "manda", por = (t) => (t ? t[0].toUpperCase() + t.slice(1) : "");
+  if (a.envio === "perdida") return ["La palanca no responde: frena tú", "Cierra V5 y vuelve a abrirlo.", "mal"];
+  const frena = manda ? "Frena" : "Frenaría";
+  switch (a.modo) {
+    case "libre": {
+      if (a.palanca_parte > 1.02) return ["Emergencia puesta", "V5 no la toca: suéltala tú.", "ojo"];
+      if (a.motivo.includes("ya frena el jugador")) return ["Frenas tú, y basta", por(a.motivo), "libre"];
+      if (hay(a.empieza_m) && a.empieza_m < 5000) return ["Conduces tú", `${manda ? "Empezará" : "Empezaría"} a frenar en ${metros(a.empieza_m)}: ${o.motivo}`, "libre"];
+      return ["Conduces tú", a.v_mph > 0.1 ? "Nada que frenar por ahora." : "Parado. El freno lo sueltas tú.", "libre"];
+    }
+    case "frenar": case "apurar": {
+      const t = a.modo === "apurar" ? "Frena más fuerte" : frena;
+      if (o?.politica === "anden") return [`${t} para ${p?.nombre ?? "el andén"}`, `Faltan ${metros(p?.m)} para el final del andén`, "frena"];
+      if (o?.politica === "senal") return [`${t} ante un rojo`, `A ${metros(a.rojo_m)}`, "frena"];
+      if (o?.politica === "cartel") return [`${t} hasta ${f(o.mph)} mph`, `Cartel a ${metros(o.m)}`, "frena"];
+      return [`${t} para no pasar de ${f(a.limite_mph)} mph`, por(a.motivo), "frena"];
+    }
+    case "no_llega": return ["¡No llega! Frena tú", por(a.motivo), "mal"];
+    case "parado": return ["Parado", "V5 sujeta el tren. Para salir, suelta tú el freno.", "frena"];
+    case "ceder": return a.frena_el_tren.length
+      ? ["Frena el propio tren", "Contesta al AWS o al hombre muerto y pon la palanca a 0.", "ojo"]
+      : ["Has tomado la palanca", "Esta frenada es tuya. V5 vuelve al acabarla.", "ojo"];
+    default: return ["Faltan datos: frena tú", por(a.motivo), "mal"];
+  }
+}
+
+function via(a) {
+  const pct = (m) => Math.min(m, VIA_M) / VIA_M * 100;
+  const marca = (m, que, clase) => !hay(m) || m < 0 || m > VIA_M ? "" : `<div class="marca ${clase}${m < 160 ? " junto" : ""}" style="left:${pct(m)}%">${esc(que)} · ${metros(m)}</div>`;
+  let h = '<div class="riel"></div>';
+  const o = a.objetivo, frena = ["frenar", "apurar", "no_llega"].includes(a.modo);
+  if (o && hay(o.m) && (frena || hay(a.empieza_m))) {
+    const de = frena ? 0 : a.empieza_m;
+    if (de < VIA_M && o.m > de) h += `<div class="zona" style="left:${pct(de)}%;width:${pct(o.m) - pct(de)}%"></div>`;
+  }
+  h += '<div class="tren"></div>';
+  let libre = -Infinity;  // dos carteles juntos se pisarían: solo el primero
+  for (const c of a.carteles) if (c.m - libre > 190) { h += marca(c.m, `${f(c.mph)} mph`, "sube"); libre = c.m; }
+  const p = a.parada, baja = [];
+  if (hay(a.rojo_m)) baja.push([a.rojo_m, "rojo", "baja rojo"]);  // por orden de importancia: si se pisan, queda el primero
+  if (p && !p.de_paso) baja.push([p.m, p.nombre, "baja anden"]);
+  if (!frena && hay(a.empieza_m)) baja.push([a.empieza_m, "empieza a frenar", "baja empieza"]);
+  const puestas = [];
+  for (const [m, que, clase] of baja)
+    if (hay(m) && puestas.every((x) => Math.abs(x - m) > 330)) { h += marca(m, que, clase); puestas.push(m); }
+  if (p && !p.de_paso && p.m > VIA_M) h += `<div class="marca baja anden" style="left:100%;transform:translateX(-85%)">${esc(p.nombre)} · ${metros(p.m)} →</div>`;
+  html("via", h);
+}
+
+function grafica(fr) {
+  if (!fr || fr.puntos.length < 2) return;
+  $("ley").classList.remove("oculto");
+  texto("gt", (fr.activa ? "Frenada: " : "Última frenada: ") + fr.titulo);
+  const W = 900, H = 330, izq = 44, abajo = 30, arriba = 12, todos = [...fr.puntos, ...fr.plan];
+  const xMax = Math.max(50, ...fr.puntos.map((p) => p[0])), yMax = Math.max(10, ...todos.map((p) => p[1])) * 1.05;
+  const x = (m) => izq + (1 - m / xMax) * (W - izq - 14), y = (v) => arriba + (1 - v / yMax) * (H - arriba - abajo);
+  const linea = (ps) => ps.filter((p) => p[0] >= 0 && p[0] <= xMax).map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join("");
+  const paso = (max, n) => { const b = 10 ** Math.floor(Math.log10(max / n)); return [1, 2, 5, 10].map((k) => k * b).find((k) => max / k <= n); };
+  let h = "";
+  for (let v = 0, p = paso(yMax, 5); v <= yMax; v += p) h += `<line x1="${izq}" x2="${W - 14}" y1="${y(v)}" y2="${y(v)}" stroke="var(--hueco)"/><text x="${izq - 8}" y="${y(v) + 4}" text-anchor="end">${f(v)}</text>`;
+  for (let m = 0, p = paso(xMax, 7); m <= xMax; m += p) h += `<text x="${x(m)}" y="${H - 8}" text-anchor="middle">${f(m)} m</text>`;
+  h += `<text x="${izq - 8}" y="${arriba - 1}" text-anchor="end">mph</text>`;
+  h += `<line x1="${x(fr.margen_m)}" x2="${x(fr.margen_m)}" y1="${arriba}" y2="${H - abajo}" stroke="var(--verde)" stroke-width="2"/>`;
+  h += `<path d="${linea(fr.plan)}" fill="none" stroke="var(--naranja)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  h += `<path d="${linea(fr.puntos)}" fill="none" stroke="var(--azul)" stroke-width="3" stroke-linejoin="round"/>`;
+  const u = fr.puntos[fr.puntos.length - 1];
+  h += `<circle cx="${x(Math.max(0, u[0]))}" cy="${y(u[1])}" r="5" fill="var(--azul)"/>`;
+  html("g", `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Velocidad frente a los metros que faltan">${h}</svg>`);
+}
+
+function pintar(e) {
+  const a = e.ahora, vieja = !hay(e.edad_s) || e.edad_s > 2;
+  const [qt, qc] = QUIEN[e.quien] ?? ["—", ""];
+  texto("quien", qt); $("quien").className = "chip " + qc;
+  texto("servicio", [e.sesion.tren, e.sesion.servicio].filter(Boolean).join(" · "));
+  texto("conexion", !a ? "sin datos del juego" : vieja ? `sin datos desde hace ${f(e.edad_s)} s` : "en directo");
+  $("conexion").className = "chip " + (!a || vieja ? "ojo" : "ok");
+  html("paradas", e.paradas.length ? e.paradas.slice(0, 6).map((p) =>
+    `<div><span>${esc(p.nombre)}${p.quien === "manda" ? "" : " (tú)"}</span><b class="${p.bien ? "bien" : "lejos"}">${f(p.quedo_m, 1)} m</b></div>`).join("")
+    : '<p class="k">Todavía ninguna. Saldrá a cuántos metros del final del andén queda el tren.</p>');
+  html("eventos", e.eventos.map((x) => `<div><em>${f(Math.floor(x.t / 60))}:${String(Math.floor(x.t % 60)).padStart(2, "0")}</em>${esc(x.texto)}</div>`).join(""));
+  grafica(e.frenada);
+  if (!a) { texto("que", "Esperando al juego"); $("que").className = ""; texto("por", "Carga un escenario y entra en cabina."); html("avisos", ""); return; }
+  if (vieja) { texto("que", "Juego en pausa o cerrado"); $("que").className = ""; texto("por", "V5 sigue en cuanto lleguen datos."); html("avisos", ""); return; }
+
+  texto("v", f(a.v_mph, a.v_mph >= 0.1 && a.v_mph < 10 ? 1 : 0));
+  const mas = a.v_mph - a.limite_mph;
+  $("v").className = hay(a.limite_mph) && hay(a.v_mph) ? (mas > 1 ? "pasa" : mas > -2 ? "cerca" : "") : "";
+  texto("lim", f(a.limite_mph));
+  texto("pend", !hay(a.pendiente) || Math.abs(a.pendiente) < 0.1 ? "llano" : `${a.pendiente > 0 ? "sube" : "baja"} ${f(Math.abs(a.pendiente), 1)} %`);
+
+  const [que, por, clase] = frase(e, a);
+  texto("que", que); texto("por", por); $("que").className = clase;
+  const actuar = a.avisos.filter((t) => /^(AWS|hombre muerto)/.test(t));
+  html("avisos", actuar.slice(0, 2).map((t) => `<div class="aviso mal">${esc(t)}</div>`).join(""));
+
+  const parte = a.palanca_parte;
+  $("pl").style.width = Math.max(0, Math.min(1, parte ?? 0)) * 100 + "%";
+  $("pl").className = parte > 1.02 ? "emergencia" : "";
+  $("pv").classList.toggle("oculto", !hay(a.v5_parte));
+  if (hay(a.v5_parte)) $("pv").style.left = a.v5_parte * 100 + "%";
+  texto("pn", parte > 1.02 ? "emergencia" : parte < -0.02 ? "tracción" : f(a.palanca, 2));
+  texto("vn", hay(a.v5) ? f(a.v5, 2) : "—");
+  texto("dn", f(Math.max(0, a.decel ?? 0), 2));
+  via(a);
+}
+
+async function leer() {
+  try { pintar(await (await fetch("/estado", { cache: "no-store" })).json()); }
+  catch { texto("conexion", "V5 está cerrado"); $("conexion").className = "chip mal"; texto("que", "V5 está cerrado"); $("que").className = "mal";
+    texto("por", "Ábrelo con Iniciar_Nexus_V5.bat. El freno es tuyo."); html("avisos", ""); }
+  setTimeout(leer, 200);
+}
+leer();
+</script>
+</body>
+</html>

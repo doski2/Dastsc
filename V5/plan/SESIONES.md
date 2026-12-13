@@ -10,7 +10,7 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 
 **Cómo está todo:**
 - **V5 está puesto en el juego** desde el final de la sesión 34. Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`, y las
-  sesiones de V5 hasta `20261213T014453_class323`.
+  sesiones de V5 hasta `20261213T030537_class323`.
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
 **Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)): paso 1, «solo mirando», **probado en el juego** (sesión 30).
@@ -23,8 +23,15 @@ Paso 2, el **informe de sesión**, hecho (sesión 31): `python -m nexus5.herrami
 
 **Paso 4, ceder la palanca: hecho sin juego (sesión 35).**
 
-**Lo siguiente, sin juego:** paso 6, el panel en vivo. El paso 5, medir y ajustar, va saliendo de los informes: ya dicen cuánto
-frena cada posición.
+**Paso 6, el panel en vivo: hecho (sesión 36).** Se abre solo con `Iniciar_Nexus_V5.bat`.
+
+**Lo siguiente:**
+1. Copiar a `Z:` y pasar el informe de las sesiones nuevas de `datos/sesiones/` (posteriores a `20261213T030537_class323`).
+2. Con ellas, el paso 5 (medir y ajustar) y el 7 (las 10 sesiones de salida). **Todavía no hay ninguna parada en el juego con la
+   palanca entre muescas.**
+3. Preguntar al usuario qué le parece el panel: lo ha tenido delante 6 minutos.
+
+**Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
 
 **Mientras el usuario juega, con los logs** (decisión suya, 2026-12-13): arranca `Iniciar_Nexus_V5.bat`, conduce y después se pasa el
 informe. Queda por ver ahí: que no suelta en los últimos metros, cuánto frenan −0,30 a −0,45, una parada desde la segunda
@@ -52,6 +59,20 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-13 (36) — Fase 4, paso 6: el panel en vivo
+
+- **`panel/`**, adaptado del de TSW6 V3: una pantalla, solo de lectura. Dice en grande qué hace V5 y qué te toca a ti; además,
+  velocidad y límite, palanca, los próximos 2 km, la frenada frente a lo previsto, las paradas y los eventos.
+- Visto con el tren simulado y, un momento, con datos del juego. Falta usarlo en un viaje entero.
+- **Fallo encontrado en el juego: dos V5 a la vez.** Dos veces lancé otro V5, solo mirando, mientras el usuario jugaba con el
+  suyo. Configuró el plugin sin permiso para escribir, el plugin rechazó las órdenes del primero y este dejó de mandar (sesión
+  `20261213T025716_class323` y la siguiente). Ahora no deja arrancar un segundo y, si otro programa cambia la configuración, V5
+  la recupera en un momento, también a media frenada.
+- **Viaje de prueba del usuario** (`20261213T030537_class323`, 5O03, 7,5 km, sin paradas): primeras frenadas de V5 **para carteles**
+  en el juego, 45 mph pasado a 43,5 y 30 pasado a 29,8 (simulador: 43,5 y 30,0), con la palanca en −0,30. Nunca se pasó del
+  límite en más de 1 mph. −0,25 frenó 0,38 m/s², lo mismo que en `fisica.json`. El aviso del hombre muerto funciona.
+- **Comprobado:** 372 tests y 11 contratos entre capas.
 
 ## 2026-12-13 (35) — Fase 4, paso 4: V5 cede la palanca y vuelve (sin juego)
 
