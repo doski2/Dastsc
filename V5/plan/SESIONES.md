@@ -10,7 +10,7 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 
 **Cómo está todo:**
 - **V5 está puesto en el juego** desde el final de la sesión 34. Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`, y las
-  sesiones de V5 hasta `20261213T030537_class323`.
+  sesiones de V5 hasta `20261213T161609_class323` (sesión 38).
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
 **Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)): paso 1, «solo mirando», **probado en el juego** (sesión 30).
@@ -27,8 +27,7 @@ En dos todavía soltaba y volvía a frenar; **arreglado sin juego** en la sesió
 **Paso 6, el panel en vivo: hecho (sesión 36).** Se abre solo con `Iniciar_Nexus_V5.bat`.
 
 **Lo siguiente:**
-1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261213T030537_class323`; no se copiaron en la sesión
-   38 porque el juego seguía abierto) y pasar el informe a las que vengan.
+1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261213T161609_class323`) y pasarles el informe.
 2. Ver en el juego la frenada final de la sesión 38: el informe dice si «soltó el freno a menos de 60 m».
 3. El paso 5 (medir y ajustar) y el 7 (las 10 sesiones de salida): `20261213T161609_class323` es la primera buena.
 4. **F11 choca con el panel:** en el navegador es pantalla completa, y V5 la lee en todo Windows: en la sesión 38 el usuario la
