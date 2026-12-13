@@ -1,7 +1,14 @@
-"""V5 mirando: lee cada ciclo, decide y apunta qué habría hecho. **No manda nada** (Fase 4, paso 1).
+"""El proceso en vivo: lee cada ciclo, decide y lo apunta. Solo mueve el freno si se le pide.
 
-La garantía no es solo de este programa: la configuración que recibe el plugin no lleva ningún mando
-en `escribir`, así que rechazaría cualquier orden (contrato § 5).
+**Mirando** (lo normal) no puede mover nada, y no solo porque este programa no quiera: la
+configuración que recibe el plugin no lleva ningún mando en `escribir`, así que rechazaría cualquier
+orden (contrato § 5).
+
+**Mandando** (`Entorno.manda`), el plugin acepta la palanca de freno de suelto a servicio máximo:
+nunca la emergencia ni la tracción. V5 deja de mandar, y la palanca se queda donde está:
+
+- con la tecla, y otra pulsación se la devuelve;
+- con el fichero `PARAR`, o si V5 falla: ya no vuelve a mandar, y se quita el permiso al plugin.
 
 Cada sesión del plugin (un escenario, una cabina) empieza de cero:
 
@@ -12,6 +19,7 @@ Cada sesión del plugin (un escenario, una cabina) empieza de cero:
 
 from __future__ import annotations
 
+import contextlib
 import math
 import time
 import traceback
@@ -23,17 +31,20 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from nexus5.adaptadores.ficheros.sesion import Registro
-from nexus5.adaptadores.juego.contrato import CONTRATO, Config, Saludo
+from nexus5.adaptadores.juego.contrato import CONTRATO, Config, OrdenTexto, Rango, Saludo
 from nexus5.adaptadores.juego.reconocer import Huella, SinEscenario
 from nexus5.agente.narrador import Evento, Narrador, redondo, resumen
+from nexus5.agente.parar import Peticion
 from nexus5.agente.preparar import Viaje
 from nexus5.config.capas import ConfigResuelta
 from nexus5.config.carga import Cargado, cargar
 from nexus5.config.errores import ErrorDeConfig
 from nexus5.config.tren import reconocer
 from nexus5.montaje import FAMILIAS, montar, situador_via
+from nexus5.nucleo.envio import EstadoEnvio
 from nexus5.nucleo.lectura import Lectura
-from nexus5.nucleo.paso import Memoria, Piezas, Traza, paso, sin_mandar
+from nexus5.nucleo.paso import Memoria, Piezas, Traza, paso, retomar, sin_mandar
+from nexus5.nucleo.tipos import Modo, Orden
 from nexus5.situador import SinSituar
 from nexus5.via.itinerario import Etapa
 
@@ -58,6 +69,8 @@ class Fuente(Protocol):
 
     def configurar(self, config: Config) -> None: ...
 
+    def ordenar(self, orden: OrdenTexto) -> None: ...
+
 
 class Lanzador(Protocol):
     def __call__[T](self, trabajo: Callable[[], T], /) -> Future[T]: ...
@@ -79,6 +92,12 @@ class Entorno:
     """El id del tren, si lo ha dicho el usuario."""
     con_huella: bool = True
     """`False` si el usuario ha dicho el escenario: no hay que esperar a saber la hora."""
+    manda: bool = False
+    """V5 mueve el freno. Solo si el usuario lo ha pedido al arrancar."""
+    parar: Callable[[], Peticion | None] = lambda: None
+    """Lo que pide el usuario sobre la palanca; se mira en cada vuelta."""
+    pitar: Callable[[], None] = lambda: None
+    """Para lo que hay que saber sin mirar la consola."""
 
 
 Apunte = tuple[str, dict[str, Any], float]
@@ -106,6 +125,9 @@ class Sesion:
     piezas: Piezas | None = None
     memoria: Memoria | None = None
     fallo: bool = False
+    frena: bool = False
+    """En el último ciclo la palanca la llevaba V5."""
+    alarma: bool = False
     # El plugin
     config: Config | None = None
     """La última enviada."""
@@ -147,11 +169,21 @@ class Agente:
     def __init__(self, entorno: Entorno) -> None:
         self.e = entorno
         self.s: Sesion | None = None
+        self.permiso = entorno.manda
+        """Se pierde para siempre con el fichero `PARAR` o con un fallo."""
+        self.en_pausa = False
+        """La tecla: V5 no manda hasta que se vuelva a pulsar."""
+
+    @property
+    def manda(self) -> bool:
+        return self.permiso and not self.en_pausa
 
     # ------------------------------------------------------------ un ciclo
 
     def vuelta(self) -> bool:
-        """Atiende el ciclo nuevo, si lo hay."""
+        """Atiende lo que pida el usuario y el ciclo nuevo, si lo hay."""
+        if (peticion := self.e.parar()) is not None:
+            self._pedido(peticion)
         lectura = self.e.fuente.ciclo()
         if lectura is None:
             return False
@@ -166,8 +198,14 @@ class Agente:
         datos: dict[str, Any] = {"linea": self.e.fuente.crudo}
         if traza is not None:
             datos["v5"] = resumen(traza)
+            if self.permiso:
+                datos["manda"], datos["envio"] = self.manda, traza.envio.value
+                if self.manda and traza.orden is not None:
+                    datos["orden"] = [traza.orden.seq, *map(list, traza.orden.mandos)]
+            s.narrador.manda = self.manda
             for evento in s.narrador.contar(traza):
                 self._evento(s, evento)
+            self._alarma(s, traza)
             if (segundo := int(traza.t_s)) != s.apuntado:
                 s.apuntado = segundo
                 self._apuntar(s, "conduccion", datos["v5"])
@@ -181,6 +219,8 @@ class Agente:
         if s is None:
             return
         self._contar(s, "fin", f"fin de la sesión: {s.ciclos} ciclos")
+        if self.permiso and s.frena:
+            self.e.decir("          ¡Ojo! V5 estaba frenando: la palanca se queda donde está.")
         if s.ciclos >= MIN_CICLOS:
             self._abrir_registro(s).cerrar()
 
@@ -204,14 +244,88 @@ class Agente:
         if s.piezas is None or s.memoria is None or s.fallo or lectura.gen == 0:
             return None
         try:
-            memoria, _, traza = paso(s.memoria, lectura, s.piezas)
+            memoria, orden, traza = paso(s.memoria, lectura, s.piezas)
+            if orden is not None and self.manda:
+                self._ordenar(s, lectura, orden)
         except Exception as e:
             s.fallo = True
             texto = f"V5 ha fallado y deja de decidir; sigue grabando: {e!r}"
             self._contar(s, "fallo", texto, detalle=traceback.format_exc())
+            self._sin_permiso()
             return None
-        s.memoria = sin_mandar(memoria)
+        s.memoria = memoria if self.manda else sin_mandar(memoria)
+        s.frena = self.manda and traza.posicion is not None
         return traza
+
+    # ------------------------------------------------------------ la palanca
+
+    def _ordenar(self, s: Sesion, lectura: Lectura, orden: Orden) -> None:
+        """Con la configuración que el plugin tiene ahora: si está cambiando, la rechaza y el núcleo
+        la repite."""
+        texto = OrdenTexto(s.id, lectura.gen, orden.seq, orden.caduca_s, dict(orden.mandos))
+        # Si el plugin tiene el fichero abierto demasiado rato, Windows no deja escribir. El núcleo
+        # ve que la orden no llega y la repite.
+        with contextlib.suppress(OSError):
+            self.e.fuente.ordenar(texto)
+
+    def _pedido(self, peticion: Peticion) -> None:
+        if not self.permiso:
+            return
+        if not peticion.alterna:
+            self._avisar("para", f"V5 ya no manda ({peticion.motivo}). La palanca es tuya.")
+            self._sin_permiso()
+            return
+        self.en_pausa = not self.en_pausa
+        if self.en_pausa:
+            self._avisar("pausa", f"V5 suelta la palanca ({peticion.motivo}): es tuya.")
+            return
+        if self.s is not None and self.s.memoria is not None and self.s.piezas is not None:
+            self.s.memoria = retomar(self.s.memoria, self.s.piezas)
+        self._avisar("vuelve", f"V5 vuelve a mandar ({peticion.motivo}).")
+
+    def _avisar(self, tipo: str, texto: str) -> None:
+        self.e.pitar()
+        if self.s is None:
+            self.e.decir(f"          {texto}")
+        else:
+            self._contar(self.s, tipo, texto)
+
+    def _sin_permiso(self) -> None:
+        """Para siempre. También se le quita al plugin, por si acaso."""
+        if not self.permiso:
+            return
+        self.permiso = False
+        self.e.pitar()
+        s = self.s
+        if s is None:
+            return
+        self._contar(s, "sin_mando", "¡V5 no manda! El freno se queda como está: llévalo tú.")
+        s.frena = False
+        if s.config is not None:
+            c = s.config
+            self._configurar(s, c.leer, c.servicio, c.paradas)
+
+    def _alarma(self, s: Sesion, traza: Traza) -> None:
+        """Pita una vez cuando V5 manda y no puede con la frenada, o la palanca no le responde."""
+        mal = self.manda and (
+            traza.decision.modo is Modo.NO_LLEGA or traza.envio is EstadoEnvio.PERDIDA
+        )
+        if mal and not s.alarma:
+            self.e.pitar()
+        s.alarma = mal
+
+    def _rangos(self) -> tuple[Rango, ...]:
+        """Lo que el plugin deja mover: el freno hasta el servicio máximo y, si va en otra palanca,
+        la tracción solo a 0 (C3)."""
+        s = self.s
+        if not self.permiso or s is None or s.piezas is None or s.cargado is None:
+            return ()
+        freno = s.cargado.tren.freno
+        assert freno is not None  # `piezas` solo existe si se sabe frenar
+        rangos = [Rango(freno["control"], *sorted((freno["suelto"], freno["servicio_maximo"])))]
+        if (traccion := s.piezas.perfil_envio.traccion) is not None:
+            rangos.append(Rango(traccion[0], traccion[1], traccion[1]))
+        return tuple(rangos)
 
     # ------------------------------------------------------------ qué tren es
 
@@ -309,9 +423,10 @@ class Agente:
     def _configurar(
         self, s: Sesion, leer: Sequence[str], servicio: str = "", paradas: tuple[str, ...] = ()
     ) -> None:
-        """Nunca con `escribir`: en este paso V5 no puede mover nada."""
+        """Sin permiso para mandar no lleva `escribir`: el plugin rechazaría cualquier orden."""
         gen = (s.resuelta if s.config is None else s.config.gen) + 1
-        s.config = Config(s.id, gen, tuple(leer), (), servicio, paradas)
+        rangos = tuple(r for r in self._rangos() if r.mando in leer)
+        s.config = Config(s.id, gen, tuple(leer), rangos, servicio, paradas)
         self.e.fuente.configurar(s.config)
 
     def _confirmar_config(self, s: Sesion, lectura: Lectura) -> None:
@@ -375,7 +490,7 @@ class Agente:
             return
         datos: dict[str, Any] = {
             "esquema": "nexus5-sesion/1",
-            "modo": "mirar",
+            "modo": "mandar" if self.e.manda else "mirar",
             "contrato": CONTRATO,
             "sesion": s.id,
             "empezada": s.empezada.isoformat(timespec="seconds"),

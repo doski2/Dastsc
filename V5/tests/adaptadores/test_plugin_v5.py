@@ -465,6 +465,15 @@ def test_humo_mueve_el_freno_y_acaba_frenado(partida: Partida) -> None:
     assert any("10.0 ciclos por segundo" in d for d in dicho), dicho
 
 
+def test_humo_entre_muescas_dice_donde_se_queda(partida: Partida) -> None:
+    humo, dicho = _humo(partida)
+    humo.configurar()
+    humo.entre()
+    pedidos = [valor for _, valor in partida.juego.escritos]
+    assert pedidos == [-0.375, -0.625, -0.75]
+    assert any("pedido -0.375, la palanca se queda en -0.375" in d for d in dicho), dicho
+
+
 def test_humo_no_manda_nada_en_marcha(partida: Partida) -> None:
     humo, _ = _humo(partida)
     humo.configurar()
@@ -497,6 +506,32 @@ def test_humo_dice_si_no_hay_plugin(partida: Partida) -> None:
 
 
 # ---------------------------------------------------------------- el agente mirando
+
+
+def test_el_agente_mandando_mueve_la_palanca(partida: Partida, tmp_path: Path) -> None:
+    def sin_escenario(_: Huella) -> Viaje:
+        raise SinEscenario("de mentira")
+
+    partida.juego.mandos |= {"ThrottleAndBrake": 0.0, "TrainBrakeControl": 0.0}
+    agente = Agente(
+        Entorno(
+            fuente=partida.enlace,
+            loco=lambda: ("DTG", "CrossCity", "[CC] Class 323 DMS(A)"),
+            viaje=sin_escenario,
+            lanzar=en_el_momento,
+            sesiones=tmp_path / "sesiones",
+            decir=lambda _: None,
+            manda=True,
+        )
+    )
+    partida.juego.carteles = [(2, 4.5, 60.0)]
+    for _ in range(250):
+        partida.juego.simt += 0.1
+        partida.ciclos()
+        assert agente.vuelta()
+    # No llega al cartel: servicio máximo, una sola vez, y nunca la emergencia.
+    assert partida.juego.escritos == [("ThrottleAndBrake", -0.75)]
+    agente.cerrar()
 
 
 def test_el_agente_mirando_no_puede_mover_la_palanca(partida: Partida, tmp_path: Path) -> None:

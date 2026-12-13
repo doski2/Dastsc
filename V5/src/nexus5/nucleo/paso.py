@@ -94,6 +94,13 @@ def sin_mandar(memoria: Memoria) -> Memoria:
     return replace(memoria, envio=MemoriaEnvio(), cesion=MemoriaCesion())
 
 
+def retomar(memoria: Memoria, piezas: Piezas) -> Memoria:
+    """V5 vuelve a mandar tras un rato sin hacerlo: sabe dónde está y cómo va el tren, pero la
+    palanca no es suya hasta que la mueva."""
+    nueva = Memoria.al_empezar(piezas)
+    return replace(nueva, situador=memoria.situador, mundo=memoria.mundo)
+
+
 def paso(memoria: Memoria, lectura: Lectura, piezas: Piezas) -> tuple[Memoria, Orden | None, Traza]:
     medidas = normalizar(lectura, piezas.campos)
     situacion, m_situador = piezas.situador.situar(medidas, lectura, memoria.situador)

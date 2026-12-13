@@ -1,17 +1,23 @@
-"""V5 en vivo, solo mirando: tú conduces y V5 apunta qué habría hecho.
+"""V5 en vivo: solo mirando, o llevando el freno.
 
-    python -m nexus5.agente                          # reconoce el tren y el escenario
+    python -m nexus5.agente                          # mira: apunta qué habría hecho, y no toca nada
+    python -m nexus5.agente --mandar                 # lleva el freno; la tracción es tuya
     python -m nexus5.agente --escenario <carpeta>    # si no acierta con el escenario
 
 Hace falta el plugin de V5 puesto **antes** de cargar el escenario (`lab_instalar.ps1 -Modo v5`).
 Se puede arrancar antes o después de entrar en cabina. Se para con Ctrl+C. Los logs quedan en
 `datos/sesiones/`.
+
+Con `--mandar`, **F11** le quita la palanca a V5 y otra F11 se la devuelve. El fichero `datos/PARAR`
+y Ctrl+C también lo paran, sin vuelta. Se pare como se pare, la palanca se queda donde está. Si
+mueves tú el freno mientras frena V5, esa frenada es tuya.
 """
 
 from __future__ import annotations
 
 import argparse
 import contextlib
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -20,6 +26,7 @@ from nexus5.adaptadores.juego import rutas
 from nexus5.adaptadores.juego.contrato import VersionDistinta
 from nexus5.adaptadores.juego.enlace import Enlace
 from nexus5.agente.bucle import Agente, Entorno
+from nexus5.agente.parar import FICHERO, TECLA, Parar, codigo_tecla
 from nexus5.agente.preparar import Locomotora, en_otro_hilo, por_carpeta, por_huella
 
 ESPERA_S = 0.01
@@ -28,6 +35,14 @@ CALLADO_S = 15.0
 
 def decir(texto: str) -> None:
     print(texto, flush=True)
+
+
+def pitar() -> None:
+    """El aviso de Windows; suena sin parar el programa."""
+    if sys.platform == "win32":
+        import winsound
+
+        winsound.MessageBeep(winsound.MB_ICONEXCLAMATION)
 
 
 def correr(
@@ -57,7 +72,14 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     p.add_argument("--tren", help="carpeta de trenes/; sin ella, lo reconoce")
     p.add_argument("--escenario", type=Path, help="carpeta del escenario; sin ella, lo reconoce")
+    p.add_argument("--mandar", action="store_true", help="V5 mueve el freno")
+    p.add_argument("--tecla", default=TECLA, help="con --mandar, la que le quita la palanca")
     args = p.parse_args(argv)
+    try:
+        codigo_tecla(args.tecla)
+    except ValueError as e:
+        p.error(str(e))
+    parar = Parar(rutas.datos() / FICHERO, args.tecla) if args.mandar else None
     agente = Agente(
         Entorno(
             fuente=Enlace(rutas.plugins()),
@@ -68,9 +90,17 @@ def main(argv: list[str] | None = None) -> int:
             decir=decir,
             tren=args.tren,
             con_huella=args.escenario is None,
+            manda=args.mandar,
+            parar=parar or (lambda: None),
+            pitar=pitar,
         )
     )
-    decir("V5 mirando: conduces tú y V5 no toca nada. Ctrl+C para acabar.")
+    if parar is None:
+        decir("V5 mirando: conduces tú y V5 no toca nada. Ctrl+C para acabar.")
+    else:
+        tecla = f"{parar.tecla} (otra vez: vuelve a mandar), " if parar.pulsada else ""
+        decir("V5 LLEVA EL FRENO. La tracción, las puertas y el AWS son tuyos.")
+        decir(f"Para quitárselo: {tecla}mover tú el freno, el fichero {parar.fichero} o Ctrl+C.")
     try:
         with contextlib.suppress(KeyboardInterrupt):
             correr(agente)

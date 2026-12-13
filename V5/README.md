@@ -67,7 +67,9 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 
 | Pieza | Qué hace |
 |---|---|
-| `python -m nexus5.agente [--escenario <carpeta>]` | V5 **mirando**: conduces tú. Reconoce el tren y el escenario, dice cuándo frenaría y lo guarda en `datos/sesiones/`. No puede mover nada. Antes, `lab_instalar.ps1 -Modo v5` y cargar el escenario. |
+| `python -m nexus5.agente [--escenario <carpeta>]` | V5 en vivo, **mirando**: conduces tú. Reconoce el tren y el escenario, dice cuándo frenaría y lo guarda en `datos/sesiones/`. No puede mover nada. Antes, `lab_instalar.ps1 -Modo v5` y cargar el escenario. |
+| `python -m nexus5.agente --mandar` | V5 **lleva el freno**; la tracción, las puertas y el AWS son tuyos. F11 le quita la palanca y se la devuelve; `datos/PARAR` y Ctrl+C lo paran. Sin probar todavía en el juego. |
+| `python -m nexus5.herramientas.humo <tren> [--mover] [--entre] [--cabina]` | Prueba corta del plugin, con el tren parado: si llegan ciclos, si mueve el freno y dónde se queda entre dos muescas. |
 | `python -m nexus5.lab.en_vivo <tren> <captura o sesión>` | Lo mismo con una captura o una sesión ya grabada, sin el juego. |
 | `python -m nexus5.herramientas.informe [<sesión>]` | Informe de una sesión: cómo paraste tú y cómo habría parado V5. Sin sesión, la última. Se guarda en su carpeta, en `informe.md`. |
 

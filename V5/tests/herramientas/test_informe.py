@@ -79,6 +79,8 @@ def test_tu_parada_y_la_de_v5() -> None:
     texto = escribir(a, "Prueba")
     assert f"{tu_m:.1f} m".replace(".", ",") in texto
     assert "Nunca se pasó del límite" in texto
+    assert "| Uno | Tú |" in texto
+    assert "| Uno | En el juego |" in escribir(a, "Prueba", mandaba=True)
 
 
 def test_si_el_tren_frena_distinto_se_ve_en_el_error() -> None:

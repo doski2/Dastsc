@@ -184,7 +184,9 @@ con los cambios sin orden (contrato § 7.3). V5 vuelve con el objetivo siguiente
 andar; salvo que el jugador tomara la palanca ya parado, que es salir.
 
 **Para apagarlo:** una tecla, el fichero `datos/PARAR` o Ctrl+C. V5 deja de mandar al momento y la palanca se queda
-donde está. La tecla es configurable: en TSW6 es F8, pero hay que ver si TSC ya la usa.
+donde está. La tecla es F11 (se cambia con `--tecla`): F8, la de TSW6, cambia el cartel de destino en la 323, y F11 sola no la
+usa ningún mapa de teclas. Alterna: otra pulsación le devuelve la palanca. El fichero y un fallo de V5 no tienen vuelta, y
+además le quitan el permiso al plugin.
 
 ## 7. Mando: de deceleración a palanca
 
@@ -264,7 +266,7 @@ proceso nexus5
 - **En modo «solo mirar»** la configuración no lleva ningún `escribir`: aunque V5 se equivocara, el plugin rechazaría la
   orden. Como lo que pide no llega al tren, en cada ciclo olvida su orden (`paso.sin_mandar`).
 
-Hecho (2026-12-13): `agente/`, solo mirando, probado en el juego. Faltan el panel, mandar y comparar con la DLL si el plugin calla.
+Hecho (2026-12-13): `agente/`, mirando (probado en el juego) y mandando con `--mandar` (solo en el simulador). Faltan el panel y comparar con la DLL si el plugin calla.
 
 ## 10. Pruebas y salida de la fase
 

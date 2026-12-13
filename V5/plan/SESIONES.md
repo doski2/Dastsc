@@ -17,8 +17,11 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 
 Paso 2, el **informe de sesión**, hecho (sesión 31): `python -m nexus5.herramientas.informe`.
 
-**Lo siguiente: paso 3, que V5 mande el freno.** Antes hace falta, con el juego y el tren parado, ver si la palanca acepta
-valores entre muescas (R-02). Conviene otra sesión mirando, desde la segunda cabina, para ver el arreglo de J46 en el juego.
+**Paso 3, mandar el freno: escrito (sesión 32), sin probar en el juego.** La prueba, con la 323 en Cross City y el plugin de V5:
+1. Parado en un andén: `uv run python -m nexus5.herramientas.humo class323 --mover --entre`. Dice dónde se queda la palanca
+   entre dos muescas (R-02).
+2. `uv run python -m nexus5.agente --mandar`. **Lo primero, probar F11** en la primera frenada, con sitio de sobra.
+3. Dos o tres paradas seguidas, una desde la segunda cabina (J46). Después, el informe.
 
 **Para volver a probar con el juego:** en el menú o cerrado, `herramientas\lab_instalar.ps1 -Modo v5`; después
 `uv run python -m nexus5.agente` (lo puede lanzar Claude). Al acabar, Ctrl+C y `-Modo v4`.
@@ -39,6 +42,18 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-13 (32) — Fase 4, paso 3: V5 puede llevar el freno (sin juego)
+
+- **`agente --mandar`:** las órdenes del núcleo llegan al plugin. Este solo acepta la palanca de suelto a servicio máximo: ni
+  emergencia ni tracción. Sin `--mandar` todo sigue igual y el plugin no deja mover nada.
+- **Para quitárselo (`agente/parar.py`):** F11, que alterna; mover el freno, que le quita esa frenada; `datos/PARAR` y Ctrl+C. F8 no
+  vale: en la 323 cambia el cartel de destino. Si V5 falla, deja de mandar y no vuelve. Siempre se queda la palanca donde está.
+- **Pita** cuando deja de mandar, cuando no llega a parar y cuando la palanca no le responde: la consola no se ve jugando.
+- **El log** apunta cada orden y si V5 mandaba. El informe distingue las sesiones en las que el freno lo llevaba V5.
+- **`humo --entre`**, para saber dónde se queda la palanca entre dos muescas. V5 solo pide muescas enteras.
+- **Comprobado:** con un tren simulado para a 5 ± 2 m, también tras quitarle y devolverle la palanca, y con el plugin Lua de verdad
+  mueve el freno una sola vez. 342 tests. Falta todo en el juego.
 
 ## 2026-12-13 (31) — Fase 4, paso 2: el informe de una sesión (sin juego)
 

@@ -490,8 +490,9 @@ def _fila(nombre: str, quien: str, f: Frenada, fin_m: float) -> str:
     )
 
 
-def escribir(a: Analisis, titulo: str) -> str:
-    """El informe en Markdown."""
+def escribir(a: Analisis, titulo: str, mandaba: bool = False) -> str:
+    """El informe en Markdown. `mandaba`: el freno lo llevaba V5, así que lo real no es «tú»."""
+    real, calculado = ("En el juego", "Simulador") if mandaba else ("Tú", "V5")
     lineas = [
         f"# {titulo}",
         "",
@@ -503,8 +504,8 @@ def escribir(a: Analisis, titulo: str) -> str:
     ]
     if a.llegadas:
         lineas += [
-            "Las filas de V5 son un cálculo con el tren simulado. La distancia es de la punta del "
-            "tren al final del andén.",
+            f"Las filas «{calculado}» son un cálculo con el tren simulado. La distancia es "
+            "de la punta del tren al final del andén.",
             "",
             "| Andén | Quién | Empieza a frenar | Para a | Freno máximo | Dura |",
             "|---|---|---|---|---|---|",
@@ -512,13 +513,13 @@ def escribir(a: Analisis, titulo: str) -> str:
     for x in a.llegadas:
         fin = x.parada.fin_m
         if x.tuya is not None:
-            lineas.append(_fila(x.parada.nombre, "Tú", x.tuya, fin))
+            lineas.append(_fila(x.parada.nombre, real, x.tuya, fin))
         else:
-            lineas.append(f"| {x.parada.nombre} | Tú | sin datos del freno | | | |")
+            lineas.append(f"| {x.parada.nombre} | {real} | sin datos del freno | | | |")
         if x.v5 is not None:
-            lineas.append(_fila("", "V5", x.v5, fin))
+            lineas.append(_fila("", calculado, x.v5, fin))
         else:
-            lineas.append("| | V5 | no habría hecho falta | | | |")
+            lineas.append(f"| | {calculado} | no habría hecho falta | | | |")
     notas: list[str] = []
     for x in a.llegadas:
         if x.v5 is not None and Modo.NO_LLEGA in x.v5.modos:
@@ -535,8 +536,8 @@ def escribir(a: Analisis, titulo: str) -> str:
     ]
     if errores:
         notas.append(
-            "- Error del tren simulado, repitiendo tus frenadas con tu misma palanca (+ = para más "
-            f"allá que tú): {' · '.join(errores)}. En las largas se acumula."
+            "- Error del tren simulado, repitiendo las frenadas con la misma palanca (+ = para más "
+            f"allá que el de verdad): {' · '.join(errores)}. En las largas se acumula."
         )
     notas += [f"- {n}: se dejó atrás sin parar." for n in a.pasadas]
     if notas:
@@ -546,7 +547,7 @@ def escribir(a: Analisis, titulo: str) -> str:
         lineas += [
             "Velocidad al pasar cada cartel que baja el límite. «—»: V5 no habría hecho nada.",
             "",
-            "| Kilómetro | Límite nuevo | Tú | V5 |",
+            f"| Kilómetro | Límite nuevo | {real} | {calculado} |",
             "|---|---|---|---|",
         ]
         for p in a.pasos:
@@ -593,7 +594,10 @@ def informe_de(carpeta: Path) -> str:
     cargado = cargar(datos["tren"], datos["ruta"], {"longitud_m": largo})
     piezas = montar(cargado, situador_via(cargado, viaje.red, viaje.etapas))
     analisis = analizar(lecturas, piezas, Fisica.de_config(cargado.config))
-    return escribir(analisis, f"{datos['servicio']}, {datos['empezada'].replace('T', ' ')}")
+    titulo = f"{datos['servicio']}, {datos['empezada'].replace('T', ' ')}"
+    if mandaba := datos.get("modo") == "mandar":
+        titulo += " (V5 llevaba el freno)"
+    return escribir(analisis, titulo, mandaba)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

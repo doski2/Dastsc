@@ -12,13 +12,16 @@ from typing import Any
 import pytest
 
 from nexus5.adaptadores.ficheros.sesion import CONDUCCION, SESION, TECNICO, Registro, leer_tecnico
-from nexus5.adaptadores.juego.contrato import Config, Saludo
+from nexus5.adaptadores.juego.contrato import Config, OrdenTexto, Rango, Saludo
 from nexus5.adaptadores.juego.reconocer import Huella, SinEscenario
 from nexus5.agente import bucle
 from nexus5.agente.__main__ import correr
 from nexus5.agente.bucle import Agente, Entorno
+from nexus5.agente.parar import Parar, Peticion, codigo_tecla, flanco
 from nexus5.agente.preparar import Viaje, en_el_momento, en_otro_hilo
-from nexus5.nucleo.lectura import CartelLeido, Lectura
+from nexus5.config.carga import cargar
+from nexus5.nucleo.lectura import CartelLeido, Eco, Lectura
+from nexus5.simulador.tren import Fisica, Tren, avanzar
 from nexus5.via.geometria import Anden, Segmento, Tramo, TrozoDeAnden
 from nexus5.via.itinerario import Etapa
 from nexus5.via.red import Red
@@ -57,6 +60,36 @@ class Plugin:
     palanca: float | None = 0.0
     carteles: tuple[CartelLeido, ...] = ()
     callado: bool = False
+    ordenes: list[OrdenTexto] = field(default_factory=lambda: list[OrdenTexto]())
+    eco: Eco = field(default_factory=Eco)
+    fisica: Fisica | None = None
+    """Con ella, el tren frena según la palanca; sin ella, va siempre a `v`."""
+    freno_ms2: float = 0.0
+
+    def ordenar(self, orden: OrdenTexto) -> None:
+        self.ordenes.append(orden)
+
+    def _obedecer(self) -> None:
+        """Como el Lua: solo lo que deja la configuración, y cada orden una vez."""
+        o = self.ordenes[-1] if self.ordenes else None
+        if o is None or o.seq <= max(self.eco.seq, self.eco.rechazada):
+            return
+        config = next(c for c in self.configs if c.gen == self.gen)
+        rangos = {r.mando: r for r in config.escribir}
+        ((mando, valor),) = o.mandos.items()
+        r = rangos.get(mando)
+        if o.gen != self.gen or r is None or not r.minimo <= valor <= r.maximo:
+            self.eco = replace(self.eco, rechazada=o.seq, motivo="rango")
+            return
+        self.eco = Eco(o.seq, self.t, (self.palanca,))
+        self.palanca = valor
+
+    def _rodar(self) -> None:
+        if self.fisica is None or self.palanca is None:
+            return
+        tren = Tren(0.0, self.v, self.palanca, self.freno_ms2)
+        nuevo = avanzar(self.fisica, tren, min(self.palanca, 0.0), 0.1)
+        self.v, self.freno_ms2 = nuevo.v_ms, nuevo.freno_ms2
 
     def _falta(self) -> str | None:
         return next((m for m in self.configs[-1].leer if m in self.no_tiene), None)
@@ -78,6 +111,8 @@ class Plugin:
     def ciclo(self) -> Lectura | None:
         if self.callado:
             return None
+        self._rodar()
+        self._obedecer()
         self.seq, self.t, self.s = self.seq + 1, self.t + 0.1, self.s + self.v * 0.1
         self.crudo = f"ciclo {self.seq}"
         x, z = self.s * U[0], self.s * U[1]
@@ -93,7 +128,7 @@ class Plugin:
         mandos = dict.fromkeys(leer, 0.0) | {"ThrottleAndBrake": self.palanca}
         if "DoorInterlock" in mandos:
             mandos["DoorInterlock"] = 1.0
-        return replace(lectura, mandos=mandos, carteles=self.carteles)
+        return replace(lectura, mandos=mandos, carteles=self.carteles, eco=self.eco)
 
 
 @dataclass
@@ -170,7 +205,7 @@ def test_no_puede_mover_nada(tmp_path: Path) -> None:
     p.vueltas(400)
     assert "V5 frenaría" in p.texto
     assert [c.escribir for c in p.plugin.configs] == [(), ()]
-    assert not hasattr(bucle.Fuente, "ordenar")
+    assert p.plugin.ordenes == []
 
 
 def test_configuracion_en_dos_tiempos(tmp_path: Path) -> None:
@@ -338,3 +373,167 @@ def test_en_otro_hilo() -> None:
     assert en_otro_hilo(lambda: 3).result(timeout=5) == 3
     with pytest.raises(ValueError, match="mal"):
         en_otro_hilo(lambda: int("mal")).result(timeout=5)
+
+
+# ---------------------------------------------------------------- mandando
+
+
+def mandando(carpeta: Path, **cambios: Any) -> Prueba:
+    """A 20 m/s hacia «Uno», que acaba a 1170 m."""
+    fisica = Fisica.de_config(cargar("class323", sesion={"longitud_m": 144.2}).config)
+    p = Prueba(carpeta, cambios={"manda": True, **cambios})
+    p.plugin.v, p.plugin.fisica = 20.0, fisica
+    return p
+
+
+def hasta_que_frene(p: Prueba) -> None:
+    for _ in range(600):
+        p.agente.vuelta()
+        if (p.plugin.palanca or 0.0) < 0:
+            return
+    raise AssertionError("V5 no ha frenado")
+
+
+def test_mandando_para_en_el_anden(tmp_path: Path) -> None:
+    p = mandando(tmp_path)
+    hasta_que_frene(p)
+    p.vueltas(900)
+    assert p.plugin.v == 0.0
+    assert 1170 - (p.plugin.s + 12.0) == pytest.approx(5.0, abs=2)
+    assert "V5 frena: Uno a " in p.texto
+    assert "frenaría" not in p.texto
+    assert p.plugin.configs[-1].escribir == (Rango("ThrottleAndBrake", -0.75, 0.0),)
+    # Una orden solo cuando cambia de muesca, y nunca tracción ni emergencia.
+    puestas = [o.mandos["ThrottleAndBrake"] for o in p.plugin.ordenes]
+    assert set(puestas) <= {0.0, -0.25, -0.5, -0.75}
+    assert len(puestas) < 12
+    assert p.plugin.palanca is not None
+    assert p.plugin.palanca < 0  # parado, el freno se queda puesto (A2)
+
+    carpeta = p.acabar()
+    assert json.loads((carpeta / SESION).read_text("utf-8"))["modo"] == "mandar"
+    ordenes = [x["orden"] for x in leer_tecnico(carpeta) if "orden" in x]
+    assert [o[0] for o in ordenes] == [o.seq for o in p.plugin.ordenes]
+
+
+def test_la_tecla_quita_la_palanca_y_la_devuelve(tmp_path: Path) -> None:
+    pedidos: list[Peticion] = []
+    pitidos: list[int] = []
+    p = mandando(
+        tmp_path,
+        parar=lambda: pedidos.pop() if pedidos else None,
+        pitar=lambda: pitidos.append(1),
+    )
+    hasta_que_frene(p)
+    antes, palanca = len(p.plugin.ordenes), p.plugin.palanca
+    pedidos.append(Peticion("tecla F11", alterna=True))
+    p.vueltas(20)
+    assert len(p.plugin.ordenes) == antes
+    assert p.plugin.palanca == palanca  # se queda donde está
+    assert "V5 suelta la palanca (tecla F11): es tuya" in p.texto
+    assert pitidos == [1]
+
+    p.plugin.palanca = 0.0  # el jugador suelta el freno
+    p.vueltas(10)
+    assert len(p.plugin.ordenes) == antes
+    pedidos.append(Peticion("tecla F11", alterna=True))
+    p.vueltas(900)
+    assert "V5 vuelve a mandar (tecla F11)" in p.texto
+    assert len(p.plugin.ordenes) > antes
+    assert p.plugin.v == 0.0
+    assert 1170 - (p.plugin.s + 12.0) == pytest.approx(5.0, abs=2)
+
+
+def test_el_fichero_parar_no_tiene_vuelta(tmp_path: Path) -> None:
+    fichero = tmp_path / "PARAR"
+    tecla: list[bool] = []
+    p = mandando(
+        tmp_path / "sesiones",
+        parar=Parar(fichero, pulsada=lambda: bool(tecla) and tecla.pop()),
+    )
+    hasta_que_frene(p)
+    antes = len(p.plugin.ordenes)
+    fichero.write_text("", encoding="utf-8")
+    p.vueltas(5)
+    assert not fichero.exists()
+    assert p.plugin.configs[-1].escribir == ()  # tampoco el plugin le dejaría
+    tecla.append(True)
+    p.vueltas(100)
+    assert len(p.plugin.ordenes) == antes
+    assert "V5 ya no manda (fichero PARAR)" in p.texto
+    assert "vuelve a mandar" not in p.texto
+
+
+def test_si_v5_falla_deja_de_mandar(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def roto(*_: Any) -> Any:
+        raise ZeroDivisionError("ay")
+
+    pitidos: list[int] = []
+    p = mandando(tmp_path, pitar=lambda: pitidos.append(1))
+    hasta_que_frene(p)
+    antes = len(p.plugin.ordenes)
+    monkeypatch.setattr(bucle, "paso", roto)
+    p.vueltas(50)
+    assert "¡V5 no manda!" in p.texto
+    assert pitidos == [1]
+    assert len(p.plugin.ordenes) == antes
+    assert p.plugin.configs[-1].escribir == ()
+
+
+def test_si_el_jugador_mueve_el_freno_es_suyo(tmp_path: Path) -> None:
+    p = mandando(tmp_path)
+    hasta_que_frene(p)
+    p.vueltas(30)
+    antes = len(p.plugin.ordenes)
+    p.plugin.palanca = -0.75
+    p.vueltas(50)
+    assert "el jugador toma la palanca" in p.texto
+    assert p.plugin.palanca == -0.75
+    assert len(p.plugin.ordenes) == antes
+
+
+def test_pita_si_la_palanca_no_responde(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pitidos: list[int] = []
+    p = mandando(tmp_path, pitar=lambda: pitidos.append(1))
+
+    def nada(_: Plugin) -> None: ...
+
+    monkeypatch.setattr(Plugin, "_obedecer", nada)
+    p.vueltas(450)
+    assert "la palanca no responde: V5 ha dejado de mandar" in p.texto
+    assert pitidos
+    assert len(p.plugin.ordenes) == 4  # la primera y tres repeticiones
+
+
+def test_un_fichero_ocupado_no_es_un_fallo(tmp_path: Path) -> None:
+    p = mandando(tmp_path)
+    de_verdad, ocupado = p.plugin.ordenar, [True]
+
+    def ordenar(orden: OrdenTexto) -> None:
+        if ocupado:
+            ocupado.pop()
+            raise PermissionError("en uso")
+        de_verdad(orden)
+
+    p.plugin.ordenar = ordenar
+    hasta_que_frene(p)
+    assert "ha fallado" not in p.texto
+
+
+def test_avisa_si_se_cierra_frenando(tmp_path: Path) -> None:
+    p = mandando(tmp_path)
+    hasta_que_frene(p)
+    p.acabar()
+    assert "V5 estaba frenando: la palanca se queda donde está" in p.texto
+
+
+def test_la_tecla_cuenta_una_vez_por_pulsacion(tmp_path: Path) -> None:
+    estados = [0x8000, 0x8000, 0, 0x8001, 0x8000, 0, 1, 0]
+    pulsada = flanco(lambda: estados.pop(0))  # la primera ya estaba abajo al arrancar
+    assert [pulsada() for _ in range(7)] == [False, False, True, False, False, True, False]
+    assert codigo_tecla("F11") == 0x7A
+    with pytest.raises(ValueError, match="no admitida"):
+        codigo_tecla("X")
+    viejo = tmp_path / "PARAR"
+    viejo.write_text("", encoding="utf-8")
+    assert Parar(viejo, pulsada=lambda: False)() is None  # uno de otro día no para nada

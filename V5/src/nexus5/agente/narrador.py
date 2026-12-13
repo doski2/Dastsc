@@ -64,6 +64,8 @@ def resumen(z: Traza) -> dict[str, Any]:
 class Narrador:
     """Compara cada traza con la anterior y cuenta lo que ha cambiado."""
 
+    manda: bool = False
+    """V5 mueve el freno de verdad."""
     frenaba_desde: float | None = None
     parada: str | None = None
     calidad: Calidad | None = None
@@ -104,12 +106,16 @@ class Narrador:
             self.frenaba_desde = t
             evento(
                 "frenaria",
-                f"V5 frenaría: {z.decision.motivo}",
+                f"V5 {'frena' if self.manda else 'frenaría'}: {z.decision.motivo}",
                 posicion=redondo(z.posicion, 3),
                 v_mph=redondo(None if v is None else v / MPH, 1),
             )
         elif not frena and self.frenaba_desde is not None:
-            evento("soltaria", "V5 soltaría", segundos=round(t - self.frenaba_desde, 1))
+            evento(
+                "soltaria",
+                "V5 suelta" if self.manda else "V5 soltaría",
+                segundos=round(t - self.frenaba_desde, 1),
+            )
             self.frenaba_desde = None
 
         for aviso in z.avisos:

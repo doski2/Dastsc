@@ -122,7 +122,7 @@ Por pasos, cada uno con su prueba en el juego (TSW6 Fase 5):
 
 1. **Solo mirando**: el bucle real escribe los dos logs y dice qué habría hecho; conduce el usuario. **Hecho** (2026-12-13).
 2. **Informe y replay** de una sesión (paradas, carteles, contrafactual con el simulador). **Hecho** (2026-12-13).
-3. **Mandar el freno**, con F8 / fichero `PARAR` / Ctrl+C para soltar y parar.
+3. **Mandar el freno**, con F11 / fichero `PARAR` / Ctrl+C para soltar y parar. Escrito (2026-12-13); falta el juego.
 4. **El jugador toma la palanca**: V5 cede y vuelve; emergencia, AWS y DSD según R-08.
 5. **Medir y ajustar**: el simulador se corrige con lo medido.
 6. **Panel** en vivo, solo de lectura.

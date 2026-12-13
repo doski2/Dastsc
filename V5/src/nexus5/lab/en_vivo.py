@@ -21,7 +21,7 @@ from pathlib import Path
 
 from nexus5.adaptadores.ficheros.sesion import leer_tecnico
 from nexus5.adaptadores.juego import rutas
-from nexus5.adaptadores.juego.contrato import Config, Saludo, TextoInvalido, leer_ciclo
+from nexus5.adaptadores.juego.contrato import Config, OrdenTexto, Saludo, TextoInvalido, leer_ciclo
 from nexus5.adaptadores.juego.pares import leer_pares
 from nexus5.agente.bucle import Agente, Entorno
 from nexus5.agente.preparar import en_el_momento, por_carpeta, por_huella
@@ -75,6 +75,9 @@ class Captura:
 
     def configurar(self, config: Config) -> None:
         self._config = config
+
+    def ordenar(self, orden: OrdenTexto) -> None:
+        raise NotImplementedError("una captura no se puede conducir")
 
     def ciclo(self) -> Lectura | None:
         siguiente = next(self._ciclos, None)

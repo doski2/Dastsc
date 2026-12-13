@@ -2,11 +2,13 @@
 
     python -m nexus5.herramientas.humo class323            # saludo, configuración y 30 s de ciclos
     python -m nexus5.herramientas.humo class323 --mover    # además, mueve el freno (tren PARADO)
+    python -m nexus5.herramientas.humo class323 --entre    # además, pide valores entre dos muescas
     python -m nexus5.herramientas.humo class323 --cabina   # además, espera a que cambies de cabina
 
-Con `--mover` pone una muesca de freno distinta de la que haya, pide la emergencia (el plugin tiene
-que negarse) y **acaba con el freno de servicio puesto**. Nunca suelta el freno ni da tracción, y
-con el tren en marcha no manda nada.
+Con `--mover` pone una muesca de freno distinta de la que haya y pide la emergencia (el plugin tiene
+que negarse). Con `--entre` pide valores entre dos muescas y dice dónde se queda la palanca (R-02).
+Los dos **acaban con el freno de servicio puesto**: nunca sueltan el freno ni dan tracción, y con el
+tren en marcha no mandan nada.
 
 Los ciclos quedan en `datos/humo/<fecha>.jsonl`.
 """
@@ -19,6 +21,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
+from itertools import pairwise
 from typing import TextIO
 
 from nexus5.adaptadores.juego import rutas
@@ -32,6 +35,8 @@ PARADO_MS = 0.05
 TOLERANCIA = 0.005
 HUECO_S = 0.5
 CADUCA_S = 1.0
+REPOSO_S = 1.5
+"""De mover la palanca a mirar dónde se ha quedado."""
 
 
 class Fallo(Exception):
@@ -214,6 +219,22 @@ class Humo:
         self.poner(self.tren.servicio)
         self.decir("  El tren queda con el freno de servicio puesto: suéltalo tú.")
 
+    def entre(self) -> None:
+        """Dónde se queda la palanca si se le pide un valor entre dos muescas (R-02)."""
+        puntos = (self.tren.suelto, *self.tren.muescas)
+        # La primera mitad soltaría casi todo el freno: con el tren parado no hace falta saberla.
+        for a, b in pairwise(puntos[1:]):
+            medio = (a + b) / 2
+            c, _ = self._ordenar(medio)
+            if c.eco.seq != self._seq:
+                raise Fallo(f"orden de poner {medio}: rechazada por «{c.eco.motivo}»")
+            fin = c.simt + REPOSO_S
+            c = self.esperar("Palanca", lambda c, fin=fin: c.simt >= fin, 10.0)
+            quedo = c.mandos.get(self.tren.freno)
+            self.decir(f"✔ Entre {a} y {b}: pedido {medio}, la palanca se queda en {quedo}")
+        self.poner(self.tren.servicio)
+        self.decir("  El tren queda con el freno de servicio puesto: suéltalo tú.")
+
     def cabina(self, sesion: str, segundos: float = 180.0) -> None:
         self.decir("  Cambia de cabina ahora (tienes 3 minutos)…")
         c = self.esperar(
@@ -226,6 +247,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     p.add_argument("tren", help="carpeta de trenes/ (p. ej. class323)")
     p.add_argument("--mover", action="store_true", help="mover el freno, con el tren parado")
+    p.add_argument("--entre", action="store_true", help="valores entre muescas, tren parado")
     p.add_argument("--cabina", action="store_true", help="esperar a un cambio de cabina")
     args = p.parse_args(argv)
     destino = rutas.datos() / "humo" / f"{datetime.now():%Y%m%dT%H%M%S}.jsonl"
@@ -238,6 +260,8 @@ def main(argv: list[str] | None = None) -> int:
             humo.medir()
             if args.mover:
                 humo.mover()
+            if args.entre:
+                humo.entre()
             if args.cabina:
                 humo.cabina(sesion)
         except (Fallo, ErrorDeConfig) as fallo:
