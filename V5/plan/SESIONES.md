@@ -54,11 +54,17 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 5. R-02: modo de escritura `rename`, valores entre muescas, captura con `--sin-raildriver`. Las muescas,
    antes de que V5 mande el freno (Fase 4).
 
-**Sin juego:** quitar de NexusLab el diagnóstico de la llave (D7).
-
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-13 (37) — D7: NexusLab ya no se queda escribiendo sin llave (sin juego)
+
+- No había sesiones nuevas que pasar por el informe: los pasos 5 y 7 siguen esperando a que el usuario juegue.
+- **Pagada la D7.** Fuera `Lab_diag` (el fichero `NexusLab_diag.txt`, y su lectura en la captura) y `Lab_sigueSinLlave`: se
+  hicieron cuando se creía que la P42DC se callaba por la llave, y era su script (J37). Ahora, sin llave, NexusLab no escribe
+  ni manda, igual que NexusV5 (J23). Build `20261213a`; vale la próxima vez que se instale con `-Modo lab`.
+- **Comprobado:** 370 tests (dos menos: los del diagnóstico), ruff, pyright y 11 contratos entre capas.
 
 ## 2026-12-13 (36) — Fase 4, paso 6: el panel en vivo
 

@@ -11,7 +11,7 @@
 -- Todo con pcall: un fallo se escribe en plugins/NexusLab_error.txt y no para el juego.
 -- Funciones globales con prefijo Lab_ (por si el juego carga varios plugins en el mismo estado).
 
-LAB_BUILD = "20261212g"
+LAB_BUILD = "20261213a"
 LAB_CONTRATO = "lab-1"
 
 LAB_F_CICLO = "plugins/NexusLab_ciclo.txt"
@@ -20,10 +20,6 @@ LAB_F_CONFIG = "plugins/NexusLab_config.txt"
 LAB_F_ORDEN = "plugins/NexusLab_orden.txt"
 LAB_F_ERROR = "plugins/NexusLab_error.txt"
 LAB_F_SALUDO = "plugins/NexusLab_saludo.txt"
--- Diagnóstico de la llave (lo borra la captura al empezar). Ver Lab_diag.
-LAB_F_DIAG = "plugins/NexusLab_diag.txt"
-LAB_DIAG_MAX = 12
-LAB_DIAG_CADA_S = 5
 -- Opcionales, los escribe Python: nombres de mandos (uno por línea, de la RailDriver64.dll) y el
 -- servicio con sus paradas (servicio:<nombre> y parada:<nombre>, de Scenario.bin).
 LAB_F_MANDOS = "plugins/NexusLab_mandos.txt"
@@ -52,8 +48,7 @@ gLab = {
 	cada = 5, escritura = "directo", carteles = 5, senales = 4, mandos = 1,
 	ultimaConfig = -1000, ultimaSimt = 0, ms = 0, renameOk = -1,
 	ordenSeq = -1, ordenT = -1, ordenN = 0, ordenRechazo = "", rechazoSeq = -1,
-	existentes = nil, rvSaludo = nil, inicio = 1, tuvoLlave = 0,
-	diagN = 0, diagT = -1000, scriptN = 0, scriptErr = "",
+	existentes = nil, rvSaludo = nil, inicio = 1, scriptN = 0, scriptErr = "",
 	mandosTxt = "", listaMandos = nil, servicio = nil, paradas = {},
 }
 
@@ -296,54 +291,13 @@ function Lab_senales()
 	return s
 end
 
--- ¿Sigue este vehículo llevando el tren aunque el juego ya no le dé la llave? Con la P42DC
--- (2026-12-12) el plugin se calló a los 0,5 s y lo más probable es que fuera por eso. Sigue si ya
--- tuvo la llave, es del jugador y ningún otro vehículo ha escrito un ciclo con ella.
-function Lab_sigueSinLlave()
-	if gLab.tuvoLlave ~= 1 then return false end
-	local ok, jugador = pcall(Call, "GetIsPlayer")
-	if not ok or jugador ~= 1 then return false end
-	local c = Lab_leerPares(LAB_F_CICLO)
-	if c and c.sesion and c.sesion ~= gLab.sesion and c.llave == "1" then
-		gLab.tuvoLlave = 0
-		return false
-	end
-	return true
-end
-
--- Un vehículo sin llave no escribe ciclos: aquí deja dicho por qué (P42DC, 2026-12-12). Añade una
--- línea al fichero: una sola si no es del jugador, y hasta LAB_DIAG_MAX, cada 5 s, si lo es.
-function Lab_diag(okk, llave)
-	if gLab.diagN >= LAB_DIAG_MAX then return end
-	local simt = tonumber(Call("GetSimulationTime", 0)) or 0
-	if simt - gLab.diagT < LAB_DIAG_CADA_S and simt >= gLab.diagT then return end
-	gLab.diagT = simt
-	local jugador = Lab_probar("GetIsPlayer")
-	if jugador ~= "1" and jugador ~= "1.0000" then gLab.diagN = LAB_DIAG_MAX end
-	gLab.diagN = gLab.diagN + 1
-	local f = io.open(LAB_F_DIAG, "a")
-	if not f then return end
-	f:write("build:" .. LAB_BUILD .. "|vehiculo:" .. string.gsub(tostring(gLab), "table: ", "") ..
-		"|rv:" .. Lab_txt(Call("GetRVNumber")) .. "|simt:" .. string.format("%.3f", simt) ..
-		"|llave_ok:" .. (okk and "1" or "0") .. "|llave_tipo:" .. type(llave) .. "|llave:" .. Lab_txt(llave) ..
-		"|tuvo_llave:" .. gLab.tuvoLlave .. "|jugador:" .. jugador ..
-		"|cerca_cam:" .. Lab_probar("GetIsNearCamera") .. "|muerta:" .. Lab_probar("GetIsDeadEngine") ..
-		"|v:" .. Lab_probar("GetSpeed") .. "\n")
-	f:close()
-end
-
 function Lab_ciclo()
 	-- El juego ejecuta el plugin en un estado de Lua por vehículo del escenario (41 en «Morning
 	-- Rush Hour», 2026-12-12), todos con el mismo fichero. Solo escribe el que lleva la llave (el
-	-- tren del jugador); los demás no hacen nada, como el Lua de V4.
+	-- tren del jugador); los demás no hacen nada, como el Lua de V4. Que la P42DC se callara no era
+	-- por la llave sino por su script (J37).
 	local okk, llave = pcall(Call, "GetIsEngineWithKey")
-	local conLlave = okk and llave == 1
-	if conLlave then
-		gLab.tuvoLlave = 1
-	else
-		Lab_diag(okk, llave)
-		if not Lab_sigueSinLlave() then return end
-	end
+	if not (okk and llave == 1) then return end
 	local t0 = Lab_reloj()
 	local simt = tonumber(Call("GetSimulationTime", 0)) or 0
 	if gLab.sesion == nil then
@@ -358,11 +312,11 @@ function Lab_ciclo()
 		"|ms_prev:" .. Lab_num(gLab.ms, "%.2f") .. "|escritura:" .. gLab.escritura ..
 		"|rename_ok:" .. gLab.renameOk
 
-	d = d .. "|llave:" .. (conLlave and "1" or "0")
+	d = d .. "|llave:1"
 	do
 		local rv = Call("GetRVNumber")
 		if gLab.existentes == nil or rv ~= gLab.rvSaludo then Lab_saludo(rv) end
-		if conLlave then Lab_aplicarOrden(simt) end
+		Lab_aplicarOrden(simt)
 
 		local nx, ny, nz = Call("getNearPosition")
 		local okf, f1, f2, f3, f4, f5, f6 = pcall(Call, "getFarPosition")

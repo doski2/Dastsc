@@ -97,12 +97,9 @@ no posición, carteles ni señales.
 1. ¿El juego está en pausa o en un menú? Entonces es normal.
 2. ¿El tren está parcheado? Tiene que haber un `.rdbak` junto a su script (§ 3).
 3. `plugins\NexusLab_error.txt`: un fallo de Lua. Va a un test.
-4. `plugins\NexusLab_diag.txt`: una línea por cada vehículo sin llave. Si falta el que se conduce y
-   tampoco hay ciclos, el juego no llega a llamar al plugin en él. La captura borra el fichero al
-   empezar: hay que cargar la conducción **con la captura ya en marcha**.
-5. En los ciclos, `script_err` es un fallo del script de la locomotora. No calla al plugin, pero puede
+4. En los ciclos, `script_err` es un fallo del script de la locomotora. No calla al plugin, pero puede
    dejar parados algunos indicadores de la cabina.
-6. Los cambios del plugin solo valen al cargar otra vez el escenario, y los de la captura, al
+5. Los cambios del plugin solo valen al cargar otra vez el escenario, y los de la captura, al
    volver a lanzarla.
 
 ## 4. Al añadir un tren o una ruta

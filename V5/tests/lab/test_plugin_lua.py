@@ -175,22 +175,16 @@ def test_vehiculo_sin_llave_no_escribe(plugin: Plugin) -> None:
     assert c.llave and c.seq == 1 and "v" in c.valores
 
 
-def test_sigue_escribiendo_si_pierde_la_llave(plugin: Plugin) -> None:
-    # P42DC, 2026-12-12: cuatro ciclos y silencio, con el tren del jugador en marcha.
+def test_se_calla_si_pierde_la_llave(plugin: Plugin) -> None:
+    # La P42DC se calló por su script (J37), no por la llave: sin llave no escribe ni manda.
     plugin.frames(5)
     plugin.juego.llave = 0
-    plugin.frames(5)
-    c = plugin.ciclo()
-    assert c.seq == 2 and not c.llave and c.numero("v") == 12.5
-    # Sin la llave no se manda nada al tren.
     orden = plugin.carpeta / "plugins" / rutas.ORDEN
-    orden.write_text(linea_orden(7, c.sesion, 999.0, {"Reverser": 0.0}), encoding="utf-8")
-    plugin.frames(5)
-    assert plugin.ciclo().seq == 3 and plugin.juego.escritos == []
-    # Si deja de ser el tren del jugador, se calla.
-    plugin.juego.jugador = 0
+    orden.write_text(
+        linea_orden(7, plugin.ciclo().sesion, 999.0, {"Reverser": 0.0}), encoding="utf-8"
+    )
     plugin.frames(20)
-    assert plugin.ciclo().seq == 3
+    assert plugin.ciclo().seq == 1 and plugin.juego.escritos == []
 
 
 def test_un_fallo_del_script_de_la_loco_no_calla_el_plugin(
@@ -215,26 +209,6 @@ def test_un_fallo_del_script_de_la_loco_no_calla_el_plugin(
     assert plugin.lua.globals().llamadas == 10  # el original se sigue llamando
     assert c.seq == 2 and c.numero("script_n") == 5
     assert "number expected" in str(c.valores["script_err"])
-
-
-def test_diagnostico_de_un_vehiculo_sin_llave(plugin: Plugin) -> None:
-    diag = plugin.carpeta / "plugins" / rutas.DIAG
-    plugin.juego.llave = 0
-    for _ in range(30):
-        plugin.frames(5)
-        plugin.juego.simt += 2.5
-    lineas = diag.read_text(encoding="utf-8").splitlines()
-    assert len(lineas) == 12  # cada 5 s y con tope
-    assert "|llave_ok:1|llave_tipo:number|llave:0|tuvo_llave:0|jugador:1.0000|" in lineas[0]
-
-
-def test_diagnostico_de_un_tren_ajeno_es_una_linea(plugin: Plugin) -> None:
-    plugin.juego.llave = plugin.juego.jugador = 0
-    for _ in range(10):
-        plugin.frames(5)
-        plugin.juego.simt += 5
-    diag = plugin.carpeta / "plugins" / rutas.DIAG
-    assert len(diag.read_text(encoding="utf-8").splitlines()) == 1
 
 
 def test_cede_si_otro_vehiculo_tiene_la_llave(plugin: Plugin) -> None:

@@ -6,6 +6,5 @@ fila y se apunta en [SESIONES](SESIONES.md). Las reglas están en
 
 | Nº | Desde | Qué | Por qué importa | Cuándo se paga |
 | --- | --- | --- | --- | --- |
-| D4 | 2026-12-12 | `herramientas/tren.py` (448 líneas) y `NexusLab.lua` (449) pasan del aviso de 400 | Solo aviso | El plugin, al resolver D7; `tren.py`, cuando se toque |
-| D7 | 2026-12-12 | NexusLab lleva dos cosas hechas para una causa que no era (la llave): `Lab_diag` y `Lab_sigueSinLlave` | Código de más, y escribe un fichero por cada conducción | En cuanto se toque el plugin (la prueba 5 ya no tiene fecha) |
+| D4 | 2026-12-12 | `herramientas/tren.py` (448 líneas) y `NexusLab.lua` (426) pasan del aviso de 400 | Solo aviso | Cuando se toquen |
 | D6 | 2026-12-12 | La carpeta de la app del RailDriver está fija en `herramientas/fichas_app.py`, con su versión | Al actualizar la app, deja de encontrarse | Cuando cambie la app, o al mover las herramientas fuera de `lab` |
