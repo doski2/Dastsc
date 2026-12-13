@@ -9,8 +9,9 @@ Se puede arrancar antes o después de entrar en cabina. Se para con Ctrl+C. Los 
 `datos/sesiones/`.
 
 Con `--mandar`, **F11** le quita la palanca a V5 y otra F11 se la devuelve. El fichero `datos/PARAR`
-y Ctrl+C también lo paran, sin vuelta. Se pare como se pare, la palanca se queda donde está. Si
-mueves tú el freno mientras frena V5, esa frenada es tuya.
+y Ctrl+C también lo paran, sin vuelta. Ojo: si el juego se ejecuta como administrador y V5 no,
+Windows no deja que V5 vea la tecla con el juego delante. Se pare como se pare, la palanca se queda
+donde está. Si mueves tú el freno mientras frena V5, esa frenada es tuya.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import sys
+import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -38,11 +40,11 @@ def decir(texto: str) -> None:
 
 
 def pitar() -> None:
-    """El aviso de Windows; suena sin parar el programa."""
+    """Suena aunque los sonidos de Windows estén desactivados, y sin parar el programa."""
     if sys.platform == "win32":
         import winsound
 
-        winsound.MessageBeep(winsound.MB_ICONEXCLAMATION)
+        threading.Thread(target=winsound.Beep, args=(880, 300), daemon=True).start()
 
 
 def correr(

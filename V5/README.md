@@ -1,7 +1,7 @@
 # Nexus V5 — base nueva desde cero (Train Simulator Classic)
 
 Versión nueva del proyecto, empezada desde cero con lo aprendido en Nexus V4 y en TSW6 V3.
-Estado: **Fase 4, paso 2: V5 va en vivo, solo mirando (probado en el juego), y hace un informe de cada sesión**. La Fase 1 se cerró el 2026-12-12 ([decisión 0007](plan/decisiones/0007-seguridad-y-cesion.md)) con
+Estado: **Fase 4, paso 3: V5 lleva el freno en el juego; sus tres primeras paradas, el 2026-12-13, a ±2 m**. La Fase 1 se cerró el 2026-12-12 ([decisión 0007](plan/decisiones/0007-seguridad-y-cesion.md)) con
 tres documentos aprobados: [estructura](docs/estructura.md), [contrato con el plugin](docs/contrato-plugin.md) y
 [arquitectura](docs/arquitectura.md).
 
@@ -68,7 +68,7 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 | Pieza | Qué hace |
 |---|---|
 | `python -m nexus5.agente [--escenario <carpeta>]` | V5 en vivo, **mirando**: conduces tú. Reconoce el tren y el escenario, dice cuándo frenaría y lo guarda en `datos/sesiones/`. No puede mover nada. Antes, `lab_instalar.ps1 -Modo v5` y cargar el escenario. |
-| `python -m nexus5.agente --mandar` | V5 **lleva el freno**; la tracción, las puertas y el AWS son tuyos. F11 le quita la palanca y se la devuelve; `datos/PARAR` y Ctrl+C lo paran. Sin probar todavía en el juego. |
+| `python -m nexus5.agente --mandar` | V5 **lleva el freno**; la tracción, las puertas y el AWS son tuyos. Para quitárselo, mueve tú el freno; `datos/PARAR` y Ctrl+C lo paran del todo. F11 no llega a V5 si el juego va como administrador (J49). |
 | `python -m nexus5.herramientas.humo <tren> [--mover] [--entre] [--cabina]` | Prueba corta del plugin, con el tren parado: si llegan ciclos, si mueve el freno y dónde se queda entre dos muescas. |
 | `python -m nexus5.lab.en_vivo <tren> <captura o sesión>` | Lo mismo con una captura o una sesión ya grabada, sin el juego. |
 | `python -m nexus5.herramientas.informe [<sesión>]` | Informe de una sesión: cómo paraste tú y cómo habría parado V5. Sin sesión, la última. Se guarda en su carpeta, en `informe.md`. |

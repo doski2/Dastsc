@@ -93,7 +93,7 @@ class Decision:
     """Deceleración que se pide al mando; `None` si no manda V5."""
     motivo: str
     evaluados: tuple[Evaluado, ...] = ()
-    """De más a menos exigente."""
+    """El que manda primero; los demás, de más a menos exigente."""
 
     @property
     def ganador(self) -> Evaluado | None:

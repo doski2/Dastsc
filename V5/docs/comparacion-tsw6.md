@@ -3,10 +3,10 @@
 Dos proyectos distintos con la misma idea: **el programa frena y tú conduces**. Este documento enseña cómo lo hace cada
 uno, en qué punto va y qué puede aprender del otro. Es un documento vivo: cómo se actualiza está en [§ 7](#7-cómo-se-actualiza).
 
-**Última revisión:** 2026-12-12 · TSW6 V3 en `33d5bd9` (2026-12-09) · V5 con el núcleo en el simulador (Fase 3)
+**Última revisión:** 2026-12-12 · TSW6 V3 en `33d5bd9` (2026-12-09) · V5 llevando el freno en el juego (Fase 4, paso 3); solo se han revisado esas filas
 
-> **Ojo al comparar:** lo de TSW6 está funcionando en el juego. El freno de V5 **solo ha conducido en
-> el simulador**: sus resultados son de ahí, con la física medida en el juego.
+> **Ojo al comparar:** lo de TSW6 está funcionando en el juego. El freno de V5 **lleva tres paradas en
+> el juego** (2026-12-13): casi todos sus resultados son del simulador, con la física medida en el juego.
 
 ---
 
@@ -49,7 +49,7 @@ Solo se empieza a frenar cuando la cifra llega a **0,45 m/s²**, una frenada có
 | --- | --- | --- | --- |
 | **Palanca** | Casi continua: cualquier punto de 0,27 a 0,63 | Muescas: B1, B2 y B3 | Cada tren es como es |
 | **Cuánto frena** | De 0,33 a 0,91 m/s² | B1 0,39 · B2 0,76 · B3 1,03–1,13 m/s² | Medido en cada juego |
-| **De deceleración a palanca** | Curva al revés; entre muescas, la de más freno | Curva al revés y muesca | La 323 no puede afinar entre muescas |
+| **De deceleración a palanca** | Curva al revés; entre muescas, la de más freno | Curva al revés y muesca | La 323 sí se queda entre muescas (2026-12-13): V5 aún no lo usa |
 | **Corrección** | Compara lo pedido con lo medido y ajusta | Igual, sin cambiar de muesca por poco | En V5, un cambio de muesca se nota |
 | **Respuesta del freno** | Fija: 1,45 s suelto, 0,9 s frenando | La dice el freno en cada momento | El Acela tiene que recargar aire |
 | **Frenos con memoria** | No los tiene | Familia `tuberia` (Acela) | El freno de aire recuerda lo gastado |
@@ -77,7 +77,7 @@ La meta de los dos es casi la misma: parar a ±2 m, no pasar un cartel por más 
 
 | | TSW6 V3 | Nexus V5 |
 | --- | --- | --- |
-| **Paradas en el juego** | 10 de 10, entre 0,2 y 0,8 m antes (2026-12-06; una, casi toda frenada por el jugador y el ACSES) | Todavía no conduce; ha ido en vivo, mirando, con la distancia bien siempre que había parada (2026-12-13) |
+| **Paradas en el juego** | 10 de 10, entre 0,2 y 0,8 m antes (2026-12-06; una, casi toda frenada por el jugador y el ACSES) | 3 de 3 llevando V5 el freno, entre 1,6 m pasado el punto y 0,8 m antes (2026-12-13) |
 | **Paradas en el simulador** | 198 de 198 a ±2 m, siempre antes del punto | 460 de 460 a ±2 m, de 2,0 m antes a 0,5 m después. En la vía real de Cross City, 57 de 57, de 0,2 a 1,7 m antes |
 | **Deceleración máxima** | 0,62 m/s² (simulador) | 0,93 m/s² (simulador; meta: 1,0) |
 | **Precisión del freno** | Error medio por frenada casi siempre por debajo de 0,02 m/s² | — |

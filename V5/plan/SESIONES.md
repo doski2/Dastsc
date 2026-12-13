@@ -10,18 +10,20 @@ Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 
 **Cómo está todo:**
 - **V4 está puesto en el juego.** Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`, y las
-  sesiones de V5 hasta `20261213T005752_class323_2`.
+  sesiones de V5 hasta `20261213T014453_class323`.
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
 **Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)): paso 1, «solo mirando», **probado en el juego** (sesión 30).
 
 Paso 2, el **informe de sesión**, hecho (sesión 31): `python -m nexus5.herramientas.informe`.
 
-**Paso 3, mandar el freno: escrito (sesión 32), sin probar en el juego.** La prueba, con la 323 en Cross City y el plugin de V5:
-1. Parado en un andén: `uv run python -m nexus5.herramientas.humo class323 --mover --entre`. Dice dónde se queda la palanca
-   entre dos muescas (R-02).
-2. `uv run python -m nexus5.agente --mandar`. **Lo primero, probar F11** en la primera frenada, con sitio de sobra.
-3. Dos o tres paradas seguidas, una desde la segunda cabina (J46). Después, el informe.
+**Paso 3, mandar el freno: probado en el juego (sesión 33).** V5 paró solo en tres andenes, a 3,4 · 4,7 · 5,8 m (objetivo, 5).
+
+**Lo siguiente, sin juego:** usar la palanca entre muescas (la 323 lo admite) para no soltar y volver a frenar en los últimos metros.
+Después, en el juego: más paradas, y una desde la segunda cabina (J46).
+
+**Aplazado por el usuario: F11.** No le llega a V5 con el juego delante (J49). Para quitarle el freno, mover la palanca, que
+funciona, o parar el programa.
 
 **Para volver a probar con el juego:** en el menú o cerrado, `herramientas\lab_instalar.ps1 -Modo v5`; después
 `uv run python -m nexus5.agente` (lo puede lanzar Claude). Al acabar, Ctrl+C y `-Modo v4`.
@@ -42,6 +44,22 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-13 (33) — V5 lleva el freno en el juego por primera vez
+
+Servicio 2G10 / 5U26 con la 323 doble, de antes de Sutton Coldfield a Erdington. Plugin, 15,7 ciclos por segundo.
+
+- **Parado, `humo --mover --entre`:** todo bien. La palanca se queda en −0,375 y −0,625, y el freno la sigue (J48).
+- **Tres paradas de V5:** Wylde Green a 3,4 m del final, Chester Road a 4,7 y Erdington a 5,8. Las tres a ±2 m del objetivo, con
+  0,78 m/s² como mucho. El simulador, desde el mismo sitio, daba 3,4 · 3,8 · 5,7.
+- **En Sutton Coldfield** el jugador movió la palanca a 24 mph y V5 le dejó la frenada, como debe.
+- **Arreglado: una frenada por el límite se alargaba.** Al pasarse 0,5 mph a 870 m del andén, V5 siguió frenando, muy suave, para
+  la parada. Ahora otro objetivo solo toma el relevo si ya pide el 75 % de lo que hace falta para empezar.
+- **Por pulir:** en los últimos metros suelta y vuelve a frenar (en Wylde Green a 18 y a 10 m; en Erdington, dos veces).
+- **Sin cambiar:** cuesta abajo baja hasta 3 mph por debajo del límite antes de soltar. Es lo acordado (arquitectura § 4).
+- **F11 no funciona:** el juego se ejecuta como administrador (J49). El pitido tampoco sonaba, porque el usuario tiene apagados los
+  sonidos de Windows; ahora usa otro que no depende de ellos, sin oír todavía.
+- **Comprobado:** la batería (632 casos) cumple y 343 tests. El arreglo no se ha visto en el juego.
 
 ## 2026-12-13 (32) — Fase 4, paso 3: V5 puede llevar el freno (sin juego)
 

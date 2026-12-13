@@ -71,6 +71,8 @@ Inventario de partida para V5 (2026-12-11). Cada punto lleva su evidencia:
 | J45 | **En Cross City, tres andenes de parada son más cortos que la 323 doble** (144,2 m): Bournville Platform 2 (141 m), New Street 12A (131 m) y 08A (51 m). Ahí V5 avisa y para el jugador (0006). | FACT (2026-12-12, `lab.conducir`). |
 | J46 | **`GetAcceleration` cambia de signo con la cabina; la velocidad no.** En la primera cabina de la 323, aceleración y cambio de velocidad van igual (7364 ciclos a 1); en la otra, al revés (9604 a 0). V5 saca la deceleración de la velocidad: filtradas, se separan 0,02 m/s² (p99). | FACT (2026-12-13, sesión 30). |
 | J47 | **En una bajada del 2,63 % la pendiente empuja menos de lo que sale de J42:** unos 0,096–0,100 m/s² por cada 1 %, y no 0,106. La teoría (g) da 0,098. El error va del lado seguro y no se cambia `fisica.json` por una sola cuesta. | INFERENCE (2026-12-13, bajada a Bromsgrove). |
+| J48 | **La palanca de la 323 se queda entre dos muescas si el plugin se lo pide,** y el freno la sigue en proporción: el cilindro va a 1,2 · 1,7 · 2,3 · 2,9 · 3,5 bar con −0,25 · −0,375 · −0,5 · −0,625 · −0,75. Cuánto decelera en las intermedias no se ha medido. | FACT (2026-12-13, sesión 33, parado). |
+| J49 | **En este PC el juego se ejecuta como administrador** (`RUNASADMIN` en `RailWorks64.exe`), y Steam y V5 no. Con el juego delante, ni `GetAsyncKeyState` ni `RegisterHotKey` recibieron ninguna tecla. Saldrían quitando esa marca o arrancando V5 como administrador: sin probar. | FACT lo primero; INFERENCE la causa (2026-12-13, sesión 33). |
 
 ---
 

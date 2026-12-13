@@ -11,7 +11,7 @@ from nexus5.nucleo.tipos import Capacidad, Decision, Modo, Objetivo, Propuesta
 
 CAP = Capacidad(0.38, 0.76, 1.13, retardo_s=0.0, a_ahora_ms2=0.0)
 PERFIL = PerfilArbitro(0.45)
-FRENANDO = MemoriaArbitro(frenando=True)
+FRENANDO = MemoriaArbitro(frenando=True, activos=frozenset({("prueba", "A")}))
 
 
 def objetivo(distancia: float, v: float = 0.0, clave: str = "A", **mas: object) -> Objetivo:
@@ -54,6 +54,18 @@ def test_empezar_y_soltar_tienen_umbrales_distintos() -> None:
     assert decision(20, o).modo is Modo.LIBRE
     assert decision(20, o, memoria=FRENANDO).modo is Modo.FRENAR
     assert decision(20, objetivo(1250), memoria=FRENANDO).modo is Modo.LIBRE
+
+
+def test_una_frenada_no_se_alarga_por_algo_que_aun_esta_lejos() -> None:
+    """Sesión 33: frenaba por el límite y siguió, muy suave, para un andén a 870 m."""
+    limite = objetivo(0, 20, "A", a_ms2=0.15)
+    lejos, relevo = objetivo(870, 0, "B"), objetivo(560, 0, "B")  # piden 0,23 y 0,36
+    d = decision(20.3, limite, lejos, memoria=FRENANDO)
+    assert (d.motivo, d.a_ms2) == ("A", 0.15)
+    assert d.ganador is not None
+    assert d.ganador.objetivo is limite  # si el jugador toma la palanca, cede esta y no el andén
+    assert decision(20, lejos, memoria=FRENANDO).modo is Modo.LIBRE
+    assert decision(20, relevo, memoria=FRENANDO).modo is Modo.FRENAR
 
 
 def test_con_poco_freno_se_empieza_antes_del_umbral() -> None:
