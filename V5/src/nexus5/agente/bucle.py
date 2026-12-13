@@ -43,6 +43,9 @@ INTENTOS_LOCO = 10
 ESPERA_CICLOS = 2000
 """Sin saber el tren después de tantos ciclos, la carpeta se llama «desconocido»."""
 
+MIN_CICLOS = 50
+"""Unos 3 s. Al cambiar de cabina el juego pasa un instante por otros vehículos: no se guardan."""
+
 
 class Fuente(Protocol):
     """De dónde salen los ciclos: `Enlace`, o una captura."""
@@ -178,7 +181,8 @@ class Agente:
         if s is None:
             return
         self._contar(s, "fin", f"fin de la sesión: {s.ciclos} ciclos")
-        self._abrir_registro(s).cerrar()
+        if s.ciclos >= MIN_CICLOS:
+            self._abrir_registro(s).cerrar()
 
     def _sesion_de(self, lectura: Lectura) -> Sesion:
         s = self.s
@@ -344,7 +348,7 @@ class Agente:
     def _apuntar(self, s: Sesion, donde: str, datos: dict[str, Any]) -> None:
         s.pendientes.append((donde, datos, s.t_s))
         se_sabe = s.cargado is not None or s.sin_tren or len(s.pendientes) > ESPERA_CICLOS
-        if s.registro is None and not se_sabe:
+        if s.registro is None and not (se_sabe and s.ciclos >= MIN_CICLOS):
             return
         registro = self._abrir_registro(s)
         for a, d, t in s.pendientes:

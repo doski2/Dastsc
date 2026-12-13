@@ -209,12 +209,12 @@ def test_si_falta_un_mando_sigue_sin_el(tmp_path: Path) -> None:
 
 def test_un_tren_que_no_conoce_se_graba(tmp_path: Path) -> None:
     p = Prueba(tmp_path, cambios={"loco": lambda: ("Otro", "Cosa", "Vapor")})
-    p.vueltas(20)
+    p.vueltas(60)
     assert p.texto.count("V5 no conoce este tren, solo graba: Otro / Cosa / Vapor") == 1
     assert p.plugin.configs == []
     carpeta = p.acabar()
     assert carpeta.name.endswith("_desconocido")
-    assert len(list(leer_tecnico(carpeta))) == 20
+    assert len(list(leer_tecnico(carpeta))) == 60
 
 
 def test_la_dll_puede_tardar(tmp_path: Path) -> None:
@@ -249,11 +249,20 @@ def test_sin_escenario_mira_los_carteles(tmp_path: Path) -> None:
 
 def test_sesion_nueva_al_cambiar_de_cabina(tmp_path: Path) -> None:
     p = Prueba(tmp_path)
-    p.vueltas(10)
+    p.vueltas(60)
     p.plugin.sesion, p.plugin.seq, p.plugin.configs = "s2", 0, []
-    p.vueltas(10)
+    p.vueltas(60)
     assert p.texto.count("sesión nueva") == 2
     assert p.plugin.configs[0].sesion == "s2"
+    p.acabar()
+    assert len(list(tmp_path.iterdir())) == 2
+
+
+def test_un_instante_en_otro_vehiculo_no_deja_carpeta(tmp_path: Path) -> None:
+    p = Prueba(tmp_path)
+    for i, ciclos in enumerate((60, 3, 16, 60)):
+        p.plugin.sesion, p.plugin.seq, p.plugin.configs = f"s{i}", 0, []
+        p.vueltas(ciclos)
     p.acabar()
     assert len(list(tmp_path.iterdir())) == 2
 
@@ -273,10 +282,10 @@ def test_un_fallo_no_para_la_grabacion(tmp_path: Path, monkeypatch: pytest.Monke
 
     p = Prueba(tmp_path)
     monkeypatch.setattr(bucle, "paso", roto)
-    p.vueltas(20)
+    p.vueltas(60)
     assert p.texto.count("V5 ha fallado y deja de decidir; sigue grabando") == 1
     carpeta = p.acabar()
-    assert len(list(leer_tecnico(carpeta))) == 20
+    assert len(list(leer_tecnico(carpeta))) == 60
     fallo = next(x for x in lineas(carpeta) if x.get("evento") == "fallo")
     assert "ZeroDivisionError" in fallo["detalle"]
 

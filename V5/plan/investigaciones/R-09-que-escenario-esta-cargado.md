@@ -39,6 +39,8 @@ inicial o con la vía en la que está el tren. Si aun así no hay uno solo, V5 l
 - 69 escenarios están empaquetados (`.ap`), sin `Scenario.bin` suelto: V5 lo avisa, pero no los lee.
 - FACT: corrigió un error de la sesión 28. La captura `20261212T114527` es del 2P11, no del 2R73.
 
+- FACT: en el juego acertó a los 2 s, también al cambiar de cabina (sesión 30, un solo servicio de Cross City).
+
 ## Falta
 
 1. Por qué 83 no tienen números de vehículo: ¿no los trae el escenario o no los leyó V3?

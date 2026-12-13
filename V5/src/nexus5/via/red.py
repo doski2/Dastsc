@@ -59,6 +59,8 @@ class Red:
     def __init__(self, tramos: dict[str, Tramo], nodos: list[list[Conexion]]) -> None:
         self.tramos = tramos
         self.nodos = nodos
+        self._recorridos: dict[tuple[str, int, int, float], tuple[Anden, HastaAnden | None]] = {}
+        """Memoria de `_desde_el_final`. La vía no cambia: el resultado es siempre el mismo."""
         self._nodo_de: dict[Conexion, int] = {c: i for i, n in enumerate(nodos) for c in n}
         self._celdas: dict[tuple[int, int], list[tuple[str, float, float, float]]] = defaultdict(
             list
@@ -195,6 +197,28 @@ class Red:
         return self._por_delante(desde, anden, maximo)
 
     def _por_delante(self, desde: PosicionEnVia, anden: Anden, maximo: float) -> HastaAnden | None:
+        if any(t.tramo == desde.tramo for t in anden.trozos):
+            return self._recorrer(desde, anden, maximo)
+        # Con el andén lejos, entre un ciclo y otro solo cambia lo que queda de este tramo.
+        largo = self.tramos[desde.tramo].longitud
+        al_final = largo - desde.d if desde.sentido > 0 else desde.d
+        h = self._desde_el_final(desde.tramo, desde.sentido, anden, maximo)
+        if h is None or al_final + h.entrada > maximo:
+            return None
+        return HastaAnden(al_final + h.entrada, al_final + h.fin)
+
+    def _desde_el_final(
+        self, tramo: str, sentido: int, anden: Anden, maximo: float
+    ) -> HastaAnden | None:
+        clave = (tramo, sentido, id(anden), maximo)
+        if clave not in self._recorridos:
+            d = self.tramos[tramo].longitud if sentido > 0 else 0.0
+            h = self._recorrer(PosicionEnVia(tramo, d, sentido, 0.0), anden, maximo)
+            # Con el andén al lado: mientras esté aquí, nadie más puede tener su `id`.
+            self._recorridos[clave] = (anden, h)
+        return self._recorridos[clave][1]
+
+    def _recorrer(self, desde: PosicionEnVia, anden: Anden, maximo: float) -> HastaAnden | None:
         por_tramo: dict[str, list[TrozoDeAnden]] = defaultdict(list)
         for t in anden.trozos:
             por_tramo[t.tramo].append(t)

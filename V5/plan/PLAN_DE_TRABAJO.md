@@ -120,7 +120,7 @@ Tres documentos, como en TSW6, que el usuario aprueba antes de escribir código:
 
 Por pasos, cada uno con su prueba en el juego (TSW6 Fase 5):
 
-1. **Solo mirando**: el bucle real escribe los dos logs y dice qué habría hecho; conduce el usuario.
+1. **Solo mirando**: el bucle real escribe los dos logs y dice qué habría hecho; conduce el usuario. **Hecho** (2026-12-13).
 2. **Informe y replay** de una sesión (paradas, carteles, contrafactual con el simulador).
 3. **Mandar el freno**, con F8 / fichero `PARAR` / Ctrl+C para soltar y parar.
 4. **El jugador toma la palanca**: V5 cede y vuelve; emergencia, AWS y DSD según R-08.

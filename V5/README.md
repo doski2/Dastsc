@@ -1,7 +1,7 @@
 # Nexus V5 — base nueva desde cero (Train Simulator Classic)
 
 Versión nueva del proyecto, empezada desde cero con lo aprendido en Nexus V4 y en TSW6 V3.
-Estado: **Fase 4, paso 1: V5 ya puede ir en vivo, solo mirando. Falta probarlo en el juego**. La Fase 1 se cerró el 2026-12-12 ([decisión 0007](plan/decisiones/0007-seguridad-y-cesion.md)) con
+Estado: **Fase 4, paso 1: V5 va en vivo, solo mirando, y está probado en el juego**. La Fase 1 se cerró el 2026-12-12 ([decisión 0007](plan/decisiones/0007-seguridad-y-cesion.md)) con
 tres documentos aprobados: [estructura](docs/estructura.md), [contrato con el plugin](docs/contrato-plugin.md) y
 [arquitectura](docs/arquitectura.md).
 

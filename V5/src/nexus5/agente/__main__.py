@@ -70,7 +70,7 @@ def main(argv: list[str] | None = None) -> int:
             con_huella=args.escenario is None,
         )
     )
-    print("V5 mirando: conduces tú y V5 no toca nada. Ctrl+C para acabar.")
+    decir("V5 mirando: conduces tú y V5 no toca nada. Ctrl+C para acabar.")
     try:
         with contextlib.suppress(KeyboardInterrupt):
             correr(agente)

@@ -264,7 +264,7 @@ proceso nexus5
 - **En modo «solo mirar»** la configuración no lleva ningún `escribir`: aunque V5 se equivocara, el plugin rechazaría la
   orden. Como lo que pide no llega al tren, en cada ciclo olvida su orden (`paso.sin_mandar`).
 
-Hecho (2026-12-13): `agente/`, solo mirando. Faltan el panel, mandar y comparar con la DLL si el plugin calla.
+Hecho (2026-12-13): `agente/`, solo mirando, probado en el juego. Faltan el panel, mandar y comparar con la DLL si el plugin calla.
 
 ## 10. Pruebas y salida de la fase
 

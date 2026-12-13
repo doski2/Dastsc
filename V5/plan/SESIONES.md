@@ -9,19 +9,17 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
 
 **Cómo está todo:**
-- **V4 está puesto en el juego.** Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`.
+- **V4 está puesto en el juego.** Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`, y las
+  sesiones de V5 hasta `20261213T005752_class323_2`.
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
 
-**Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md))**, paso 1, «solo mirando»: escrito y probado con capturas. Falta el juego:**
-1. Con el juego cerrado o en el menú: `powershell -ExecutionPolicy Bypass -File herramientas\lab_instalar.ps1 -Modo v5`.
-2. `uv run python -m nexus5.agente` (lo puede lanzar Claude) y cargar un escenario de la 323 en Cross City.
-3. Conducir normal, con paradas. Mirar si reconoce el escenario y si la distancia cuadra con lo que se ve.
-4. Al acabar, Ctrl+C y `-Modo v4`. Queda todo en `datos/sesiones/`.
+**Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)): paso 1, «solo mirando», **probado en el juego** (sesión 30).
 
-**Después, sin juego:** el informe de una sesión (paso 2): paradas del jugador frente a lo que habría hecho V5.
+**Lo siguiente, sin juego: paso 2,** el informe de una sesión: paradas del jugador frente a lo que habría hecho V5. Hay una
+sesión real para hacerlo: `datos/sesiones/20261213T005752_class323_2` (Barnt Green, Longbridge, Northfield y Kings Norton).
 
-**Por ver la próxima vez que V5 esté puesto en el juego:** que con un ciclo cada 3 fotogramas lleguen unos 10
-por segundo (el cambio se hizo después del humo).
+**Para volver a probar con el juego:** en el menú o cerrado, `herramientas\lab_instalar.ps1 -Modo v5`; después
+`uv run python -m nexus5.agente` (lo puede lanzar Claude). Al acabar, Ctrl+C y `-Modo v4`.
 
 **Mientras el usuario juega:** los logs de V4 no sirven para esto (no guardan posición ni tubería). Hace
 falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
@@ -39,6 +37,24 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-13 (30) — V5 en el juego, solo mirando: funciona
+
+El usuario condujo el 5O03 / 2U03 con la 323 doble, de la salida a Bromsgrove y, desde la otra cabina, hasta Kings Norton.
+
+- **Reconoció el tren y el servicio en 2 s.** Con el cambio de cabina siguió bien: Bromsgrove hecha, la siguiente Barnt Green.
+- **Distancia `buena` siempre que había parada.** Se separó del odómetro 14,1 m como mucho en 23,2 km, y 2,6 m en 14,3 km.
+- **Unos 16 ciclos por segundo** (se esperaban 10), hueco máximo de 0,3 s, 8 ciclos perdidos en total y ningún error del plugin.
+- **Paradas del jugador,** hasta el final del andén: 6,8 · 6,9 · 19,8 · 37 · 16 m. V5 apunta a 5 m.
+- **Dónde habría empezado a frenar V5:** Barnt Green a 1333 m (77 mph), Longbridge a 208 m (29,5), Northfield a 815 m (60),
+  Kings Norton a 362 m (39,4). El jugador frenó más tarde, así que V5 pasaba a `apurar`; nunca a `no_llega`.
+- **Arreglado: 3,9 ms por ciclo con la parada a 23 km.** Buscaba todo el camino en cada ciclo. Ahora recuerda el recorrido desde
+  el final de cada tramo: repetida la sesión, de 2,96 a 0,23 ms, con las 20.188 decisiones idénticas.
+- **Arreglado: carpetas de un instante.** Al cambiar de cabina el juego pasa por otros vehículos; las sesiones de menos de 50
+  ciclos ya no se guardan.
+- **Ojo:** las puertas solo se han visto en tres paradas, todo con un tren y un servicio. El arreglo se ha comprobado repitiendo la
+  sesión, no en el juego.
+- 322 tests.
 
 ## 2026-12-13 (29) — Fase 4, paso 1: V5 en vivo, solo mirando (sin juego)
 

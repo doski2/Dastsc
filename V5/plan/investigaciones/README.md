@@ -13,7 +13,7 @@ qué se sabe (FACT / INFERENCE / UNKNOWN), qué hay que medir y qué sale de ell
 | [R-06](R-06-carteles-y-senales.md) | Cuántos carteles y señales se ven | abierta | L | sí |
 | [R-07](R-07-modelo-de-frenado.md) | Modelo de frenado y formación | abierta | L–3 | sí |
 | [R-08](R-08-sistemas-de-seguridad.md) | Seguridad en la v1 | abierta | 1–4 | en parte |
-| [R-09](R-09-que-escenario-esta-cargado.md) | Qué escenario está cargado | hecho; falta probarlo en el juego | 1–4 | en parte |
+| [R-09](R-09-que-escenario-esta-cargado.md) | Qué escenario está cargado | hecho; probado en el juego | 1–4 | en parte |
 
 ## Lo que se puede adelantar sin juego
 
