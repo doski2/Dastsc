@@ -30,18 +30,13 @@ En dos todavía soltaba y volvía a frenar; **arreglado sin juego** en la sesió
 1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261213T161609_class323`) y pasarles el informe.
 2. Ver en el juego la frenada final de la sesión 38: el informe dice si «soltó el freno a menos de 60 m».
 3. El paso 5 (medir y ajustar) y el 7 (las 10 sesiones de salida): `20261213T161609_class323` es la primera buena.
-4. **F11 choca con el panel:** en el navegador es pantalla completa, y V5 la lee en todo Windows: en la sesión 38 el usuario la
-   pulsó para el panel y V5 soltó y retomó la palanca sin querer. Cambiar la tecla o quitarla.
-5. Preguntar al usuario qué le parece el panel.
+4. Preguntar al usuario qué le parece el panel.
 
 **Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
 
 **Mientras el usuario juega, con los logs** (decisión suya, 2026-12-13): arranca `Iniciar_Nexus_V5.bat`, conduce y después se pasa el
 informe. Queda por ver ahí: la frenada final (sesión 38), cuánto frenan −0,35 a −0,45, una parada desde la segunda
 cabina (J46), y qué pasa si toma la palanca o frena el tren. Con `humo class323 --entre`, si algún día apetece, −0,20 a −0,10.
-
-**Aplazado por el usuario: F11.** No le llega a V5 con el juego delante (J49), pero sí con el navegador del panel delante
-(sesión 38). Para quitarle el freno, mover la palanca, que funciona, o parar el programa.
 
 **Para volver a probar con el juego:** en el menú o cerrado, `herramientas\lab_instalar.ps1 -Modo v5`; después
 `uv run python -m nexus5.agente` (lo puede lanzar Claude). Al acabar, Ctrl+C y `-Modo v4`.
@@ -60,6 +55,15 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-13 (39) — Sesiones copiadas a `Z:`; fuera la tecla F11 (sin juego)
+
+- Copiadas a `Z:` `20261213T145259_class323` y `20261213T161609_class323`, con el informe pasado. Con el arreglo de la
+  sesión 38, el tren simulado para en Alvechurch a 3,3 m (antes, 3,7).
+- **Fuera F11, por decisión del usuario:** no llegaba con el juego delante (J49) y sí con el navegador del panel, donde es
+  la pantalla completa (sesión 38). Se van con ella `--tecla`, la pausa del agente («V5 suelta la palanca» / «vuelve a
+  mandar») y su estado en el panel. Para quitarle una frenada, mover el freno; para pararlo del todo, `datos/PARAR` o Ctrl+C.
+- **Comprobado:** 373 tests (uno menos: el de la tecla), ruff, pyright y 11 contratos.
 
 ## 2026-12-13 (38) — Primer viaje entero de V5 en el juego; la frenada final, sin soltar y volver a frenar (sin juego)
 

@@ -10,10 +10,9 @@ Se puede arrancar antes o después de entrar en cabina, pero solo uno a la vez. 
 Los logs quedan en `datos/sesiones/`, y el panel, en http://127.0.0.1:8767/ (el puerto se cambia en
 `config/usuario.toml`).
 
-Con `--mandar`, **F11** le quita la palanca a V5 y otra F11 se la devuelve. El fichero `datos/PARAR`
-y Ctrl+C también lo paran, sin vuelta. Ojo: si el juego se ejecuta como administrador y V5 no,
-Windows no deja que V5 vea la tecla con el juego delante. Se pare como se pare, la palanca se queda
-donde está. Si mueves tú el freno mientras frena V5, esa frenada es tuya.
+Con `--mandar`, si mueves tú el freno mientras frena V5, esa frenada es tuya. El fichero
+`datos/PARAR` y Ctrl+C lo paran del todo, sin vuelta. Se pare como se pare, la palanca se queda
+donde está.
 """
 
 from __future__ import annotations
@@ -31,7 +30,7 @@ from nexus5.adaptadores.juego import rutas
 from nexus5.adaptadores.juego.contrato import VersionDistinta
 from nexus5.adaptadores.juego.enlace import Enlace
 from nexus5.agente.bucle import Agente, Entorno
-from nexus5.agente.parar import FICHERO, TECLA, Parar, codigo_tecla
+from nexus5.agente.parar import FICHERO, Parar
 from nexus5.agente.preparar import Locomotora, en_otro_hilo, por_carpeta, por_huella
 from nexus5.agente.unico import YaHayOtro, candado, unico
 from nexus5.config.carga import preferencia
@@ -95,13 +94,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--tren", help="carpeta de trenes/; sin ella, lo reconoce")
     p.add_argument("--escenario", type=Path, help="carpeta del escenario; sin ella, lo reconoce")
     p.add_argument("--mandar", action="store_true", help="V5 mueve el freno")
-    p.add_argument("--tecla", default=TECLA, help="con --mandar, la que le quita la palanca")
     p.add_argument("--abrir", action="store_true", help="abre el panel en el navegador")
     args = p.parse_args(argv)
-    try:
-        codigo_tecla(args.tecla)
-    except ValueError as e:
-        p.error(str(e))
     try:
         with unico(candado()):
             return _llevar(args)
@@ -112,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def _llevar(args: argparse.Namespace) -> int:
     estado = EstadoPanel()
-    parar = Parar(rutas.datos() / FICHERO, args.tecla) if args.mandar else None
+    parar = Parar(rutas.datos() / FICHERO) if args.mandar else None
     agente = Agente(
         Entorno(
             fuente=Enlace(rutas.plugins()),
@@ -133,9 +127,8 @@ def _llevar(args: argparse.Namespace) -> int:
     if parar is None:
         decir("V5 mirando: conduces tú y V5 no toca nada. Ctrl+C para acabar.")
     else:
-        tecla = f"{parar.tecla} (otra vez: vuelve a mandar), " if parar.pulsada else ""
         decir("V5 LLEVA EL FRENO. La tracción, las puertas y el AWS son tuyos.")
-        decir(f"Para quitárselo: {tecla}mover tú el freno, el fichero {parar.fichero} o Ctrl+C.")
+        decir(f"Para quitárselo: mover tú el freno, el fichero {parar.fichero} o Ctrl+C.")
     try:
         with contextlib.suppress(KeyboardInterrupt):
             correr(agente)

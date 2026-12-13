@@ -5,10 +5,8 @@ configuración que recibe el plugin no lleva ningún mando en `escribir`, así q
 orden (contrato § 5).
 
 **Mandando** (`Entorno.manda`), el plugin acepta la palanca de freno de suelto a servicio máximo:
-nunca la emergencia ni la tracción. V5 deja de mandar, y la palanca se queda donde está:
-
-- con la tecla, y otra pulsación se la devuelve;
-- con el fichero `PARAR`, o si V5 falla: ya no vuelve a mandar, y se quita el permiso al plugin.
+nunca la emergencia ni la tracción. Con el fichero `PARAR`, o si V5 falla, deja de mandar para
+siempre: la palanca se queda donde está y se quita el permiso al plugin.
 
 Cada sesión del plugin (un escenario, una cabina) empieza de cero:
 
@@ -190,14 +188,12 @@ class Agente:
         self.s: Sesion | None = None
         self.permiso = entorno.manda
         """Se pierde para siempre con el fichero `PARAR` o con un fallo."""
-        self.en_pausa = False
-        """La tecla: V5 no manda hasta que se vuelva a pulsar."""
         self.panel = entorno.panel
         self._al_panel(lambda _: None)
 
     @property
     def manda(self) -> bool:
-        return self.permiso and not self.en_pausa
+        return self.permiso
 
     # ------------------------------------------------------------ un ciclo
 
@@ -296,17 +292,8 @@ class Agente:
     def _pedido(self, peticion: Peticion) -> None:
         if not self.permiso:
             return
-        if not peticion.alterna:
-            self._avisar("para", f"V5 ya no manda ({peticion.motivo}). La palanca es tuya.")
-            self._sin_permiso()
-            return
-        self.en_pausa = not self.en_pausa
-        if self.en_pausa:
-            self._avisar("pausa", f"V5 suelta la palanca ({peticion.motivo}): es tuya.")
-            return
-        if self.s is not None and self.s.memoria is not None and self.s.piezas is not None:
-            self.s.memoria = retomar(self.s.memoria, self.s.piezas)
-        self._avisar("vuelve", f"V5 vuelve a mandar ({peticion.motivo}).")
+        self._avisar("para", f"V5 ya no manda ({peticion.motivo}). La palanca es tuya.")
+        self._sin_permiso()
 
     def _avisar(self, tipo: str, texto: str) -> None:
         self.e.pitar()
@@ -513,7 +500,7 @@ class Agente:
             return "mira"
         if not self.permiso:
             return "no_manda"
-        return "pausa" if self.en_pausa else "manda"
+        return "manda"
 
     def _presentar(self, s: Sesion, nueva: bool = False) -> None:
         datos: dict[str, Any] = {}

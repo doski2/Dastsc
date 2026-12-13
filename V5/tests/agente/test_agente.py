@@ -17,7 +17,7 @@ from nexus5.adaptadores.juego.reconocer import Huella, SinEscenario
 from nexus5.agente import bucle
 from nexus5.agente.__main__ import correr
 from nexus5.agente.bucle import Agente, Entorno
-from nexus5.agente.parar import Parar, Peticion, codigo_tecla, flanco
+from nexus5.agente.parar import Parar
 from nexus5.agente.preparar import Viaje, en_el_momento, en_otro_hilo
 from nexus5.agente.unico import YaHayOtro, unico
 from nexus5.config.carga import cargar
@@ -424,48 +424,15 @@ def test_mandando_para_en_el_anden(tmp_path: Path) -> None:
     assert [o[0] for o in ordenes] == [o.seq for o in p.plugin.ordenes]
 
 
-def test_la_tecla_quita_la_palanca_y_la_devuelve(tmp_path: Path) -> None:
-    pedidos: list[Peticion] = []
-    pitidos: list[int] = []
-    p = mandando(
-        tmp_path,
-        parar=lambda: pedidos.pop() if pedidos else None,
-        pitar=lambda: pitidos.append(1),
-    )
-    hasta_que_frene(p)
-    antes, palanca = len(p.plugin.ordenes), p.plugin.palanca
-    pedidos.append(Peticion("tecla F11", alterna=True))
-    p.vueltas(20)
-    assert len(p.plugin.ordenes) == antes
-    assert p.plugin.palanca == palanca  # se queda donde está
-    assert "V5 suelta la palanca (tecla F11): es tuya" in p.texto
-    assert pitidos == [1]
-
-    p.plugin.palanca = 0.0  # el jugador suelta el freno
-    p.vueltas(10)
-    assert len(p.plugin.ordenes) == antes
-    pedidos.append(Peticion("tecla F11", alterna=True))
-    p.vueltas(900)
-    assert "V5 vuelve a mandar (tecla F11)" in p.texto
-    assert len(p.plugin.ordenes) > antes
-    assert p.plugin.v == 0.0
-    assert 1170 - (p.plugin.s + 12.0) == pytest.approx(5.0, abs=2)
-
-
 def test_el_fichero_parar_no_tiene_vuelta(tmp_path: Path) -> None:
     fichero = tmp_path / "PARAR"
-    tecla: list[bool] = []
-    p = mandando(
-        tmp_path / "sesiones",
-        parar=Parar(fichero, pulsada=lambda: bool(tecla) and tecla.pop()),
-    )
+    p = mandando(tmp_path / "sesiones", parar=Parar(fichero))
     hasta_que_frene(p)
     antes = len(p.plugin.ordenes)
     fichero.write_text("", encoding="utf-8")
     p.vueltas(5)
     assert not fichero.exists()
     assert p.plugin.configs[-1].escribir == ()  # tampoco el plugin le dejaría
-    tecla.append(True)
     p.vueltas(100)
     assert len(p.plugin.ordenes) == antes
     assert "V5 ya no manda (fichero PARAR)" in p.texto
@@ -581,16 +548,10 @@ def test_avisa_si_se_cierra_frenando(tmp_path: Path) -> None:
     assert "V5 estaba frenando: la palanca se queda donde está" in p.texto
 
 
-def test_la_tecla_cuenta_una_vez_por_pulsacion(tmp_path: Path) -> None:
-    estados = [0x8000, 0x8000, 0, 0x8001, 0x8000, 0, 1, 0]
-    pulsada = flanco(lambda: estados.pop(0))  # la primera ya estaba abajo al arrancar
-    assert [pulsada() for _ in range(7)] == [False, False, True, False, False, True, False]
-    assert codigo_tecla("F11") == 0x7A
-    with pytest.raises(ValueError, match="no admitida"):
-        codigo_tecla("X")
+def test_un_fichero_parar_de_otro_dia_no_para_nada(tmp_path: Path) -> None:
     viejo = tmp_path / "PARAR"
     viejo.write_text("", encoding="utf-8")
-    assert Parar(viejo, pulsada=lambda: False)() is None  # uno de otro día no para nada
+    assert Parar(viejo)() is None
 
 
 # ---------------------------------------------------------------- el panel

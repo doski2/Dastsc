@@ -11,7 +11,7 @@ Qué documentos tendrá V5 y qué se aprovecha de `docs/` (V4). Se cierra al fin
 | `arquitectura.md` | Capas, una vuelta del bucle, tipos, árbitro, mando, simulador | 1 |
 | `mantenimiento.md` | CI, límites de lo que crece, dependencias, revisión periódica | Versión corta [ya escrita](../../docs/mantenimiento.md); se amplía en la 2 |
 | `tren-nuevo.md` | Cómo se mete un tren, paso a paso | 5 |
-| `uso.md` | Arrancar, parar (F11), dónde están los logs | 4 |
+| `uso.md` | Arrancar, parar (`PARAR`, Ctrl+C), dónde están los logs | 4 |
 
 ## Qué se aprovecha de `docs/` de V4
 

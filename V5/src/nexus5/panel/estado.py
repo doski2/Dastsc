@@ -120,7 +120,7 @@ class EstadoPanel:
             self._palanca = palanca
 
     def quien(self, quien: str) -> None:
-        """`manda`, `mira`, `pausa` o `no_manda`."""
+        """`manda`, `mira` o `no_manda`."""
         with self._candado:
             self._quien = quien
 

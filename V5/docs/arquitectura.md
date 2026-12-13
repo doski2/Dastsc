@@ -185,10 +185,10 @@ Los umbrales son el punto de partida de TSW6. Se ajustan con el simulador (Fase 
 con los cambios sin orden (contrato § 7.3). V5 vuelve con el objetivo siguiente, o cuando ya no hay que frenar. También si el tren se para antes de tiempo y vuelve a
 andar; salvo que el jugador tomara la palanca ya parado, que es salir.
 
-**Para apagarlo:** una tecla, el fichero `datos/PARAR` o Ctrl+C. V5 deja de mandar al momento y la palanca se queda
-donde está. La tecla es F11 (se cambia con `--tecla`): F8, la de TSW6, cambia el cartel de destino en la 323, y F11 sola no la
-usa ningún mapa de teclas. Alterna: otra pulsación le devuelve la palanca. El fichero y un fallo de V5 no tienen vuelta, y
-además le quitan el permiso al plugin. La tecla no llega si el juego se ejecuta como administrador y V5 no (J49).
+**Para apagarlo:** el fichero `datos/PARAR` o Ctrl+C. V5 deja de mandar al momento y la palanca se queda donde está. El
+fichero y un fallo de V5 no tienen vuelta, y además le quitan el permiso al plugin. **Sin tecla:** F11 no llegaba con el juego
+delante, porque se ejecuta como administrador y V5 no (J49), y sí con el navegador del panel, donde es la pantalla completa
+(sesión 38). Para quitarle una frenada basta con mover el freno.
 
 ## 7. Mando: de deceleración a palanca
 
