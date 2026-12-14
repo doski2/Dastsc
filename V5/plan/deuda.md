@@ -6,5 +6,5 @@ fila y se apunta en [SESIONES](SESIONES.md). Las reglas están en
 
 | Nº | Desde | Qué | Por qué importa | Cuándo se paga |
 | --- | --- | --- | --- | --- |
-| D4 | 2026-12-12 | `herramientas/tren.py` (448 líneas) y `NexusLab.lua` (426) pasan del aviso de 400 | Solo aviso | Cuando se toquen |
+| D4 | 2026-12-12 | Pasan del aviso (2026-12-14): `agente/bucle.py` (572 líneas), `herramientas/informe.py` (492), `herramientas/tren.py` (448), `NexusV5.lua` (427) y `NexusLab.lua` (426), de 400; `tests/agente/test_agente.py` (619) y `tests/adaptadores/test_plugin_v5.py` (590), de 400 en tests | Solo aviso: ninguno llega al máximo | Cuando se toquen; `bucle.py`, antes de 600 |
 | D6 | 2026-12-12 | La carpeta de la app del RailDriver está fija en `herramientas/fichas_app.py`, con su versión | Al actualizar la app, deja de encontrarse | Cuando cambie la app, o al mover las herramientas fuera de `lab` |
