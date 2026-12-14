@@ -225,6 +225,8 @@ class Agente:
             self._alarma(s, traza)
             assert s.piezas is not None
             a_inicio = s.piezas.perfil_arbitro.a_inicio_ms2
+            if traza.horario is not None:
+                a_inicio = traza.horario.a_inicio_ms2  # el del nivel de horario (0008)
             self._al_panel(lambda p: p.ciclo(traza, a_inicio))
             if (segundo := int(traza.t_s)) != s.apuntado:
                 s.apuntado = segundo

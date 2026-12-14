@@ -60,5 +60,5 @@ La opción 2. El usuario aceptó escribirla e implementarla el 2026-12-14.
 - El simulador puede dar la hora del juego (`Escenario.hora_inicio_s`); `lab.conducir` la toma del servicio.
 - **Falta en el juego:** confirmar que `DueTime` es la llegada, ver una frenada con B2 y otra con B3 de verdad, y medir lo que
   frena la palanca entre B2 y B3.
-- **Pendiente:** el nivel en el panel. Y si algún día V5 lleva la tracción, esta decisión se revisa: con tracción se puede llegar
-  justo a la hora.
+- El panel lo enseña en la cabecera (nivel, retraso y si vale B3).
+- **Pendiente:** si algún día V5 lleva la tracción, esta decisión se revisa: con tracción se puede llegar justo a la hora.

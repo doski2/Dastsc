@@ -86,6 +86,8 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
   5 s tarde: cuadra con que `DueTime` es la llegada). En el 2P11 simulado, forzando cada nivel: −1,7/+0,3 · −1,4/+0,3 ·
   −0,05/+0,35 m, sin apurar ni soltar y volver; 69,4 · 67,0 · 64,3 min.
 - **Comprobado:** 386 tests, ruff, pyright y 11 contratos; la batería, igual (sus escenarios no tienen horario).
+- **El nivel en el panel:** una etiqueta en la cabecera («a tiempo · 34 s antes», ámbar tarde, rojo muy tarde, «· B3»), y
+  «empezará a frenar en…» con el umbral del nivel. 387 tests. Falta verlo pintado.
 
 ## 2026-12-13 (39) — Sesiones copiadas a `Z:`; fuera la tecla F11 (sin juego)
 

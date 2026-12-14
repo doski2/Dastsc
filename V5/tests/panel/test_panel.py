@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 import pytest
 
 from nexus5.nucleo.envio import EstadoEnvio
+from nexus5.nucleo.horario import Horario, Nivel
 from nexus5.nucleo.lectura import CartelLeido, SenalLeida
 from nexus5.nucleo.medidas import Medidas
 from nexus5.nucleo.mundo import Calidad, EstadoMundo, Parada, Situacion
@@ -82,6 +83,15 @@ def test_la_foto_va_en_las_unidades_del_hud_y_es_json() -> None:
     assert a["carteles"] == [{"mph": 45.0, "m": 300.0}, {"mph": 30.0, "m": 900.0}]
     assert a["senal"] == {"m": 350.0, "estado": 0, "rojo": False}
     assert a["avisos"] == ["AWS: púlsalo"]
+
+
+def test_el_horario_dice_el_nivel_y_cuanto_se_va_tarde() -> None:
+    p = panel()
+    p.ciclo(traza(), 0.45)
+    assert p.foto()["ahora"]["horario"] is None
+    h = Horario(Nivel.MUY_TARDE, 131.6, 0.85, True)
+    p.ciclo(replace(traza(), horario=h), 0.85)
+    assert p.foto()["ahora"]["horario"] == {"nivel": "muy tarde", "retraso_s": 132, "b3": True}
 
 
 def test_la_palanca_dice_si_hay_emergencia_o_traccion() -> None:

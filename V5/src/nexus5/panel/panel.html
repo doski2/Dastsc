@@ -88,7 +88,7 @@ svg text { fill: var(--tenue); font-size: 12px; }
 <body>
 <div id="pantalla">
   <header>
-    <b>Nexus V5</b><span class="chip" id="quien">—</span><span id="servicio"></span><span class="chip" id="conexion">conectando…</span>
+    <b>Nexus V5</b><span class="chip" id="quien">—</span><span id="servicio"></span><span class="chip oculto" id="horario"></span><span class="chip" id="conexion">conectando…</span>
   </header>
 
   <section class="caja" id="vel">
@@ -195,6 +195,15 @@ function via(a) {
   html("via", h);
 }
 
+/* Cómo se va de horario: decide cuánto freno usa V5 (ADR 0008). */
+function horario(h) {
+  $("horario").classList.toggle("oculto", !h);
+  if (!h) return;
+  const r = h.retraso_s, cuanto = r > 0 ? `${f(r)} s tarde` : r < 0 ? `${f(-r)} s antes` : "en hora";
+  texto("horario", `${h.nivel} · ${cuanto}${h.b3 ? " · B3" : ""}`);
+  $("horario").className = "chip " + ({ "tarde": "ojo", "muy tarde": "mal" }[h.nivel] ?? "ok");
+}
+
 function grafica(fr) {
   if (!fr || fr.puntos.length < 2) return;
   $("ley").classList.remove("oculto");
@@ -235,6 +244,7 @@ function pintar(e) {
   const mas = a.v_mph - a.limite_mph;
   $("v").className = hay(a.limite_mph) && hay(a.v_mph) ? (mas > 1 ? "pasa" : mas > -2 ? "cerca" : "") : "";
   texto("lim", f(a.limite_mph));
+  horario(a.horario);
   texto("pend", !hay(a.pendiente) || Math.abs(a.pendiente) < 0.1 ? "llano" : `${a.pendiente > 0 ? "sube" : "baja"} ${f(Math.abs(a.pendiente), 1)} %`);
 
   const [que, por, clase] = frase(e, a);

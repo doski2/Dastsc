@@ -206,6 +206,13 @@ class EstadoPanel:
             "rojo_m": _n(m.rojo_m, 0),
             "avisos": list(z.avisos),
             "envio": z.envio.value,
+            "horario": None
+            if z.horario is None or z.horario.retraso_s is None
+            else {
+                "nivel": z.horario.nivel.value,
+                "retraso_s": _n(z.horario.retraso_s, 0),
+                "b3": z.horario.fuerte,
+            },
         }
 
     def _seguir_frenada(self, z: Traza, a_inicio_ms2: float) -> None:
