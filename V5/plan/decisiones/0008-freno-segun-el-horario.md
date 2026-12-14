@@ -37,7 +37,9 @@ La opción 2. El usuario aceptó escribirla e implementarla el 2026-12-14.
 
 - **Retraso** = hora del juego + lo que falta para llegar − hora del horario. Lo que falta se cuenta yendo al límite (o más
   rápido, si ya se va) y frenando con la frenada de siempre: es la llegada más temprana razonable, así que en la duda se va
-  «a tiempo». Por debajo de 1 m/s, o sin horario, sin reloj o sin distancia, no se cambia de nivel.
+  «a tiempo». Por debajo de 1 m/s, o sin horario, sin reloj o sin distancia, no se cambia de nivel. El límite es el de cada
+  tramo hasta la parada, con los carteles de vía del plugin, y el del último cartel que pasó la punta mientras la vía aún da
+  el viejo (sesión 41: con solo el límite de ahora, al arrancar salía hasta «3225 s tarde»).
 - **Niveles** (`frenado.horario` en `config/usuario.toml`):
 
   | Nivel | Cuándo | Empieza a frenar con | Planifica con |

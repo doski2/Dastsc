@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from nexus5.nucleo.horario import (
@@ -13,6 +15,7 @@ from nexus5.nucleo.horario import (
     mirar,
     retraso_s,
 )
+from nexus5.nucleo.lectura import CartelLeido
 from nexus5.nucleo.medidas import Medidas
 from nexus5.nucleo.mundo import Calidad, EstadoMundo, Parada, Situacion
 
@@ -26,6 +29,7 @@ def mundo(
     limite: float = 20.0,
     distancia: float = 1000.0,
     a_las: float | None = SIETE + 100,
+    carteles: tuple[CartelLeido, ...] = (),
 ) -> EstadoMundo:
     valores = {} if hora is None else {"hora_s": hora}
     parada = Parada("Aston", distancia, 150.0, Calidad.BUENA, hora_s=a_las)
@@ -41,7 +45,7 @@ def mundo(
         situacion=Situacion(parada),
         frena_el_tren=(),
         longitud_m=144.0,
-        medidas=Medidas(0.0, v, 0.0, limite, (), (), valores),
+        medidas=Medidas(0.0, v, 0.0, limite, carteles, (), valores),
     )
 
 
@@ -56,6 +60,36 @@ def test_lo_que_falta_es_ir_al_limite_y_frenar_con_la_frenada_de_siempre() -> No
     assert falta_s(10, 1000, 20, 0.5) == pytest.approx(70)
     # Ya frenando: con la deceleración constante, el doble de lo que tardaría sin frenar.
     assert falta_s(10, 50, 20, 0.5) == pytest.approx(10)
+
+
+def test_lo_que_falta_cuenta_los_carteles_hasta_la_parada() -> None:
+    # 200 m a 10, y desde ahí a 20: 20 s; 400 m a 20 (20 s) y frenar desde 20 (40 s).
+    assert falta_s(10, 1000, 10, 0.5, [(200, 20)]) == pytest.approx(80)
+    # Los carteles de detrás de la parada no cuentan.
+    assert falta_s(10, 1000, 10, 0.5, [(1200, 5)]) == pytest.approx(falta_s(10, 1000, 10, 0.5))
+    # Un cartel de 5 a 900 m: a 20 hasta 600 m (30 s), frenando hasta 10 en el cartel (20 s); allí
+    # baja a 5 al momento, 75 m a 5 (15 s) y frena desde 5 (10 s).
+    assert falta_s(20, 1000, 20, 0.5, [(900, 5)]) == pytest.approx(30 + 20 + 15 + 10)
+
+
+def test_arrancando_con_un_limite_alto_y_la_parada_cerca_no_sale_una_hora() -> None:
+    # Bournville (sesión 41): a 1,2 m/s, 1713 m, 90 mph. Antes, 2·1713/1,2 = 2855 s.
+    assert falta_s(1.2, 1713, 40.2, 0.45) == pytest.approx(math.sqrt(2 * 0.45 * 1713) / 0.45)
+
+
+def test_pasado_un_cartel_cuenta_su_limite_aunque_la_via_aun_de_el_viejo() -> None:
+    # Alvechurch (sesión 41): a 13,4 m/s, un cartel de 31,3 m/s a 14 m, y la parada a 4000 m.
+    antes = mundo(v=13.4, limite=13.4, distancia=4000, carteles=(CartelLeido(1, 31.3, 14.0),))
+    h, memoria = mirar(antes, PERFIL, MemoriaHorario(), False)
+    # La punta lo pasa: el plugin lo quita, pero la vía sigue a 13,4 hasta que pasa la cola.
+    despues = mundo(v=13.4, limite=13.4, distancia=3990)
+    h2, memoria2 = mirar(despues, PERFIL, memoria, False)
+    assert memoria2.limite_punta_ms == 31.3
+    assert h.retraso_s is not None and h2.retraso_s is not None
+    assert h2.retraso_s == pytest.approx(h.retraso_s, abs=2)
+    # Sin recordarlo, 4 km a 13,4 m/s: más de 100 s más tarde.
+    sin_recordar = retraso_s(despues, 0.45)
+    assert sin_recordar is not None and sin_recordar > h.retraso_s + 100
 
 
 def test_el_retraso_es_la_llegada_menos_el_horario() -> None:
