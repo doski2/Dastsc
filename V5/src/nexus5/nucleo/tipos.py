@@ -59,6 +59,10 @@ class Capacidad:
     """Lo que decelera el tren en este momento."""
     frena_otro: bool = False
     """La palanca ya frena y no la puso V5."""
+    retardo_minima_s: float | None = None
+    """Como `retardo_s`, pero hasta el freno más suave; `None`: el mismo."""
+    cuesta_adelante_ms2: tuple[float, ...] = ()
+    """Lo que cambia todo esto por la cuesta tras avanzar 1, 2… veces `mundo.PASO_ADELANTE_M`."""
 
 
 class Modo(StrEnum):
@@ -97,6 +101,8 @@ class Decision:
     justo: bool = False
     """Se empieza con lo justo, sin reserva: la frenada final, que se empieza cuando el freno más
     suave deja el tren en el punto. Con reserva frenaría de más y volvería a soltar (sesión 38)."""
+    fuerte: bool = False
+    """Se planifica con el servicio máximo y no con `a_confort_ms2`: se va muy tarde (ADR 0008)."""
 
     @property
     def ganador(self) -> Evaluado | None:

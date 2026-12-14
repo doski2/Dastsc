@@ -15,6 +15,7 @@ from nexus5.config.carga import Cargado
 from nexus5.mando.curva import MandoCurva, PerfilCurva
 from nexus5.nucleo.arbitro import PerfilArbitro
 from nexus5.nucleo.envio import PerfilEnvio
+from nexus5.nucleo.horario import PerfilHorario
 from nexus5.nucleo.medidas import Campo
 from nexus5.nucleo.mundo import PerfilMundo
 from nexus5.nucleo.paso import FamiliaMando, Piezas, Situador
@@ -130,4 +131,18 @@ def montar(cargado: Cargado, situador: Situador) -> Piezas:
         perfil_arbitro=PerfilArbitro(c.numero("frenado.decel_inicio_ms2")),
         mando=mando,
         perfil_envio=_envio(c),
+        perfil_horario=_horario(c),
+    )
+
+
+def _horario(c: ConfigResuelta) -> PerfilHorario | None:
+    if c.valor("frenado.horario.activo") is not True:
+        return None
+    return PerfilHorario(
+        tarde_s=c.numero("frenado.horario.tarde_s"),
+        muy_tarde_s=c.numero("frenado.horario.muy_tarde_s"),
+        histeresis_s=c.numero("frenado.horario.histeresis_s"),
+        a_inicio_ms2=c.numero("frenado.decel_inicio_ms2"),
+        a_inicio_tarde_ms2=c.numero("frenado.horario.decel_inicio_tarde_ms2"),
+        a_inicio_muy_tarde_ms2=c.numero("frenado.horario.decel_inicio_muy_tarde_ms2"),
     )

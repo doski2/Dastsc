@@ -109,16 +109,18 @@ def test_como_uso_v5_el_freno() -> None:
             ciclo("ceder", "lleva la palanca el jugador (Uno)", 299),
             ciclo("ceder", "frena freno del tren", 200),
             ciclo("libre", "Uno", 400, orden=orden(0.0)),
-            ciclo("libre", "Uno", 30, orden=orden(0.0)),
+            ciclo("libre", "Uno", 140, orden=orden(0.0)),  # soltar al llegar cerca no cuenta
+            ciclo("frenar", "Uno", 90, orden=orden(-0.25)),
+            ciclo("libre", "Uno", 30, orden=orden(0.0)),  # este sí: el freno lo puso ahí
             ciclo("ceder", "frena freno del tren", 5, v=0.0),  # puertas abiertas
         ],
         suelto=0.0,
     )
-    assert uso == Uso(3, ("a 20 mph, a 300 m de Uno",), 1, ("Uno",), 0)
+    assert uso == Uso(5, ("a 20 mph, a 300 m de Uno",), 1, ("Uno",), 0)
     texto = escribir(analisis(viaje(frena_en=1830)), "Prueba", uso)
-    assert "Movió la palanca 3 veces" in texto
+    assert "Movió la palanca 5 veces" in texto
     assert "Se la tomaste 1 vez: a 20 mph, a 300 m de Uno" in texto
-    assert "**Soltó el freno a menos de 60 m del andén:** Uno" in texto
+    assert "**Soltó y volvió a frenar a menos de 150 m del andén:** Uno" in texto
 
 
 def test_si_el_tren_frena_distinto_se_ve_en_el_error() -> None:

@@ -80,6 +80,12 @@
       ],
       "doc": "se empieza a frenar cuando hace falta esto"
     },
+    "frenado.horario": {
+      "capas": [
+        "usuario"
+      ],
+      "doc": "cuánto freno se usa según cómo se va de horario (0008)"
+    },
     "panel.puerto": {
       "capas": [
         "usuario"

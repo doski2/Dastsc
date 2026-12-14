@@ -19,6 +19,7 @@ Aceptadas por el usuario el 2026-12-12, todas con la recomendación:
 - **A3.** V5 para 20 m antes de una señal en rojo.
 - **A4.** V5 no pulsa el AWS ni el hombre muerto en la v1: avisa. Si el tren frena por su cuenta, V5 no manda nada.
 - **A5.** En la 323, V5 planifica con B2. B3 queda para cuando ya no se llega de otra forma.
+  - *Enmienda 2026-12-14 ([0008](0008-freno-segun-el-horario.md)):* yendo más de 120 s tarde, también planifica con B3.
 
 ## Consecuencias
 

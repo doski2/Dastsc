@@ -264,6 +264,9 @@ def test_cada_coche_tiene_su_pendiente() -> None:
     v.ir(438, valores={"gradiente": 2.0})  # la punta entró en la cuesta en 400
     # Centros de los coches: 438, 414, 390…
     assert v.situacion.por_coche_pct == (2.0, 2.0, 0.0, 0.0, 0.0, 0.0)
+    # Tras 20 m: el primero pasa de la punta (450) y se supone la de ahora; el tercero ya sube.
+    assert len(v.situacion.adelante_pct) == 16
+    assert v.situacion.adelante_pct[1] == (2.0, 2.0, 2.0, 0.0, 0.0, 0.0)
 
 
 def test_sin_posicion_no_hay_nada() -> None:

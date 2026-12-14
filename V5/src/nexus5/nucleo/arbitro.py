@@ -18,6 +18,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from nexus5.nucleo.mundo import PASO_ADELANTE_M
 from nexus5.nucleo.tipos import Capacidad, Decision, Evaluado, Modo, Objetivo, Propuesta
 
 V_PARADO_MS = 0.1
@@ -49,6 +50,8 @@ TOLERANCIA = 1.02
 class PerfilArbitro:
     a_inicio_ms2: float
     """Se empieza a frenar cuando hace falta esto."""
+    fuerte: bool = False
+    """Se planifica con el servicio máximo (B3 en la 323): se va muy tarde (ADR 0008)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,16 +97,44 @@ def _clave(e: Evaluado) -> tuple[str, str]:
     return e.objetivo.politica, e.objetivo.clave
 
 
+def para_con_el_minimo(v_ms: float, cap: Capacidad) -> float:
+    """Metros hasta parar con el freno más suave, con la cuesta que irá pisando el tren.
+
+    Con ese freno, la cuesta pesa mucho: 0,04 m/s² más movían la parada 9 m, y en cuanto un coche
+    entraba en la subida se soltaba y se volvía a frenar (sesión 40). Por eso no basta la de ahora.
+    """
+    retardo = cap.retardo_s if cap.retardo_minima_s is None else cap.retardo_minima_s
+    v_tras = max(0.0, v_ms - max(0.0, cap.a_ahora_ms2) * retardo)
+    s = (v_ms + v_tras) / 2 * retardo
+    energia = v_tras**2 / 2
+    cambios = cap.cuesta_adelante_ms2
+    while True:
+        k = int(s // PASO_ADELANTE_M)
+        cambio = cambios[min(k, len(cambios)) - 1] if k > 0 and cambios else 0.0
+        a = cap.a_minima_ms2 + cambio
+        if k >= len(cambios) and a <= 0:
+            return math.inf
+        tramo = (k + 1) * PASO_ADELANTE_M - s
+        if a > 0 and a * tramo >= energia:
+            return s + energia / a
+        energia -= a * tramo
+        s += tramo
+
+
 def _final(
     v_ms: float, evaluados: Sequence[Evaluado], cap: Capacidad, memoria: MemoriaArbitro
-) -> tuple[Evaluado, bool] | None:
-    """La parada que ya se hace con el freno más suave, y si toca tenerlo puesto o suelto.
+) -> tuple[Evaluado, bool, float] | None:
+    """La parada que ya se hace con el freno más suave, si toca tenerlo puesto o suelto, y los
+    metros que se quedaría corto con él (negativos: se pasaría).
 
     Con el freno más suave (−0,25 en la 323) el tren puede parar antes de lo que hace falta. Soltar
     entonces por la deceleración necesaria hacía soltar y volver a frenar en los últimos metros
     (sesión 38). Así que, desde `FINAL_DESDE_M`, se suelta en cuanto ese freno se queda corto y se
     vuelve a frenar justo cuando deja el tren en el punto. Solo se suelta otra vez si el freno
     resulta más fuerte de lo que se creía.
+
+    Cerca de la parada tampoco empieza a frenar la regla de siempre si ese freno se queda corto: lo
+    soltaba al ciclo siguiente (sesión 40).
 
     A paso de hombre la deceleración necesaria engaña: cambia mucho en un metro. Soltar por ella a
     1 m/s dejaba llegar al punto en marcha (TSW6 V3), y cuesta arriba el tren se paraba solo.
@@ -117,24 +148,24 @@ def _final(
         return None
     clave, o = _clave(e), e.objetivo
     en_final = memoria.final == clave
-    por_ella = memoria.frenando and o.distancia_m <= FINAL_DESDE_M
-    if not (en_final or por_ella or v_ms < V_FINAL_MS):
+    cerca = o.distancia_m <= FINAL_DESDE_M
+    if not (en_final or cerca or v_ms < V_FINAL_MS):
         return None
-    v_tras = max(0.0, v_ms - max(0.0, cap.a_ahora_ms2) * cap.retardo_s)
-    para_en = (v_ms + v_tras) / 2 * cap.retardo_s + v_tras**2 / (2 * cap.a_minima_ms2)
-    corto = o.distancia_m - o.margen_m - para_en
+    corto = o.distancia_m - o.margen_m - para_con_el_minimo(v_ms, cap)
     sigue = corto <= CORTO_SIGUE_M
     if en_final and memoria.frenando:
         # Mientras el freno entra, la cuenta cambia con el retardo: no se suelta por eso. A paso de
         # hombre, tampoco: soltar ahí solo sirve para llegar al punto en marcha.
-        return e, sigue or cap.retardo_s > 0 or v_ms < V_ARRASTRE_MS
+        return e, sigue or cap.retardo_s > 0 or v_ms < V_ARRASTRE_MS, corto
     if en_final:
-        return e, corto <= CORTO_EMPIEZA_M
-    if por_ella:
-        if corto <= CORTO_SIGUE_M:
-            return (e, True) if v_ms < V_FINAL_MS else None
-        return e, sigue
-    return (e, True) if corto <= CORTO_EMPIEZA_M else None
+        return e, corto <= CORTO_EMPIEZA_M, corto
+    if cerca and memoria.frenando:
+        if sigue:
+            return (e, True, corto) if v_ms < V_FINAL_MS else None
+        return e, False, corto
+    if cerca:
+        return e, corto <= CORTO_EMPIEZA_M, corto
+    return (e, True, corto) if corto <= CORTO_EMPIEZA_M else None
 
 
 def decidir(
@@ -169,7 +200,7 @@ def decidir(
     if not evaluados:
         return Decision(Modo.LIBRE, 0.0, "nada por delante"), MemoriaArbitro()
 
-    confort = cap.a_confort_ms2
+    confort = cap.a_max_ms2 if perfil.fuerte else cap.a_confort_ms2
     inicio = min(perfil.a_inicio_ms2, FACTOR_CONFORT * confort)
     entra = inicio * (FACTOR_HEREDAR if memoria.frenando else 1.0)
     activos = [e for e in evaluados if _clave(e) in memoria.activos or e.a_plan_ms2 >= entra]
@@ -185,7 +216,8 @@ def decidir(
         apura = modo in (Modo.APURAR, Modo.NO_LLEGA)
         orden = (por, *(e for e in evaluados if e is not por))
         claves = frozenset(_clave(e) for e in (por, *activos))
-        return Decision(modo, a, motivo, orden, justo), MemoriaArbitro(True, apura, claves, final)
+        decision = Decision(modo, a, motivo, orden, justo, perfil.fuerte)
+        return decision, MemoriaArbitro(True, apura, claves, final)
 
     ganador = activos[0] if activos else evaluados[0]
     a, quien = ganador.a_plan_ms2, ganador.objetivo.motivo
@@ -213,10 +245,14 @@ def decidir(
         return Decision(Modo.LIBRE, 0.0, f"{quien}: ya frena el jugador", evaluados), memoria
     final: tuple[str, str] | None = None
     if (fin := _final(v_ms, evaluados, cap, memoria)) is not None:
-        e, puesto = fin
+        e, puesto, corto = fin
         final = _clave(e)
         if puesto:
-            pedida = min(max(e.a_plan_ms2, cap.a_minima_ms2), confort)
+            # Si el freno más suave deja el tren en el punto, ese: con más, soltaba enseguida.
+            basta = corto >= -CORTO_EMPIEZA_M
+            pedida = (
+                cap.a_minima_ms2 if basta else min(max(e.a_plan_ms2, cap.a_minima_ms2), confort)
+            )
             motivo = f"{e.objetivo.motivo}: hasta parar"
             return frenar(Modo.FRENAR, pedida, motivo, e, final, justo=True)
         # Suelta hasta el momento justo: esta parada ya no hace frenar por la regla de siempre.

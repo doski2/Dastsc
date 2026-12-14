@@ -12,3 +12,4 @@ Una decisión = un archivo numerado, con la [plantilla](0000-plantilla.md). Una 
 | [0005](0005-app-del-raildriver.md) | V5 depende de la app del RailDriver para ejecutar el plugin | Aceptada |
 | [0006](0006-cierre-de-la-fase-l.md) | Cierre de la Fase L y paso a la Fase 1 | Aceptada |
 | [0007](0007-seguridad-y-cesion.md) | Cierre de la Fase 1: seguridad del tren y cesión al jugador | Aceptada |
+| [0008](0008-freno-segun-el-horario.md) | Cuánto freno usa V5, según cómo se va de horario | Aceptada |

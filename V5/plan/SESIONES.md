@@ -20,7 +20,7 @@ Paso 2, el **informe de sesión**, hecho (sesión 31): `python -m nexus5.herrami
 **Paso 3, mandar el freno: probado en el juego (sesión 33).** V5 paró solo en tres andenes, a 3,4 · 4,7 · 5,8 m (objetivo, 5).
 
 **Últimos metros:** la palanca entre muescas, **probada en el juego** (sesión 38, 2P11): 6 paradas de V5 a 1,6–5,3 m del final.
-En dos todavía soltaba y volvía a frenar; **arreglado sin juego** en la sesión 38 (frenada final con el freno más suave).
+El soltar y volver a frenar seguía en el juego (sesión 40, Alvechurch); **arreglado otra vez sin juego** en la sesión 40.
 
 **Paso 4, ceder la palanca: hecho sin juego (sesión 35).**
 
@@ -28,7 +28,8 @@ En dos todavía soltaba y volvía a frenar; **arreglado sin juego** en la sesió
 
 **Lo siguiente:**
 1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261213T161609_class323`) y pasarles el informe.
-2. Ver en el juego la frenada final de la sesión 38: el informe dice si «soltó el freno a menos de 60 m».
+2. Ver en el juego la frenada final de la sesión 40: el informe dice si «soltó y volvió a frenar a menos de 150 m».
+   Y el freno según el horario (0008): una frenada «tarde» y otra «muy tarde» (B3), y que `DueTime` es la llegada (HUD).
 3. El paso 5 (medir y ajustar) y el 7 (las 10 sesiones de salida): `20261213T161609_class323` es la primera buena.
 4. Preguntar al usuario qué le parece el panel.
 
@@ -55,6 +56,36 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-14 (40) — Solo frenaba con B1; el soltar y volver a frenar, otra vez; freno según el horario (sin juego)
+
+- **Sesión del usuario** `20261214T003220_class323` (2P11, 5,1 km, 7 min, una parada): Alvechurch a 2,8 m del final.
+- **Solo −0,25 y algo de −0,30:** V5 empieza cuando hacen falta 0,45 m/s² (`decel_inicio_ms2`), y B1 ya da 0,38 más el rodar.
+  En el simulador, 0,60 usa de −0,25 a −0,50 y para igual de bien; 0,65 se pasa 4 m en Kings Norton (cuesta abajo, apura). **El
+  usuario lo deja en 0,45:** cuánto freno usar dependerá de cómo se vaya de horario.
+- **Soltaba y volvía a frenar en Alvechurch a 99–73 m,** y el informe no lo vio (miraba solo los últimos 60 m). En el simulador
+  pasaba en casi todas las paradas del 2P11. Tres causas, tres arreglos (`nucleo/arbitro.py`, `_final`):
+  1. **El retardo:** antes de frenar se contaba el de llegar a B2 (0,75 s); al entrar B1 bajaba a 0,25 s, la cuenta salía 2–3 m
+     corta y soltaba. `Capacidad.retardo_minima_s`, hasta el freno más suave, para la frenada final.
+  2. **La cuesta:** con B1, 0,04 m/s² más movían la parada 9 m. El situador da la pendiente que pisará cada coche al avanzar
+     (`Situacion.adelante_pct`, cada 10 m hasta 160): la vía que ya leyó la punta y, más allá, la de la punta ahora.
+     `para_con_el_minimo` la cuenta tramo a tramo.
+  3. **El relevo:** la regla de siempre empezaba a frenar a menos de 150 m y la frenada final lo soltaba al ciclo siguiente. Ahora,
+     cerca de la parada y sin frenar, manda la frenada final. Y al volver a frenar pide el freno más suave si deja el tren a
+     0,3 m del punto (antes pedía la deceleración del plan, −0,30, y soltaba enseguida).
+- **2P11 simulado** (`lab.conducir`): de 24 sueltas en los últimos 150 m a 11 (una por parada, la prevista); paradas de
+  −1,9/+0,1 a −1,7/+0,3 m; queda Sutton Coldfield, en el borde (frena con B1 por la regla normal y suelta 1 s).
+  **Batería:** andenes, soltar y volver 5 → 3 de 35; episodios de V4, 1 → 0 de 91 y paradas de −1,9/+0,1 a −0,7/+0,3 m.
+- **El informe** cuenta ahora «soltó y volvió a frenar» en los últimos 150 m: un freno que V5 puso ahí y soltó. En la sesión
+  del usuario, Alvechurch.
+- **Comprobado:** 377 tests, ruff, pyright y 11 contratos. Falta verlo en el juego.
+- **Freno según el horario ([ADR 0008](decisiones/0008-freno-segun-el-horario.md)), pedido por el usuario.** El escenario trae
+  `DueTime` por parada y el plugin la hora del juego; retraso = hora + lo que falta − horario. A tiempo, 0,45 (B1); desde 30 s
+  tarde, 0,60 (hasta B2); desde 120 s, 0,85 y B3. Nuevo `nucleo/horario.py`; la parada lleva su hora desde el situador
+  (`Etapa.hora_s`, `Parada.hora_s`); el log apunta `horario`/`retraso_s` y el informe el retraso de cada parada (Alvechurch,
+  5 s tarde: cuadra con que `DueTime` es la llegada). En el 2P11 simulado, forzando cada nivel: −1,7/+0,3 · −1,4/+0,3 ·
+  −0,05/+0,35 m, sin apurar ni soltar y volver; 69,4 · 67,0 · 64,3 min.
+- **Comprobado:** 386 tests, ruff, pyright y 11 contratos; la batería, igual (sus escenarios no tienen horario).
 
 ## 2026-12-13 (39) — Sesiones copiadas a `Z:`; fuera la tecla F11 (sin juego)
 

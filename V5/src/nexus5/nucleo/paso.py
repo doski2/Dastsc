@@ -13,6 +13,8 @@ from typing import Any, Protocol
 from nexus5.nucleo.arbitro import MemoriaArbitro, PerfilArbitro, decidir
 from nexus5.nucleo.cesion import MemoriaCesion, ceder
 from nexus5.nucleo.envio import EstadoEnvio, MemoriaEnvio, PerfilEnvio, enviar
+from nexus5.nucleo.horario import Horario, MemoriaHorario, PerfilHorario
+from nexus5.nucleo.horario import mirar as mirar_horario
 from nexus5.nucleo.lectura import Lectura
 from nexus5.nucleo.medidas import Campo, Medidas, normalizar
 from nexus5.nucleo.mundo import EstadoMundo, MemoriaMundo, PerfilMundo, Situacion, actualizar
@@ -54,6 +56,8 @@ class Piezas:
     perfil_arbitro: PerfilArbitro
     mando: FamiliaMando
     perfil_envio: PerfilEnvio
+    perfil_horario: PerfilHorario | None = None
+    """`None`: el freno no depende del horario."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +70,7 @@ class Memoria:
     arbitro: MemoriaArbitro = field(default_factory=MemoriaArbitro)
     cesion: MemoriaCesion = field(default_factory=MemoriaCesion)
     envio: MemoriaEnvio = field(default_factory=MemoriaEnvio)
+    horario: MemoriaHorario = field(default_factory=MemoriaHorario)
 
     @classmethod
     def al_empezar(cls, piezas: Piezas) -> Memoria:
@@ -86,6 +91,7 @@ class Traza:
     orden: Orden | None
     envio: EstadoEnvio
     avisos: tuple[str, ...]
+    horario: Horario | None = None
 
 
 def sin_mandar(memoria: Memoria) -> Memoria:
@@ -107,11 +113,19 @@ def paso(memoria: Memoria, lectura: Lectura, piezas: Piezas) -> tuple[Memoria, O
     mundo, m_mundo = actualizar(medidas, lectura, situacion, memoria.mundo, piezas.perfil_mundo)
     propuestas = tuple(p.proponer(mundo) for p in piezas.politicas)
     capacidad = piezas.mando.capacidad(mundo, memoria.mando)
+    perfil_arbitro, horario, m_horario = piezas.perfil_arbitro, None, memoria.horario
+    if piezas.perfil_horario is not None:
+        horario, m_horario = mirar_horario(
+            mundo, piezas.perfil_horario, memoria.horario, memoria.arbitro.frenando
+        )
+        perfil_arbitro = replace(
+            perfil_arbitro, a_inicio_ms2=horario.a_inicio_ms2, fuerte=horario.fuerte
+        )
     decision, m_arbitro = decidir(
         mundo.v_ms,
         propuestas,
         capacidad,
-        piezas.perfil_arbitro,
+        perfil_arbitro,
         memoria.arbitro,
         mundo.frena_el_tren,
         mundo.palanca is not None,
@@ -144,6 +158,7 @@ def paso(memoria: Memoria, lectura: Lectura, piezas: Piezas) -> tuple[Memoria, O
         orden,
         envio,
         tuple(avisos),
+        horario,
     )
     nueva = replace(
         memoria,
@@ -153,5 +168,6 @@ def paso(memoria: Memoria, lectura: Lectura, piezas: Piezas) -> tuple[Memoria, O
         arbitro=m_arbitro,
         cesion=m_cesion,
         envio=m_envio,
+        horario=m_horario,
     )
     return nueva, orden, traza

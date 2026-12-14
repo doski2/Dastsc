@@ -147,6 +147,7 @@ def simular(
                 "nx": tren.x_m,
                 "long": esc.longitud_m,
                 "lim_via": limite,
+                **({} if esc.hora_inicio_s is None else {"hora": esc.hora_inicio_s + t}),
                 **sitio.datos,
             },
             mandos={

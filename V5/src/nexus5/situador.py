@@ -15,12 +15,19 @@ de la 0004:
 from __future__ import annotations
 
 import math
+from bisect import bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from nexus5.nucleo.lectura import Lectura
 from nexus5.nucleo.medidas import Medidas
-from nexus5.nucleo.mundo import Calidad, Parada, Situacion
+from nexus5.nucleo.mundo import (
+    ALCANCE_ADELANTE_M,
+    PASO_ADELANTE_M,
+    Calidad,
+    Parada,
+    Situacion,
+)
 from nexus5.via.geometria import Punto2
 from nexus5.via.itinerario import Estado, Etapa, seguir
 from nexus5.via.posicion import EnTesela
@@ -157,7 +164,7 @@ class SituadorVia:
             estado = replace(estado, hecha=True, parado_desde=medidas.t_s)
         m = replace(m, estado=estado)
         parada, m = self._parada(m, estado, pos)
-        return Situacion(parada, self._por_coche(m, medidas)), m
+        return Situacion(parada, *self._por_coche(m, medidas)), m
 
     def _sin_posicion(
         self, m: MemoriaSituador, pos: PosicionEnVia | None
@@ -172,7 +179,8 @@ class SituadorVia:
             # Unos ciclos sueltos lejos de la vía no hacen soltar una frenada: sigue el odómetro.
             fin, calidad = c.fin_m - (m.odo_m - c.odo_m), Calidad.BUENA
         largo = 0.0 if anden is None else anden.longitud
-        return Situacion(Parada(self.etapas[i].parada.nombre, fin, largo, calidad)), m
+        e = self.etapas[i]
+        return Situacion(Parada(e.parada.nombre, fin, largo, calidad, hora_s=e.hora_s)), m
 
     def _tesela(self, m: MemoriaSituador, nx: float, nz: float) -> MemoriaSituador:
         if m.donde is not None:
@@ -228,16 +236,17 @@ class SituadorVia:
         anden = self.etapas[i].anden
         assert anden is not None
         h = estado.hasta if i == estado.indice else self.red.hasta_anden(pos, anden, atras=0.0)
-        nombre = self.etapas[i].parada.nombre
+        nombre, hora = self.etapas[i].parada.nombre, self.etapas[i].hora_s
         if h is None:
-            parada = Parada(nombre, math.inf, anden.longitud, Calidad.NINGUNA)
+            parada = Parada(nombre, math.inf, anden.longitud, Calidad.NINGUNA, hora_s=hora)
             return parada, replace(m, comparacion=None)
         fin = h.fin - self.perfil.centro_a_punta_m
         comparacion, buena = comparar(m.comparacion, i, fin, m.odo_m)
         calidad = Calidad.BUENA if buena else Calidad.DUDOSA
         if fin < -PASADO_M:
             calidad = Calidad.NINGUNA
-        return Parada(nombre, fin, anden.longitud, calidad), replace(m, comparacion=comparacion)
+        parada = Parada(nombre, fin, anden.longitud, calidad, hora_s=hora)
+        return parada, replace(m, comparacion=comparacion)
 
     def _apuntar(
         self, m: MemoriaSituador, medidas: Medidas, ramas: list[PosicionEnVia]
@@ -266,19 +275,27 @@ class SituadorVia:
         quedan = [p for p in m.perfil if p[0] >= m.odo_m - largo]
         return replace(m, perfil=(*quedan, (m.odo_m, pct)))
 
-    def _por_coche(self, m: MemoriaSituador, medidas: Medidas) -> tuple[float, ...]:
-        """La pendiente bajo el centro de cada coche: la que leyó la punta al pasar por ahí."""
+    def _por_coche(
+        self, m: MemoriaSituador, medidas: Medidas
+    ) -> tuple[tuple[float, ...], tuple[tuple[float, ...], ...]]:
+        """La pendiente bajo el centro de cada coche: la que leyó la punta al pasar por ahí. Y la
+        que pisará cada uno al avanzar (`Situacion.adelante_pct`): pasada la punta, la de ahora."""
         largo = medidas.valores.get("longitud_m")
         if largo is None or not m.perfil:
-            return ()
-        salida: list[float] = []
-        k = len(m.perfil) - 1
-        for i in range(max(1, round(largo / self.perfil.coche_m))):
-            centro = m.odo_m - self.perfil.centro_a_punta_m - i * self.perfil.coche_m
-            while k > 0 and m.perfil[k][0] > centro:
-                k -= 1
-            salida.append(m.perfil[k][1])
-        return tuple(salida)
+            return (), ()
+        odos = [o for o, _ in m.perfil]
+        centros = [
+            m.odo_m - self.perfil.centro_a_punta_m - i * self.perfil.coche_m
+            for i in range(max(1, round(largo / self.perfil.coche_m)))
+        ]
+
+        def bajo(punto: float) -> float:
+            return m.perfil[max(bisect_right(odos, punto) - 1, 0)][1]
+
+        pasos = range(1, int(ALCANCE_ADELANTE_M / PASO_ADELANTE_M) + 1)
+        return tuple(bajo(c) for c in centros), tuple(
+            tuple(bajo(c + k * PASO_ADELANTE_M) for c in centros) for k in pasos
+        )
 
 
 def _odometro(m: MemoriaSituador, t_s: float, v_ms: float) -> MemoriaSituador:

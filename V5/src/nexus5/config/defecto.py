@@ -17,6 +17,14 @@ DEFECTO: Mapping[str, object] = {
         "exceso_limite_ms": 0.2235,  # 0,5 mph (arquitectura.md § 4)
         "decel_inicio_ms2": 0.45,  # arquitectura.md § 5.2
         "decel_max_ms2": 1.0,  # A.3: se planifica con lo más fuerte que no pase de aquí
+        "horario": {  # 0008: cuánto freno, según cómo se va de horario
+            "activo": True,
+            "tarde_s": 30.0,
+            "muy_tarde_s": 120.0,
+            "histeresis_s": 15.0,
+            "decel_inicio_tarde_ms2": 0.60,
+            "decel_inicio_muy_tarde_ms2": 0.85,
+        },
     },
     "panel": {"puerto": 8767},
 }

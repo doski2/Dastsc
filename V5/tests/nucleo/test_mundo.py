@@ -100,6 +100,11 @@ def test_la_cuesta_cuenta_coche_a_coche_y_solo_si_es_fuerte() -> None:
     assert mirar(lectura(), situacion=s).resistencia_ms2 == pytest.approx(0.01 + 0.05)
 
 
+def test_la_cuesta_que_viene_es_lo_que_cambia_respecto_a_la_de_ahora() -> None:
+    s = Situacion(por_coche_pct=(0.0,) * 4, adelante_pct=((1.0, 1.0, 0.5, 0.0), (0.0,) * 4))
+    assert mirar(lectura(), situacion=s).cuesta_adelante_ms2 == pytest.approx((0.05, 0.0))
+
+
 def test_frena_el_tren_si_el_interno_pide_mas_tres_veces() -> None:
     solo = {"Palanca": -0.5, "Interno": 1.0}
     veces = [lectura(i / 10, mandos=solo) for i in range(3)]

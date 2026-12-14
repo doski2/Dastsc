@@ -43,6 +43,19 @@ def test_etapas_sin_marcador() -> None:
     assert [e.anden is None for e in lista()] == [False, True, False, False]
 
 
+def test_la_hora_del_horario_es_la_del_juego() -> None:
+    """`DueTime` cuenta desde el inicio del escenario; el plugin da la hora del juego (ADR 0008)."""
+    servicio = Servicio("prueba", 86000.0, [], "", "", None, None)
+    servicio.paradas.extend(
+        [
+            Parada("S", "S", 300.0, 30.0, False, "cPickUpPassengers"),
+            Parada("T", "T", 0.0, 10.0, True, "cStopAtDestinations"),
+            Parada("U", "U", 600.0, 30.0, False, "cPickUpPassengers"),
+        ]
+    )
+    assert [e.hora_s for e in etapas(servicio, ANDENES)] == [86300.0, None, 200.0]
+
+
 def test_parada_corta_no_cuenta_y_larga_si() -> None:
     la_red, t = red_recta(), 0.0
     estado: Estado | None = None

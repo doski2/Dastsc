@@ -154,14 +154,23 @@ class MandoCurva:
         retardo = abs(hasta - m.freno_ms2) / (2 * ritmo)
         if m.muesca != puesta:
             retardo += ORDEN_S
+        # La frenada final va con el freno más suave: el retardo hasta él es más corto, y con el
+        # de la frenada normal empezaba antes de tiempo y soltaba enseguida (sesión 40).
+        suave = p.frena(0, v)
+        ritmo_suave = p.apretar_ms3 if suave >= m.freno_ms2 else p.soltar_ms3
+        retardo_suave = abs(suave - m.freno_ms2) / (2 * ritmo_suave)
+        if not m.muesca == puesta == 0:
+            retardo_suave += ORDEN_S
         medida = mundo.decel_ms2 if mundo.decel_ms2 is not None else libre
         return Capacidad(
             a_minima_ms2=p.frena(0, v) * m.factor + libre,
             a_confort_ms2=confort * m.factor + libre,
             a_max_ms2=p.frena(len(p.muescas) - 1, v) * m.factor + libre,
             retardo_s=retardo,
+            retardo_minima_s=retardo_suave,
             a_ahora_ms2=m.freno_ms2 * m.factor + libre if m.freno_ms2 > 0 else medida,
             frena_otro=m.muesca is None and puesta >= 0,
+            cuesta_adelante_ms2=mundo.cuesta_adelante_ms2,
         )
 
     def mandar(
@@ -202,7 +211,7 @@ class MandoCurva:
         assert decision.a_ms2 is not None
         pedido = (decision.a_ms2 - mundo.resistencia_ms2) / m.factor
         apura = decision.modo in (Modo.APURAR, Modo.NO_LLEGA)
-        tope = len(p.muescas) - 1 if apura else self._confort(v)
+        tope = len(p.muescas) - 1 if apura or decision.fuerte else self._confort(v)
 
         def la_que_llega(holgura: float) -> int:
             for i in range(tope + 1):

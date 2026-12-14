@@ -164,7 +164,13 @@ class Conduccion:
 
 
 def conducir(
-    cargado: Cargado, red: Red, lista: Sequence[Etapa], inicio: Punto2, mph: float, llano: bool
+    cargado: Cargado,
+    red: Red,
+    lista: Sequence[Etapa],
+    inicio: Punto2,
+    mph: float,
+    llano: bool,
+    hora_inicio_s: float | None = None,
 ) -> Conduccion:
     c = cargado.config
     punta = c.numero("tren.parada.centro_a_punta_m")
@@ -187,6 +193,7 @@ def conducir(
         longitud_m=c.numero("sesion.longitud_m"),
         coche_m=c.numero("fisica.resistencia.coche_m"),
         duracion_max_s=2 * fin / v + 180.0 * len(recorrido.paradas),
+        hora_inicio_s=hora_inicio_s,
     )
     via = ViaLeida(red, recorrido, esc, punta)
     x = 0.0
@@ -256,7 +263,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     cargado = cargar(args.tren, sesion={"longitud_m": 144.2})
     lista = etapas(servicio, andenes)
     print(f"{servicio.nombre} · {servicio.vehiculo}")
-    print(informe(conducir(cargado, red, lista, inicio, args.mph, args.llano)))
+    c = conducir(cargado, red, lista, inicio, args.mph, args.llano, servicio.inicio_s)
+    print(informe(c))
 
 
 if __name__ == "__main__":

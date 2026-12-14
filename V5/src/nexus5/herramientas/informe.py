@@ -39,7 +39,9 @@ from nexus5.adaptadores.juego.reconocer import Huella
 from nexus5.agente.preparar import por_carpeta
 from nexus5.config.carga import cargar
 from nexus5.montaje import montar, situador_via
+from nexus5.nucleo.arbitro import FINAL_DESDE_M
 from nexus5.nucleo.envio import EstadoEnvio
+from nexus5.nucleo.horario import DIA_S
 from nexus5.nucleo.lectura import Eco, Lectura
 from nexus5.nucleo.paso import Memoria, Piezas, Traza, paso, sin_mandar
 from nexus5.nucleo.tipos import Modo, Orden
@@ -65,8 +67,9 @@ REPOSO_S = 4.0
 """Con la palanca quieta, lo que se espera antes de medir cuánto frena."""
 TRAMO_MIN_S = 2.0
 V_MEDIR_MS = 2.0
-FINAL_M = 60.0
-"""Los últimos metros antes del andén, en los que V5 no debería soltar para volver a frenar."""
+FINAL_M = FINAL_DESDE_M
+"""Los últimos metros antes del andén: ahí V5 suelta una vez, si acaso, y frena hasta parar. Un
+freno que puso ahí no debería soltarlo (sesión 40: en el juego soltó entre 73 y 99 m)."""
 DE_MAS_M = 60.0
 VENTANA_S = 1.0
 """La deceleración máxima es la media de este rato: un pico de un ciclo no se nota."""
@@ -108,6 +111,8 @@ class ParadaReal:
     i: int
     fin_m: float
     """Dónde acaba el andén, en metros de viaje."""
+    retraso_s: float | None = None
+    """Lo que llegó tarde según el horario y el reloj del juego (negativo: antes)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -176,7 +181,11 @@ def repasar(lecturas: Iterable[Lectura], piezas: Piezas) -> Viajado:
         elif m.v_ms < PARADO_MS and andando:
             andando = False
             if p is not None and abs(p.distancia_fin_m) <= CERCA_M:
-                r.paradas.append(ParadaReal(p.nombre, i, x + p.distancia_fin_m))
+                hora = m.medidas.valores.get("hora_s")
+                tarde = None
+                if p.hora_s is not None and hora is not None:
+                    tarde = (hora - p.hora_s + DIA_S / 2) % DIA_S - DIA_S / 2
+                r.paradas.append(ParadaReal(p.nombre, i, x + p.distancia_fin_m, tarde))
         siguiente = None if p is None else p.nombre
         cambia = nombre is not None and siguiente != nombre
         if cambia and nombre is not None and all(q.nombre != nombre for q in r.paradas):
@@ -478,7 +487,7 @@ class Uso:
     """Qué venía cuando el jugador le tomó la palanca."""
     frena_el_tren: int
     sueltas: tuple[str, ...]
-    """Andenes en los que soltó el freno en los últimos metros."""
+    """Andenes en los que soltó en los últimos metros un freno que había puesto ahí."""
     perdidas: int
     """Veces que la palanca no le respondió."""
 
@@ -487,6 +496,7 @@ def usar_freno(apuntes: Iterable[Mapping[str, Any]], suelto: float) -> Uso:
     """De los apuntes del técnico, solo los ciclos en los que V5 tenía permiso para mandar."""
     ordenes = tren = perdidas = 0
     cesiones, sueltas = list[str](), list[str]()
+    frenaba_cerca: set[str] = set()
     antes: tuple[bool, bool, bool] = (False, False, False)
     for x in apuntes:
         v5: Mapping[str, Any] | None = x.get("v5")
@@ -510,7 +520,11 @@ def usar_freno(apuntes: Iterable[Mapping[str, Any]], suelto: float) -> Uso:
         ordenes += 1
         valor = orden[-1][1]
         cerca = parada is not None and falta is not None and 0 <= falta <= FINAL_M
-        if cerca and abs(valor - suelto) <= TOLERANCIA and (v5.get("v_mph") or 0) > 0:
+        if not cerca:
+            continue
+        if abs(valor - suelto) > TOLERANCIA:
+            frenaba_cerca.add(str(parada))
+        elif str(parada) in frenaba_cerca and (v5.get("v_mph") or 0) > 0:
             sueltas.append(str(parada))
     return Uso(ordenes, tuple(cesiones), tren, tuple(sueltas), perdidas)
 
@@ -528,9 +542,13 @@ def _escribir_uso(u: Uso) -> list[str]:
         lineas.append(f"- **La palanca no le respondió {veces(u.perdidas)}.**")
     if u.sueltas:
         donde = ", ".join(dict.fromkeys(u.sueltas))
-        lineas.append(f"- **Soltó el freno a menos de {FINAL_M:.0f} m del andén:** {donde}.")
+        lineas.append(
+            f"- **Soltó y volvió a frenar a menos de {FINAL_M:.0f} m del andén:** {donde}."
+        )
     else:
-        lineas.append(f"- No soltó el freno en los últimos {FINAL_M:.0f} m de ninguna parada.")
+        lineas.append(
+            f"- No soltó y volvió a frenar en los últimos {FINAL_M:.0f} m de ninguna parada."
+        )
     return lineas
 
 
@@ -669,11 +687,14 @@ def escribir(a: Analisis, titulo: str, uso: Uso | None = None) -> str:
             "|---|---|---|---|---|---|",
         ]
     for x in a.llegadas:
-        fin = x.parada.fin_m
+        fin, nombre = x.parada.fin_m, x.parada.nombre
+        if (r := x.parada.retraso_s) is not None:
+            r = round(r)
+            nombre += f" ({r} s tarde)" if r > 0 else f" ({-r} s antes)" if r < 0 else " (en hora)"
         if x.tuya is not None:
-            lineas.append(_fila(x.parada.nombre, real, x.tuya, fin))
+            lineas.append(_fila(nombre, real, x.tuya, fin))
         else:
-            lineas.append(f"| {x.parada.nombre} | {real} | sin datos del freno | | | |")
+            lineas.append(f"| {nombre} | {real} | sin datos del freno | | | |")
         if x.v5 is not None:
             lineas.append(_fila("", calculado, x.v5, fin))
         else:

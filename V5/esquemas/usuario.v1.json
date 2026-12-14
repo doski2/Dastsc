@@ -51,6 +51,44 @@
           "type": "number",
           "minimum": 0.2,
           "maximum": 0.8
+        },
+        "horario": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^_": {}
+          },
+          "properties": {
+            "activo": {
+              "type": "boolean"
+            },
+            "tarde_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "muy_tarde_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "histeresis_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 600
+            },
+            "decel_inicio_tarde_ms2": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 0.8
+            },
+            "decel_inicio_muy_tarde_ms2": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 1.0
+            }
+          }
         }
       }
     },

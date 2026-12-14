@@ -31,6 +31,7 @@ Duddeston con el primer coche fuera, quedan a menos de 30 m)."""
 PASADO_PARADO_M = 60.0
 """Parado con el punto del tren hasta aquí más allá del final del andén cuenta como parada."""
 PARADA_MINIMA_S = 20.0
+DIA_S = 86400.0
 
 
 @dataclass(frozen=True)
@@ -38,10 +39,19 @@ class Etapa:
     parada: Parada
     anden: Anden | None
     """El marcador de `Tracks.bin` con el nombre de la parada; `None` si no hay."""
+    hora_s: float | None = None
+    """Hora del juego a la que la pone el horario (s desde medianoche); `None` si no tiene."""
 
 
 def etapas(servicio: Servicio, andenes: dict[str, Anden]) -> list[Etapa]:
-    return [Etapa(p, andenes.get(p.nombre)) for p in servicio.paradas]
+    return [
+        Etapa(
+            p,
+            andenes.get(p.nombre),
+            (servicio.inicio_s + p.hora_s) % DIA_S if p.hora_s > 0 else None,
+        )
+        for p in servicio.paradas
+    ]
 
 
 @dataclass(frozen=True)

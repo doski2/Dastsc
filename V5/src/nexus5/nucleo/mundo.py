@@ -22,6 +22,10 @@ TOLERANCIA_INTERNO = 0.05
 SALTO_ROJO_M = 30.0
 """Un rojo que cambia más que esto de distancia es otro."""
 BASICO_ROJO, PRO_ROJO = 2, 3
+PASO_ADELANTE_M = 10.0
+"""Cada cuánto se mira la pendiente que pisará el tren al avanzar (`Situacion.adelante_pct`)."""
+ALCANCE_ADELANTE_M = 160.0
+"""Hasta dónde: algo más que la frenada final (`arbitro.FINAL_DESDE_M`)."""
 
 
 class Calidad(StrEnum):
@@ -38,6 +42,8 @@ class Parada:
     anden_m: float
     calidad: Calidad
     de_paso: bool = False
+    hora_s: float | None = None
+    """Hora del juego a la que la pone el horario (s desde medianoche); `None` si no tiene."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +53,9 @@ class Situacion:
     parada: Parada | None = None
     por_coche_pct: tuple[float, ...] = ()
     """Pendiente bajo cada coche (+ = sube). Vacía si no se sabe."""
+    adelante_pct: tuple[tuple[float, ...], ...] = ()
+    """Pendiente bajo cada coche tras avanzar 1, 2… veces `PASO_ADELANTE_M`. Lo que la punta aún
+    no ha leído se supone como la de la punta ahora. Vacía si no se sabe."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +92,9 @@ class EstadoMundo:
     longitud_m: float | None
     medidas: Medidas
     faltan: tuple[str, ...] = ()
+    cuesta_adelante_ms2: tuple[float, ...] = ()
+    """Lo que cambia la deceleración por la cuesta, respecto a la de ahora, tras avanzar 1, 2…
+    veces `PASO_ADELANTE_M`. Vacía si no se sabe: entonces, como ahora."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,6 +123,12 @@ def _frenan(lectura: Lectura, palanca: float | None, perfil: PerfilMundo) -> tup
     )
 
 
+def _pendiente(por_coche_pct: tuple[float, ...], perfil: PerfilMundo) -> float:
+    """Lo que decelera el tren por la cuesta; el juego no cuenta un coche por debajo del umbral."""
+    cuentan = [g for g in por_coche_pct if abs(g) >= perfil.umbral_pendiente_pct]
+    return perfil.pendiente_ms2_por_pct * sum(cuentan) / max(len(por_coche_pct), 1)
+
+
 def actualizar(
     medidas: Medidas,
     lectura: Lectura,
@@ -128,8 +146,8 @@ def actualizar(
         ahora = (memoria.v_ms - v) / dt
         decel = ahora if decel is None else decel + dt / (TAU_FILTRO_S + dt) * (ahora - decel)
 
-    cuentan = [g for g in situacion.por_coche_pct if abs(g) >= perfil.umbral_pendiente_pct]
-    pendiente = perfil.pendiente_ms2_por_pct * sum(cuentan) / max(len(situacion.por_coche_pct), 1)
+    pendiente = _pendiente(situacion.por_coche_pct, perfil)
+    adelante = tuple(_pendiente(c, perfil) - pendiente for c in situacion.adelante_pct)
     rodar = perfil.c0_ms2 + perfil.c2_s2_m * v * v if v else 0.0
 
     rojo = min(
@@ -160,6 +178,7 @@ def actualizar(
         longitud_m=medidas.valores.get("longitud_m"),
         medidas=medidas,
         faltan=tuple(k for k, x in necesarios.items() if x is None),
+        cuesta_adelante_ms2=adelante,
     )
     return mundo, replace(
         memoria,

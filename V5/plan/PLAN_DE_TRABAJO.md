@@ -151,7 +151,7 @@ Cada una con su ADR antes de empezar. Ver [ideas/](ideas/README.md).
 | --- | --- | --- |
 | Tracción: acelerar hasta el límite y mantener | Fase 4 | `planThrottle`/`evaluateCruise` de V4 |
 | Modo asistente (SUGGEST) y ARM | Fase 4 | El núcleo ya calcula la orden |
-| Conducción por horario | Tracción | `scenarios.db` / escenario (R-01) |
+| Conducción por horario | Tracción | `scenarios.db` / escenario (R-01). El freno según el retraso ya está ([0008](decisiones/0008-freno-segun-el-horario.md)) |
 | Freno separado y dinámico, mercancías | Fase 5 | BR189, Class 66: propagación del aire |
 | Seguridad por región | R-08 | AWS/TPWS, PZB/LZB, ETCS como políticas |
 | Asistente para añadir trenes | Fase 5 | Herramientas de R-03 en un solo comando |

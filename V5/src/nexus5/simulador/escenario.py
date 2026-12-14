@@ -10,7 +10,13 @@ from dataclasses import dataclass, replace
 
 from nexus5.nucleo.lectura import CartelLeido, Lectura, SenalLeida
 from nexus5.nucleo.medidas import Medidas
-from nexus5.nucleo.mundo import Calidad, Parada, Situacion
+from nexus5.nucleo.mundo import (
+    ALCANCE_ADELANTE_M,
+    PASO_ADELANTE_M,
+    Calidad,
+    Parada,
+    Situacion,
+)
 
 ALCANCE_M = 10_000.0
 CARTELES, SENALES = 8, 4
@@ -58,6 +64,8 @@ class Escenario:
     """(desde, hasta) en metros: el tren frena por su cuenta."""
     traccion_ms2: float = 0.35
     duracion_max_s: float = 900.0
+    hora_inicio_s: float | None = None
+    """Hora del juego al empezar, como la daría el plugin (`hora`); `None`, no la da."""
 
     def _vigente(self, tabla: tuple[tuple[float, float], ...], x_m: float) -> float:
         return next((y for x, y in reversed(tabla) if x <= x_m), tabla[0][1])
@@ -74,6 +82,20 @@ class Escenario:
         coches = max(1, round(self.longitud_m / self.coche_m))
         centros = (x_m - self.coche_m * (i + 0.5) for i in range(coches))
         return tuple(self._vigente(self.cuestas, c) for c in centros)
+
+    def adelante_pct(self, x_m: float) -> tuple[tuple[float, ...], ...]:
+        """Como `Situacion.adelante_pct`: pasada la punta, la pendiente de la punta ahora."""
+        coches = max(1, round(self.longitud_m / self.coche_m))
+        centros = [x_m - self.coche_m * (i + 0.5) for i in range(coches)]
+        punta = self.cuesta(x_m)
+        pasos = range(1, int(ALCANCE_ADELANTE_M / PASO_ADELANTE_M) + 1)
+        return tuple(
+            tuple(
+                self.cuesta(c + k * PASO_ADELANTE_M) if c + k * PASO_ADELANTE_M <= x_m else punta
+                for c in centros
+            )
+            for k in pasos
+        )
 
     def carteles(self, x_m: float) -> tuple[CartelLeido, ...]:
         por_delante = [(x, y) for x, y in self.limites if x_m < x <= x_m + ALCANCE_M]
@@ -128,5 +150,6 @@ class SituadorSim:
             if parada is None
             else Parada(parada.nombre, parada.fin_m - x, parada.largo_m, Calidad.BUENA),
             self.esc.por_coche_pct(x) if self.esc.cuesta_conocida else (),
+            self.esc.adelante_pct(x) if self.esc.cuesta_conocida else (),
         )
         return situacion, MemoriaSituador(i, desde)

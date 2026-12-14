@@ -1,0 +1,99 @@
+"""El horario: cuánto se va tarde y cuánto freno se usa por eso (ADR 0008)."""
+
+from __future__ import annotations
+
+import pytest
+
+from nexus5.nucleo.horario import (
+    Horario,
+    MemoriaHorario,
+    Nivel,
+    PerfilHorario,
+    falta_s,
+    mirar,
+    retraso_s,
+)
+from nexus5.nucleo.medidas import Medidas
+from nexus5.nucleo.mundo import Calidad, EstadoMundo, Parada, Situacion
+
+PERFIL = PerfilHorario(30.0, 120.0, 15.0, 0.45, 0.60, 0.85)
+SIETE = 7 * 3600.0
+
+
+def mundo(
+    hora: float | None = SIETE,
+    v: float = 20.0,
+    limite: float = 20.0,
+    distancia: float = 1000.0,
+    a_las: float | None = SIETE + 100,
+) -> EstadoMundo:
+    valores = {} if hora is None else {"hora_s": hora}
+    parada = Parada("Aston", distancia, 150.0, Calidad.BUENA, hora_s=a_las)
+    return EstadoMundo(
+        t_s=0.0,
+        dt_s=0.1,
+        v_ms=v,
+        decel_ms2=0.0,
+        resistencia_ms2=0.0,
+        palanca=0.0,
+        limite_ms=limite,
+        rojo_m=None,
+        situacion=Situacion(parada),
+        frena_el_tren=(),
+        longitud_m=144.0,
+        medidas=Medidas(0.0, v, 0.0, limite, (), (), valores),
+    )
+
+
+def horario(m: EstadoMundo, antes: Nivel = Nivel.A_TIEMPO, frenando: bool = False) -> Horario:
+    return mirar(m, PERFIL, MemoriaHorario(antes), frenando)[0]
+
+
+def test_lo_que_falta_es_ir_al_limite_y_frenar_con_la_frenada_de_siempre() -> None:
+    # A 20 m/s y 0,5 m/s²: frena en 400 m y 40 s; los 600 m de antes, en 30 s.
+    assert falta_s(20, 1000, 20, 0.5) == pytest.approx(70)
+    # Más despacio que el límite, se cuenta con llegar a él.
+    assert falta_s(10, 1000, 20, 0.5) == pytest.approx(70)
+    # Ya frenando: con la deceleración constante, el doble de lo que tardaría sin frenar.
+    assert falta_s(10, 50, 20, 0.5) == pytest.approx(10)
+
+
+def test_el_retraso_es_la_llegada_menos_el_horario() -> None:
+    # 1000 m a 20 m/s con 0,45: frena en 444 m y 44,4 s; los 556 m de antes, en 27,8 s.
+    assert retraso_s(mundo(), 0.45) == pytest.approx(72.2 - 100, abs=0.1)
+    assert retraso_s(mundo(a_las=SIETE), 0.45) == pytest.approx(72.2, abs=0.1)
+
+
+def test_el_servicio_puede_pasar_por_medianoche() -> None:
+    m = mundo(hora=86400.0 - 30, a_las=10.0)
+    assert retraso_s(m, 0.45) == pytest.approx(72.2 - 40, abs=0.1)
+
+
+def test_sin_horario_sin_reloj_o_casi_parado_no_se_sabe() -> None:
+    assert retraso_s(mundo(a_las=None), 0.45) is None
+    assert retraso_s(mundo(hora=None), 0.45) is None
+    assert retraso_s(mundo(v=0.5), 0.45) is None
+    h = horario(mundo(a_las=None))
+    assert (h.nivel, h.a_inicio_ms2, h.fuerte) == (Nivel.A_TIEMPO, 0.45, False)
+
+
+def test_cada_nivel_cambia_cuando_empieza_a_frenar_y_si_vale_b3() -> None:
+    a_tiempo = horario(mundo())
+    assert (a_tiempo.nivel, a_tiempo.a_inicio_ms2, a_tiempo.fuerte) == (Nivel.A_TIEMPO, 0.45, False)
+    tarde = horario(mundo(a_las=SIETE + 20))  # 52 s tarde
+    assert (tarde.nivel, tarde.a_inicio_ms2, tarde.fuerte) == (Nivel.TARDE, 0.60, False)
+    muy = horario(mundo(a_las=SIETE - 60))  # 132 s tarde
+    assert (muy.nivel, muy.a_inicio_ms2, muy.fuerte) == (Nivel.MUY_TARDE, 0.85, True)
+
+
+def test_para_bajar_de_nivel_hay_que_recuperar_algo_mas() -> None:
+    veinte_tarde = mundo(a_las=SIETE + 52)  # 20 s tarde
+    assert horario(veinte_tarde).nivel is Nivel.A_TIEMPO
+    assert horario(veinte_tarde, Nivel.TARDE).nivel is Nivel.TARDE
+    assert horario(mundo(a_las=SIETE + 62), Nivel.TARDE).nivel is Nivel.A_TIEMPO  # 10 s
+
+
+def test_mientras_frena_no_cambia_de_nivel() -> None:
+    h = horario(mundo(a_las=SIETE - 60), Nivel.A_TIEMPO, frenando=True)
+    assert h.nivel is Nivel.A_TIEMPO
+    assert h.retraso_s == pytest.approx(132.2, abs=0.1)
