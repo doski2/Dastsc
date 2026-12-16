@@ -108,7 +108,7 @@ svg text { fill: var(--tenue); font-size: 12px; }
     <div class="cifras">
       <div><span class="k">está en</span><b id="pn">—</b></div>
       <div><span class="k">V5 pide</span><b id="vn">—</b></div>
-      <div><span class="k">frena, m/s²</span><b id="dn">—</b></div>
+      <div><span class="k">acel., m/s²</span><b id="dn">—</b></div>
     </div>
   </section>
 
@@ -259,7 +259,8 @@ function pintar(e) {
   if (hay(a.v5_parte)) $("pv").style.left = a.v5_parte * 100 + "%";
   texto("pn", parte > 1.02 ? "emergencia" : parte < -0.02 ? "tracción" : f(a.palanca, 2));
   texto("vn", hay(a.v5) ? f(a.v5, 2) : "—");
-  texto("dn", f(Math.max(0, a.decel ?? 0), 2));
+  /* `decel` es positiva al frenar; aquí va al revés: + acelera, − desacelera. */
+  texto("dn", hay(a.decel) ? (a.decel < 0 ? "+" : "") + f(-a.decel, 2) : "—");
   via(a);
 }
 
