@@ -12,7 +12,7 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 43 (2026-12-18).
 - **V5 está puesto en el juego** desde el final de la sesión 34 y lleva el freno de la 323. El usuario lo arranca con
   `Iniciar_Nexus_V5.bat` (abre también el panel), conduce y después se pasa el informe:
   `uv run python -m nexus5.herramientas.informe`.
-- **Copiado a `Z:`:** capturas de lab hasta `20261212T191943.jsonl`; sesiones de V5 hasta `20261214T014526_class323` (sesión 41).
+- **Copiado a `Z:`:** capturas de lab hasta `20261212T191943.jsonl`; sesiones de V5 hasta `20261217T005808_class323` (sesión 43).
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan (decisión suya, 2026-12-13).
 
 **Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)):
@@ -30,7 +30,7 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 43 (2026-12-18).
 | Freno según el horario ([0008](decisiones/0008-freno-segun-el-horario.md)) | B2 desde 0 s tarde y B3 desde 10 (sesión 42); B3 ya se vio en el juego |
 
 **Lo siguiente:**
-1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261214T014526_class323`) y pasarles el informe.
+1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261217T005808_class323`) y pasarles el informe.
 2. El freno según el horario: falta saber si al usuario le resulta cómodo B3, ver que el retraso de la sesión 41 ya no salta al
    arrancar, y que `DueTime` es la llegada (HUD).
 3. El paso 5 (medir y ajustar) y el 7 (las 10 sesiones de salida).
@@ -75,6 +75,9 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
   aviso de «formación sin medir». La masa la manda el plugin y V5 solo la usa para reconocer la formación; la física va en
   m/s², que no cambia con el peso mientras cada coche frene con el suyo (no vale para mercancías).
 - El técnico de `005808` está cortado al final (gzip sin cerrar): se lee, pero no con `gzip` a secas.
+- **Copiadas a `Z:`** las cinco sesiones del 17, con el informe pasado. En `002531` el jugador tomó la palanca dos veces
+  (Five Ways a 27,2 m, University a 4,8 m). El informe, en una consola de Windows, necesita `PYTHONIOENCODING=utf-8`: el «−»
+  no cabe en cp1252 y corta la salida.
 
 ## 2026-12-17 (42) — Llegar siempre a la hora
 
