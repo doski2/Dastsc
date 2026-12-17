@@ -33,7 +33,9 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 43 (2026-12-18).
 1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261217T005808_class323`) y pasarles el informe.
 2. El freno según el horario: falta saber si al usuario le resulta cómodo B3, ver que el retraso de la sesión 41 ya no salta al
    arrancar, y que `DueTime` es la llegada (HUD).
-3. El paso 5 (medir y ajustar) y el 7 (las 10 sesiones de salida).
+3. El paso 5 (medir y ajustar) y el 7 (las 10 sesiones de salida). **En el juego van 26 de 34 paradas a ±2 m (76 %; A.3 pide
+   el 95 %):** en el 2P11 (sesión 41), Alvechurch, Bournville, Aston, Sutton Coldfield, Four Oaks y Blake Street pararon
+   2,2–4,4 m pasado el punto, y el tren simulado no lo reproduce. Mirar por qué antes de contar sesiones de salida.
 4. Preguntar al usuario qué le parece el panel.
 
 **Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
@@ -74,6 +76,9 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
   `fisica.json`, medido con la doble, al centésimo de −0,25 a −0,55. Nueva formación `simple` en `formaciones.json`: se va el
   aviso de «formación sin medir». La masa la manda el plugin y V5 solo la usa para reconocer la formación; la física va en
   m/s², que no cambia con el peso mientras cada coche frene con el suyo (no vale para mercancías).
+- **[comparacion-tsw6](../docs/comparacion-tsw6.md), al día:** TSW6 V3 sigue en `33d5bd9` (sin cambios desde el 2026-12-09);
+  la parte de V5, con lo del juego. Al contar las paradas de los informes: **26 de 34 a ±2 m** (sin New St 08A ni las del
+  jugador); las 8 que no, pasadas 2,2–4,4 m (6 en el 2P11, Bournville en la 38 y Alvechurch en la 40). Ninguna se sale del andén.
 - El técnico de `005808` está cortado al final (gzip sin cerrar): se lee, pero no con `gzip` a secas.
 - **Copiadas a `Z:`** las cinco sesiones del 17, con el informe pasado. En `002531` el jugador tomó la palanca dos veces
   (Five Ways a 27,2 m, University a 4,8 m). El informe se cortaba al imprimir en una consola de Windows (el «−» no cabe en
