@@ -76,8 +76,8 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
   m/s², que no cambia con el peso mientras cada coche frene con el suyo (no vale para mercancías).
 - El técnico de `005808` está cortado al final (gzip sin cerrar): se lee, pero no con `gzip` a secas.
 - **Copiadas a `Z:`** las cinco sesiones del 17, con el informe pasado. En `002531` el jugador tomó la palanca dos veces
-  (Five Ways a 27,2 m, University a 4,8 m). El informe, en una consola de Windows, necesita `PYTHONIOENCODING=utf-8`: el «−»
-  no cabe en cp1252 y corta la salida.
+  (Five Ways a 27,2 m, University a 4,8 m). El informe se cortaba al imprimir en una consola de Windows (el «−» no cabe en
+  cp1252): ahora pone su salida en UTF-8 (`informe.salida_utf8`), con su test. 392 tests, ruff, pyright y 11 contratos.
 
 ## 2026-12-17 (42) — Llegar siempre a la hora
 

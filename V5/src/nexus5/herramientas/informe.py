@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -467,7 +468,16 @@ def informe_de(carpeta: Path) -> str:
     return escribir(analisis, titulo, uso)
 
 
+def salida_utf8() -> None:
+    """La consola de Windows usa cp1252, donde no caben «−» ni «²»: sin esto, `print` corta el
+    informe."""
+    reconfigurar = getattr(sys.stdout, "reconfigure", None)
+    if callable(reconfigurar):
+        reconfigurar(encoding="utf-8")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    salida_utf8()
     p = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     p.add_argument("sesiones", nargs="*", type=Path, help="carpetas; sin ninguna, la última")
     args = p.parse_args(argv)

@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import io
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
 from nexus5.config.carga import cargar
+from nexus5.herramientas import informe
 from nexus5.herramientas.informe import Analisis, Uso, analizar, escribir, informe_de, usar_freno
 from nexus5.montaje import montar, situador_via
 from nexus5.nucleo.lectura import CartelLeido, Lectura
@@ -158,3 +161,19 @@ def test_sesion_sin_escenario(tmp_path: Path) -> None:
     (tmp_path / "sesion.json").write_text(json.dumps({"tren": "class323"}), encoding="utf-8")
     with pytest.raises(ValueError, match="no se supo"):
         informe_de(tmp_path)
+
+
+def test_imprime_en_una_consola_cp1252(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """En Windows, con la salida a una tubería, `print` del «−» rompía el informe (sesión 43)."""
+    crudo = io.BytesIO()
+    consola = io.TextIOWrapper(crudo, encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", consola)
+
+    def falso(_carpeta: Path) -> str:
+        return "| −0,25 | 0,38 m/s² |"
+
+    monkeypatch.setattr(informe, "informe_de", falso)
+    assert informe.main([str(tmp_path)]) == 0
+    consola.flush()
+    assert "| −0,25 | 0,38 m/s² |" in crudo.getvalue().decode("utf-8")
+    assert (tmp_path / informe.INFORME).read_text("utf-8") == "| −0,25 | 0,38 m/s² |"
