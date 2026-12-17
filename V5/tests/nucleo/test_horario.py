@@ -6,6 +6,8 @@ import math
 
 import pytest
 
+from nexus5.config.carga import cargar
+from nexus5.montaje import montar
 from nexus5.nucleo.horario import (
     Horario,
     MemoriaHorario,
@@ -18,6 +20,7 @@ from nexus5.nucleo.horario import (
 from nexus5.nucleo.lectura import CartelLeido
 from nexus5.nucleo.medidas import Medidas
 from nexus5.nucleo.mundo import Calidad, EstadoMundo, Parada, Situacion
+from nexus5.situador import SinSituar
 
 PERFIL = PerfilHorario(30.0, 120.0, 15.0, 0.45, 0.60, 0.85)
 SIETE = 7 * 3600.0
@@ -125,6 +128,20 @@ def test_para_bajar_de_nivel_hay_que_recuperar_algo_mas() -> None:
     assert horario(veinte_tarde).nivel is Nivel.A_TIEMPO
     assert horario(veinte_tarde, Nivel.TARDE).nivel is Nivel.TARDE
     assert horario(mundo(a_las=SIETE + 62), Nivel.TARDE).nivel is Nivel.A_TIEMPO  # 10 s
+
+
+def test_de_fabrica_se_busca_llegar_a_la_hora() -> None:
+    # Sesión 42: con 30 s de margen, los retrasos se acumulaban de parada en parada.
+    perfil = montar(cargar("class323"), SinSituar()).perfil_horario
+    assert perfil is not None
+
+    def nivel(tarde_s: float) -> Nivel:
+        m = mundo(a_las=SIETE + 72.2 - tarde_s)
+        return mirar(m, perfil, MemoriaHorario(), False)[0].nivel
+
+    assert nivel(-2) is Nivel.A_TIEMPO
+    assert nivel(2) is Nivel.TARDE
+    assert nivel(12) is Nivel.MUY_TARDE
 
 
 def test_mientras_frena_no_cambia_de_nivel() -> None:

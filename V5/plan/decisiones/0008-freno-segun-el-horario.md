@@ -1,7 +1,7 @@
 # 0008 — Cuánto freno usa V5, según cómo se va de horario
 
 - **Estado:** Aceptada
-- **Fecha:** 2026-12-14
+- **Fecha:** 2026-12-14; umbrales cambiados el 2026-12-17 (sesión 42)
 - **Pregunta de origen:** sesión 40: «solo frena con 1 y con la muesca 2»; [ideas](../ideas/README.md), «Conducción por horario»
 - **Investigaciones relacionadas:** R-01 (escenario), R-07 (frenos de la 323)
 - **Enmienda:** la [0007](0007-seguridad-y-cesion.md), A5, solo cuando se va muy tarde
@@ -44,14 +44,19 @@ La opción 2. El usuario aceptó escribirla e implementarla el 2026-12-14.
 
   | Nivel | Cuándo | Empieza a frenar con | Planifica con |
   | --- | --- | --- | --- |
-  | a tiempo | menos de 30 s tarde | 0,45 m/s² (`decel_inicio_ms2`) | B2 como máximo (0007, A5) |
-  | tarde | desde 30 s | 0,60 m/s² | B2 como máximo |
-  | muy tarde | desde 120 s | 0,85 m/s² | **B3** (se enmienda A5) |
+  | a tiempo | se llega a la hora o antes | 0,45 m/s² (`decel_inicio_ms2`) | B2 como máximo (0007, A5) |
+  | tarde | desde 0 s (antes, 30) | 0,60 m/s² | B2 como máximo |
+  | muy tarde | desde 10 s (antes, 120) | 0,85 m/s² | **B3** (se enmienda A5) |
 
-- **Para bajar de nivel** hay que recuperar 15 s más (histéresis).
+- **Se busca siempre llegar a la hora** (usuario, 2026-12-17): los retrasos se acumulan de parada en parada. Con 30 s de margen,
+  en el 2P11 de la sesión 41 Bournville, Selly Oak, Sutton, Four Oaks y Butlers Lane (12–29 s tarde) frenaron «a tiempo». B3
+  entra a los 10 s porque B2 solo recupera 5–7 s por frenada.
+- **FACT (simulador, 2P11 por la vía real, 42):** saliendo 6 min tarde a 60 mph, o 2 min a 40, en Five Ways se llega 42 s antes
+  que con 30/120 (47 → 4 s y 98 → 56 s tarde), y para igual (−1,7 a +0,3 m).
+- **Para bajar de nivel** hay que recuperar 5 s más (histéresis; antes, 15).
 - **Mientras V5 frena, el nivel no cambia:** la frenada acaba como empezó.
 - **Se puede apagar** con `frenado.horario.activo = false`.
-- Muy tarde se pasa de 1,0 m/s² (A.3): B3 frena 1,03–1,13. Se acepta solo en ese nivel, porque lo pide el usuario.
+- Muy tarde se pasa de 1,0 m/s² (A.3): B3 frena 1,03–1,13. Se acepta solo en ese nivel, porque lo pide el usuario; desde la sesión 42 será más frecuente.
 
 ## Consecuencias
 

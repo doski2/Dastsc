@@ -29,7 +29,8 @@ El soltar y volver a frenar seguía en el juego (sesión 40, Alvechurch); arregl
 
 **Lo siguiente:**
 1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261214T014526_class323`) y pasarles el informe.
-2. El freno según el horario (0008): «tarde» ya se vio en el juego (sesión 41); falta una frenada «muy tarde» (B3), ver que el
+2. El freno según el horario (0008), con los umbrales de la sesión 42 (B2 desde 0 s tarde, B3 desde 10): falta verlos en el juego,
+   sobre todo una frenada con B3 (cómo para y si es cómoda), ver que el
    retraso de la sesión 41 ya no salta al arrancar, y que `DueTime` es la llegada (HUD).
 3. El paso 5 (medir y ajustar) y el 7 (las 10 sesiones de salida): `20261213T161609_class323` es la primera buena.
 4. Preguntar al usuario qué le parece el panel.
@@ -57,6 +58,13 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-17 (42) — Llegar siempre a la hora (sin juego)
+
+- **Panel:** la caja de la palanca enseña la aceleración con signo (+ acelera, − desacelera).
+- **El usuario no quiere margen de retraso:** los 30 s se acumulan. Ahora «tarde» (B2) desde 0 s y «muy tarde» (B3) desde 10 s,
+  con histéresis de 5 ([0008](decisiones/0008-freno-segun-el-horario.md)). En el simulador, hasta 42 s menos de retraso en Five
+  Ways y las mismas paradas. Sin probar en el juego.
 
 ## 2026-12-14 (41) — El 2P11 entero con V5; el retraso ya no salta al arrancar
 

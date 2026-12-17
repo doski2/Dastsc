@@ -163,7 +163,7 @@ margen) dice si todavía se llega.
 - En la 323, B1 frena a 0,38 m/s², B2 a 0,76 y B3 a 1,03–1,13 (capturas). La A.3 pide no pasar de 1,0: **planifica con
   B2** y B3 queda para `apurar`.
 - **El horario cambia el umbral de inicio** ([0008](../plan/decisiones/0008-freno-segun-el-horario.md)): 0,45 a tiempo, 0,60
-  desde 30 s tarde y 0,85 con B3 desde 120 s (`nucleo/horario.py`). Mientras frena, no cambia.
+  en cuanto se llega tarde y 0,85 con B3 desde 10 s (`nucleo/horario.py`). Mientras frena, no cambia.
 
 Los umbrales son el punto de partida de TSW6. Se ajustan con el simulador (Fase 3) y después en el juego (Fase 4).
 

@@ -19,9 +19,9 @@ DEFECTO: Mapping[str, object] = {
         "decel_max_ms2": 1.0,  # A.3: se planifica con lo más fuerte que no pase de aquí
         "horario": {  # 0008: cuánto freno, según cómo se va de horario
             "activo": True,
-            "tarde_s": 30.0,
-            "muy_tarde_s": 120.0,
-            "histeresis_s": 15.0,
+            "tarde_s": 0.0,  # siempre se busca llegar a la hora
+            "muy_tarde_s": 10.0,  # más de lo que recupera B2 en una frenada
+            "histeresis_s": 5.0,
             "decel_inicio_tarde_ms2": 0.60,
             "decel_inicio_muy_tarde_ms2": 0.85,
         },
