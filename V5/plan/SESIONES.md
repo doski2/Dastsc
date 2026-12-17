@@ -6,65 +6,90 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Hechas las pruebas 1 a 4 (2026-12-12). Todo desde `V5/` (`cd V5`).
+Todo desde `V5/` (`cd V5`). Actualizado en la sesión 43 (2026-12-18).
 
 **Cómo está todo:**
-- **V5 está puesto en el juego** desde el final de la sesión 34. Las capturas están copiadas en `Z:` hasta `20261212T191943.jsonl`, y las
-  sesiones de V5 hasta `20261214T014526_class323` (sesión 41).
-- El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan.
+- **V5 está puesto en el juego** desde el final de la sesión 34 y lleva el freno de la 323. El usuario lo arranca con
+  `Iniciar_Nexus_V5.bat` (abre también el panel), conduce y después se pasa el informe:
+  `uv run python -m nexus5.herramientas.informe`.
+- **Copiado a `Z:`:** capturas de lab hasta `20261212T191943.jsonl`; sesiones de V5 hasta `20261214T014526_class323` (sesión 41).
+- El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan (decisión suya, 2026-12-13).
 
-**Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)): paso 1, «solo mirando», **probado en el juego** (sesión 30).
+**Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)):
 
-Paso 2, el **informe de sesión**, hecho (sesión 31): `python -m nexus5.herramientas.informe`.
-
-**Paso 3, mandar el freno: probado en el juego (sesión 33).** V5 paró solo en tres andenes, a 3,4 · 4,7 · 5,8 m (objetivo, 5).
-
-**Últimos metros:** la palanca entre muescas, **probada en el juego** (sesión 38, 2P11): 6 paradas de V5 a 1,6–5,3 m del final.
-El soltar y volver a frenar seguía en el juego (sesión 40, Alvechurch); arreglado en la sesión 40 y **probado en el juego** (sesión 41,
-2P11 entero: 19 paradas a 0,6–5,5 m, ninguna suelta en los últimos 150 m).
-
-**Paso 4, ceder la palanca: hecho sin juego (sesión 35).**
-
-**Paso 6, el panel en vivo: hecho (sesión 36).** Se abre solo con `Iniciar_Nexus_V5.bat`.
+| Paso | Estado |
+| --- | --- |
+| 1. Solo mirando | Probado en el juego (sesión 30) |
+| 2. Informe de sesión | Hecho (sesión 31) |
+| 3. Mandar el freno | Probado en el juego (sesión 33): tres andenes a 3,4 · 4,7 · 5,8 m (objetivo, 5) |
+| Últimos metros | Palanca entre muescas (sesión 38) y sin soltar y volver a frenar (arreglo de la 40): 2P11 entero, 19 paradas a 0,6–5,5 m (sesión 41) |
+| 4. Ceder la palanca | Hecho (sesión 35); cedió bien en el juego (sesiones 38 y 41) |
+| 5. Medir y ajustar | En marcha |
+| 6. Panel en vivo | Hecho (sesión 36) |
+| 7. 10 sesiones de salida | La primera buena, `20261213T161609_class323` |
+| Freno según el horario ([0008](decisiones/0008-freno-segun-el-horario.md)) | B2 desde 0 s tarde y B3 desde 10 (sesión 42); B3 ya se vio en el juego |
 
 **Lo siguiente:**
 1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261214T014526_class323`) y pasarles el informe.
-2. El freno según el horario (0008), con los umbrales de la sesión 42 (B2 desde 0 s tarde, B3 desde 10): falta verlos en el juego,
-   sobre todo una frenada con B3 (cómo para y si es cómoda), ver que el
-   retraso de la sesión 41 ya no salta al arrancar, y que `DueTime` es la llegada (HUD).
-3. El paso 5 (medir y ajustar) y el 7 (las 10 sesiones de salida): `20261213T161609_class323` es la primera buena.
+2. El freno según el horario: falta saber si al usuario le resulta cómodo B3, ver que el retraso de la sesión 41 ya no salta al
+   arrancar, y que `DueTime` es la llegada (HUD).
+3. El paso 5 (medir y ajustar) y el 7 (las 10 sesiones de salida).
 4. Preguntar al usuario qué le parece el panel.
 
 **Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
 
-**Mientras el usuario juega, con los logs** (decisión suya, 2026-12-13): arranca `Iniciar_Nexus_V5.bat`, conduce y después se pasa el
-informe. Queda por ver ahí: la frenada final (sesión 38), cuánto frenan −0,35 a −0,45, una parada desde la segunda
-cabina (J46), y qué pasa si toma la palanca o frena el tren. Con `humo class323 --entre`, si algún día apetece, −0,20 a −0,10.
-
-**Para volver a probar con el juego:** en el menú o cerrado, `herramientas\lab_instalar.ps1 -Modo v5`; después
+**Para probar Claude con el juego:** en el menú o cerrado, `herramientas\lab_instalar.ps1 -Modo v5`; después
 `uv run python -m nexus5.agente` (lo puede lanzar Claude). Al acabar, Ctrl+C y `-Modo v4`.
 
-**Mientras el usuario juega:** los logs de V4 no sirven para esto (no guardan posición ni tubería). Hace
-falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
-1. Andén más corto que el tren (New Street 08A), la otra cabina y una unidad frente a dos: prueba 5 del
-   [guion](GUION_SESION_JUEGO.md) (R-01, R-07). Antes de que V5 pare sola en un andén así.
+**Queda por ver en los logs de V5,** cuando salga jugando: cuánto frenan −0,35 y −0,45, una parada **en andén** desde la
+segunda cabina (lo demás de esa cabina ya se vio en la sesión 43), y qué pasa si el tren frena por su cuenta o el jugador pone la emergencia. Con `humo class323 --entre`, si algún día
+apetece, −0,20 a −0,10.
+
+**Flecos del laboratorio (sin fecha).** Los logs de V4 y de V5 no sirven para esto: hace falta NexusLab (`-Modo lab` antes de
+cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
+1. Andén más corto que el tren (New Street 08A) y la otra cabina: prueba 5 del
+   [guion](GUION_SESION_JUEGO.md) (R-01, R-07). Antes de que V5 pare sola en un andén así (0006).
 2. R-07: aflojar a medias sin pasar por 0 (P42DC), y el aflojado de un mercancías (GP38-2 o SD70M).
 3. La Class 350 en Cross City: qué definición de `AWS` (repetido en el blueprint) usa el juego,
    comparando con la lista de la DLL (R-03).
 4. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
-5. R-02: modo de escritura `rename`, valores entre muescas, captura con `--sin-raildriver`. Las muescas,
-   antes de que V5 mande el freno (Fase 4).
+5. R-02: modo de escritura `rename` y captura con `--sin-raildriver`.
 
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
 
-## 2026-12-17 (42) — Llegar siempre a la hora (sin juego)
+## 2026-12-18 (43) — Repaso de `plan/` y `docs/`; la otra cabina y la 323 sencilla, en los logs (sin juego)
+
+- **Repaso de la documentación:** `plan/README` (empezar por aquí: SESIONES), el plan de trabajo (Fases 1 y 3 cerradas, paso 4
+  visto en el juego), este «Siguiente» reordenado, el estado real de cada investigación (resueltas para la 323, con sus
+  flecos), `documentacion/`, ideas, guion y una nota en 0008. En [mantenimiento](../docs/mantenimiento.md) § 2 la copia a
+  `Z:` no llevaba `datos/sesiones` ni `datos/humo`: ya los lleva.
+- **La otra cabina** (`20261217T005808_class323`, vehículo `…_64015`, 3,7 km hasta un rojo): `acel` al revés que el cambio de
+  la velocidad en 2258 de 2258 ventanas (J46, otra vez), y V5 no se confunde; tren en 0 s y servicio en 1,4 s; distancia
+  `buena` siempre, 3647,7 m frente a 3660,6 recorridos; 10 órdenes confirmadas, y la última de la cabina anterior, rechazada
+  por ser de otra sesión. `grad` llega al revés que la altura en todo el tramo (J33); V5 lo corrige con el sentido y, con la
+  cuesta descontada, el freno medido cuadra. Falta una parada en andén desde esa cabina.
+- **La 323 sencilla frena como la doble** (J51): las sesiones del 17 eran de una unidad (72 m, 132 t) y frenan lo de
+  `fisica.json`, medido con la doble, al centésimo de −0,25 a −0,55. Nueva formación `simple` en `formaciones.json`: se va el
+  aviso de «formación sin medir». La masa la manda el plugin y V5 solo la usa para reconocer la formación; la física va en
+  m/s², que no cambia con el peso mientras cada coche frene con el suyo (no vale para mercancías).
+- El técnico de `005808` está cortado al final (gzip sin cerrar): se lee, pero no con `gzip` a secas.
+
+## 2026-12-17 (42) — Llegar siempre a la hora
 
 - **Panel:** la caja de la palanca enseña la aceleración con signo (+ acelera, − desacelera).
 - **El usuario no quiere margen de retraso:** los 30 s se acumulan. Ahora «tarde» (B2) desde 0 s y «muy tarde» (B3) desde 10 s,
   con histéresis de 5 ([0008](decisiones/0008-freno-segun-el-horario.md)). En el simulador, hasta 42 s menos de retraso en Five
-  Ways y las mismas paradas. Sin probar en el juego.
+  Ways y las mismas paradas.
+- **En el juego** (`20261217T004105_class323`, 2N99 / 5G00, 72 m, ya con esos umbrales): 6 paradas a 4,6–5,5 m, ninguna suelta en los
+  últimos 150 m. **Primeras frenadas con B3:** Selly Oak, Bournville y Northfield (55–70 mph, 0,98–1,01 m/s²); −0,55 da 0,83 m/s²,
+  lo de `fisica.json`. Se llegó 34–55 s tarde en cuatro y 26 y 20 s antes en las dos de Longbridge.
+- **Rojo a 5 m en vez de 20** (`20261217T005808_class323`): `politicas/senal.py` recorta el margen a 5 m con cualquier andén más allá
+  de la señal, aunque esté a 9,7 km (la idea era solo el rojo al final del andén). **El usuario lo da por bueno en este caso y se
+  deja igual;** observar en otras sesiones si los 20 m (0007, A3) hacen falta. Arreglo, si se quiere: recortar solo si la señal
+  está en el andén o justo tras su final.
+- El usuario repetirá el escenario; queda mirar estas sesiones con más detalle.
 
 ## 2026-12-14 (41) — El 2P11 entero con V5; el retraso ya no salta al arrancar
 
@@ -171,105 +196,6 @@ falta NexusLab (`-Modo lab` antes de cargar el escenario, sin V4) y la grabadora
   límite en más de 1 mph. −0,25 frenó 0,38 m/s², lo mismo que en `fisica.json`. El aviso del hombre muerto funciona.
 - **Comprobado:** 372 tests y 11 contratos entre capas.
 
-## 2026-12-13 (35) — Fase 4, paso 4: V5 cede la palanca y vuelve (sin juego)
-
-- **Fallo encontrado y arreglado:** si el jugador ya frenaba más de lo que quería V5, V5 le aflojaba el freno, y con la emergencia
-  puesta se la quitaba. Ahora nunca afloja un freno del jugador. No se había visto en el juego.
-- **Probado de principio a fin con el tren simulado:** emergencia del jugador (no se toca, y la siguiente frenada es de V5) y frenada
-  del propio tren (V5 espera y después para a 5,5 m del final).
-- **La 323 no suelta su freno hasta que la palanca está a 0** (J50, R-08). V5 no lo hace por el jugador: es A4.
-- **Avisos:** «hombre muerto: contesta» (`DVDAlarm`), y pita si frena el propio tren en marcha.
-- **El informe dice más:** cuánto frenó cada posición de la palanca y, si mandaba V5, cuántas veces la movió, cuándo se la tomaste y
-  si soltó en los últimos 60 m. En las sesiones guardadas, lo medido cuadra con `fisica.json` a 0,03 m/s² como mucho.
-- **`Iniciar_Nexus_V5.bat`,** para que el usuario lo arranque solo.
-- **Comprobado:** 358 tests y la batería, igual que en la sesión 34.
-
-## 2026-12-13 (34) — Los últimos metros, sin soltar y volver a frenar (sin juego)
-
-- **V5 usa la palanca entre muescas** en la 323, de 0,05 en 0,05 (`paso_fino` en `ajustes.json`; sin él, solo muescas). Frena
-  con una posición suave desde el principio y la va bajando. Planifica igual que antes, con B2 (0007, A5).
-- **Solo de −0,25 en adelante,** que es lo medido (J48). Más abajo solo suavizaría los últimos 2 mph y, si ahí el juego no frenase
-  en proporción, la parada se iría hasta 6,5 m. Con lo elegido, en el peor caso, 3,1 m, y ningún rojo pasado.
-- **Pide algo más de lo justo** (`SUBIR_FINO`, `EMPEZAR_FINO`): sin esa reserva, un freno flojo cuesta abajo se pasaba un rojo.
-- **Las 8 paradas de las dos sesiones, recalculadas:** ninguna suelta en el tramo final; antes, las 8. Cuesta abajo sigue
-  frenando y soltando para mantener el límite.
-- **Wylde Green mide casi lo que el tren** (la 323 doble): ahí V5 lo centra y el objetivo es 2,4 m, no 5.
-- **`humo --entre`** prueba además posiciones por debajo de la primera muesca. Si el tren se mueve, vuelve al freno de servicio.
-- **Comprobado:** 347 tests y la batería (632 casos): 460 de 460 paradas a ±2 m y 0,76 m/s² como mucho. Falta en el juego.
-
-## 2026-12-13 (33) — V5 lleva el freno en el juego por primera vez
-
-Servicio 2G10 / 5U26 con la 323 doble, de antes de Sutton Coldfield a Erdington. Plugin, 15,7 ciclos por segundo.
-
-- **Parado, `humo --mover --entre`:** todo bien. La palanca se queda en −0,375 y −0,625, y el freno la sigue (J48).
-- **Tres paradas de V5:** Wylde Green a 3,4 m del final, Chester Road a 4,7 y Erdington a 5,8. Las tres a ±2 m del objetivo, con
-  0,78 m/s² como mucho. El simulador, desde el mismo sitio, daba 3,4 · 3,8 · 5,7.
-- **En Sutton Coldfield** el jugador movió la palanca a 24 mph y V5 le dejó la frenada, como debe.
-- **Arreglado: una frenada por el límite se alargaba.** Al pasarse 0,5 mph a 870 m del andén, V5 siguió frenando, muy suave, para
-  la parada. Ahora otro objetivo solo toma el relevo si ya pide el 75 % de lo que hace falta para empezar.
-- **Por pulir:** en los últimos metros suelta y vuelve a frenar (en Wylde Green a 18 y a 10 m; en Erdington, dos veces).
-- **Sin cambiar:** cuesta abajo baja hasta 3 mph por debajo del límite antes de soltar. Es lo acordado (arquitectura § 4).
-- **F11 no funciona:** el juego se ejecuta como administrador (J49). El pitido tampoco sonaba, porque el usuario tiene apagados los
-  sonidos de Windows; ahora usa otro que no depende de ellos, sin oír todavía.
-- **Comprobado:** la batería (632 casos) cumple y 343 tests. El arreglo no se ha visto en el juego.
-
-## 2026-12-13 (32) — Fase 4, paso 3: V5 puede llevar el freno (sin juego)
-
-- **`agente --mandar`:** las órdenes del núcleo llegan al plugin. Este solo acepta la palanca de suelto a servicio máximo: ni
-  emergencia ni tracción. Sin `--mandar` todo sigue igual y el plugin no deja mover nada.
-- **Para quitárselo (`agente/parar.py`):** F11, que alterna; mover el freno, que le quita esa frenada; `datos/PARAR` y Ctrl+C. F8 no
-  vale: en la 323 cambia el cartel de destino. Si V5 falla, deja de mandar y no vuelve. Siempre se queda la palanca donde está.
-- **Pita** cuando deja de mandar, cuando no llega a parar y cuando la palanca no le responde: la consola no se ve jugando.
-- **El log** apunta cada orden y si V5 mandaba. El informe distingue las sesiones en las que el freno lo llevaba V5.
-- **`humo --entre`**, para saber dónde se queda la palanca entre dos muescas. V5 solo pide muescas enteras.
-- **Comprobado:** con un tren simulado para a 5 ± 2 m, también tras quitarle y devolverle la palanca, y con el plugin Lua de verdad
-  mueve el freno una sola vez. 342 tests. Falta todo en el juego.
-
-## 2026-12-13 (31) — Fase 4, paso 2: el informe de una sesión (sin juego)
-
-- **`herramientas/informe.py`:** tu parada y la que habría hecho V5, lado a lado, y los carteles. V5 conduce el tren simulado desde
-  donde habría tomado la palanca, por la vía, las cuestas, los límites y las señales que se grabaron.
-- **Con la sesión 30,** V5 habría parado a 5,9 · 5,7 · 5,8 · 5,8 · 5,0 m del final (el jugador, a 6,8 · 6,9 · 19,8 · 37 · 16), con
-  0,78 m/s² como mucho (el jugador, 1,17). Es un cálculo.
-- **Cuánto fiarse:** cada frenada se repite también con la palanca del jugador. En cuatro el tren simulado para a 0,3–2,4 m del de
-  verdad. En la de Bromsgrove, a 161 m, tras 3,3 km: en una bajada del 2,63 % la pendiente empuja algo menos de lo que cree V5 (J47).
-- **Fallo grave encontrado y arreglado (J46):** desde la segunda cabina la aceleración del juego llega con el signo al revés. V5
-  creía que el freno fallaba y pedía más del necesario (`apurar` en 1040 ciclos; ahora, 0). Ahora usa el cambio de la velocidad.
-  El simulador no podía verlo, porque daba el signo bueno.
-- **Comprobado:** la batería completa (632 casos) cumple. 331 tests. El arreglo no se ha visto en el juego.
-
-## 2026-12-13 (30) — V5 en el juego, solo mirando: funciona
-
-El usuario condujo el 5O03 / 2U03 con la 323 doble, de la salida a Bromsgrove y, desde la otra cabina, hasta Kings Norton.
-
-- **Reconoció el tren y el servicio en 2 s.** Con el cambio de cabina siguió bien: Bromsgrove hecha, la siguiente Barnt Green.
-- **Distancia `buena` siempre que había parada.** Se separó del odómetro 14,1 m como mucho en 23,2 km, y 2,6 m en 14,3 km.
-- **Unos 16 ciclos por segundo** (se esperaban 10), hueco máximo de 0,3 s, 8 ciclos perdidos en total y ningún error del plugin.
-- **Paradas del jugador,** hasta el final del andén: 6,8 · 6,9 · 19,8 · 37 · 16 m. V5 apunta a 5 m.
-- **Dónde habría empezado a frenar V5:** Barnt Green a 1333 m (77 mph), Longbridge a 208 m (29,5), Northfield a 815 m (60),
-  Kings Norton a 362 m (39,4). Nunca `no_llega`. *Corregido en la sesión 31:* aquí ponía que V5 pasaba a `apurar` porque el
-  jugador frenaba más tarde, y no: era el signo de la aceleración (J46). Arreglado, no apura ni una vez.
-- **Arreglado: 3,9 ms por ciclo con la parada a 23 km.** Buscaba todo el camino en cada ciclo. Ahora recuerda el recorrido desde
-  el final de cada tramo: repetida la sesión, de 2,96 a 0,23 ms, con las 20.188 decisiones idénticas.
-- **Arreglado: carpetas de un instante.** Al cambiar de cabina el juego pasa por otros vehículos; las sesiones de menos de 50
-  ciclos ya no se guardan.
-- **Ojo:** las puertas solo se han visto en tres paradas, todo con un tren y un servicio. El arreglo se ha comprobado repitiendo la
-  sesión, no en el juego.
-- 322 tests.
-
-## 2026-12-13 (29) — Fase 4, paso 1: V5 en vivo, solo mirando (sin juego)
-
-- **`agente/`:** el bucle en vivo. Cada sesión del plugin empieza de cero: tren (DLL), configuración, escenario y ruta, lo lento en
-  otro hilo. Dice por la consola la parada siguiente, cuándo frenaría y por qué, y dónde se ha parado.
-- **No puede mover nada:** la configuración no lleva `escribir`. Hay un test con el plugin Lua de verdad: rechaza la orden.
-- **R-09 resuelta sin índice** (`reconocer.py`): la hora sale de los `ScenarioProperties.xml` en 0,2 s. Acierta con las capturas.
-  Encontró que la captura `114527` es del 2P11 y no del 2R73.
-- **Dos logs por sesión** en `datos/sesiones/`. El técnico, comprimido, se lee aunque el programa se corte.
-- **`lab/en_vivo.py`:** el mismo proceso con una captura, o con una sesión grabada, en el sitio del juego.
-- Con las capturas: 0,4 ms por ciclo, p99 de 1,6.
-- **Sin ver todavía:** todo con el juego delante. Los escenarios en `.ap` no se leen. Si a un tren le faltan varios mandos, el plugin los
-  dice de uno en uno y cada uno cuesta 2 s.
-
 ---
 
-Las sesiones 1 a 28 están en [sesiones/2026-12.md](sesiones/2026-12.md).
+Las sesiones 1 a 35 están en [sesiones/2026-12.md](sesiones/2026-12.md).

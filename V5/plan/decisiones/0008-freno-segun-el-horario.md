@@ -67,5 +67,7 @@ La opción 2. El usuario aceptó escribirla e implementarla el 2026-12-14.
 - El simulador puede dar la hora del juego (`Escenario.hora_inicio_s`); `lab.conducir` la toma del servicio.
 - **Falta en el juego:** confirmar que `DueTime` es la llegada, ver una frenada con B2 y otra con B3 de verdad, y medir lo que
   frena la palanca entre B2 y B3.
+  - *Nota 2026-12-17 (sesión 42):* B3 ya se vio en el juego (Selly Oak, Bournville y Northfield, 0,98–1,01 m/s²) y −0,55
+    frenó 0,83 m/s², lo de `fisica.json`. Siguen pendientes `DueTime` en el HUD y si al usuario le resulta cómodo B3.
 - El panel lo enseña en la cabecera (nivel, retraso y si vale B3).
 - **Pendiente:** si algún día V5 lleva la tracción, esta decisión se revisa: con tracción se puede llegar justo a la hora.

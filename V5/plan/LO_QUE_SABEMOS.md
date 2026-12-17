@@ -73,6 +73,7 @@ Inventario de partida para V5 (2026-12-11). Cada punto lleva su evidencia:
 | J47 | **En una bajada del 2,63 % la pendiente empuja menos de lo que sale de J42:** unos 0,096–0,100 m/s² por cada 1 %, y no 0,106. La teoría (g) da 0,098. El error va del lado seguro y no se cambia `fisica.json` por una sola cuesta. | INFERENCE (2026-12-13, bajada a Bromsgrove). |
 | J48 | **La palanca de la 323 se queda entre dos muescas si el plugin se lo pide,** y el freno la sigue en proporción: el cilindro va a 1,2 · 1,7 · 2,3 · 2,9 · 3,5 bar con −0,25 · −0,375 · −0,5 · −0,625 · −0,75. Cuánto decelera en las intermedias no se ha medido. | FACT (2026-12-13, sesión 33, parado). |
 | J49 | **En este PC el juego se ejecuta como administrador** (`RUNASADMIN` en `RailWorks64.exe`), y Steam y V5 no. Con el juego delante, ni `GetAsyncKeyState` ni `RegisterHotKey` recibieron ninguna tecla. Saldrían quitando esa marca o arrancando V5 como administrador: sin probar. | FACT lo primero; INFERENCE la causa (2026-12-13, sesión 33). |
+| J51 | **La 323 sencilla (72 m, 132 t) frena como la doble (264 t)** con cada posición de la palanca: −0,25 · −0,30 · −0,40 · −0,50 · −0,55 dan 0,38 · 0,45 · 0,60 · 0,75 · 0,83 m/s², lo de `fisica.json` (medido con la doble) al centésimo. Es lo esperable: el freno de cada coche va con su propio peso, así que la deceleración no depende de cuántos coches haya. V5 paró con esa física en 6 andenes a 4,6–5,5 m. | FACT (2026-12-17, sesiones `20261217T004105`, `002531` y `005808`, 2N99, informe con la palanca quieta, descontando el rodar y la cuesta). Para un mercancías, con la carga cambiando la masa, no vale sin medir. |
 | J50 | **En la 323, si frena el propio tren, no suelta hasta que la palanca está a 0.** `DVDAlarm` avisa 5 s antes de que frene el hombre muerto. | FACT (captura `20261212T004803`, tres frenadas; R-08). |
 
 ---
@@ -140,11 +141,14 @@ FACT salvo indicado (`C:\Users\doski\TSW6\V3\plan\`, 2026-12-05 a 2026-12-09).
 
 Cada punto tiene su investigación en [investigaciones/](investigaciones/README.md):
 
-1. Cómo saber la distancia a la parada sin OCR (R-01).
-2. Qué permite el Lua 5.0 del juego para un contrato fiable: frecuencia, `os.rename`, eco de órdenes (R-02).
-3. Cómo sacar mandos, muescas y rangos de cada tren sin escribirlos a mano (R-03).
-4. Cómo saber el signo del gradiente sin botón (R-04).
+1. ~~Cómo saber la distancia a la parada sin OCR~~: por la vía ([0004](decisiones/0004-distancia-a-la-parada.md)). Falta el andén
+   más corto que el tren (R-01).
+2. ~~Qué permite el Lua 5.0 del juego para un contrato fiable~~: contrato 5.0. Faltan `rename` y la captura sin RailDriver (R-02).
+3. ~~Cómo sacar mandos, muescas y rangos de cada tren sin escribirlos a mano~~: la 323 sale entera. Faltan la Class 350 y el
+   ICE T (R-03).
+4. ~~Cómo saber el signo del gradiente sin botón~~: por el sentido del tramo de vía (J33) (R-04).
 5. ~~Cuánto vale V4 como oráculo con tan pocos logs~~: solo para la suavidad, no para dónde para (R-05, cerrada).
-6. Cuántos carteles y señales se pueden ver por delante (R-06).
-7. Qué modelo de frenado basta para cada tipo de freno, y cómo entra la formación (R-07).
-8. Qué sistemas de seguridad hay que respetar en la v1 (AWS, TPWS, DSD, PZB…) (R-08).
+6. Cuántos carteles y señales se pueden ver por delante: para la 323, resuelto; faltan Alemania y la WCML (R-06).
+7. Qué modelo de frenado basta para cada tipo de freno, y cómo entra la formación: la 323, medida, y la sencilla frena como
+   la doble (J51); faltan los otros frenos (R-07).
+8. ~~Qué sistemas de seguridad hay que respetar en la v1~~: [0007](decisiones/0007-seguridad-y-cesion.md) (R-08).

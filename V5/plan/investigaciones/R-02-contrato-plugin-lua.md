@@ -1,6 +1,6 @@
 # R-02 — Qué permite el Lua 5.0 del juego para un contrato fiable
 
-- **Estado:** abierta (2026-12-11)
+- **Estado:** resuelta para la 323 (contrato 5.0, [0006](../decisiones/0006-cierre-de-la-fase-l.md)); abierta por sus flecos
 - **Pregunta:** PREGUNTAS § C.1, C.4
 - **Relacionadas:** LO_QUE_SABEMOS J1–J6, J11, P4, P5
 

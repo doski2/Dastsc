@@ -1,6 +1,6 @@
 # R-04 — Signo del gradiente sin botón
 
-- **Estado:** abierta (2026-12-11)
+- **Estado:** resuelta (J33, [0006](../decisiones/0006-cierre-de-la-fase-l.md)); falta comprobarlo desde la otra cabina
 - **Relacionadas:** LO_QUE_SABEMOS J12, P7
 
 ## Qué se sabe

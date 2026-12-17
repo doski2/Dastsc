@@ -237,7 +237,7 @@ tienen única. El resto y las conducciones rápidas están en R-09.
 | Carpeta | Qué hay | ¿Se puede borrar? |
 | --- | --- | --- |
 | `sesiones/<fecha>_<tren>/` | `conduccion.jsonl` (1 por segundo y los eventos), `tecnico.jsonl.gz` (cada ciclo, unos 4 MB por hora) y `sesion.json` (tren, escenario y configuración) | **No.** Copia en `Z:` |
-| `lab/`, `catalogos/` | Capturas de laboratorio | **No.** Copia en `Z:` |
+| `lab/`, `catalogos/`, `humo/` | Capturas de laboratorio y pruebas de humo | **No.** Copia en `Z:` |
 | `serz/`, `rutas/`, `escenarios/` | Ficheros del juego convertidos e índice de escenarios | Sí, se rehacen |
 | `ensayos/` | Recorridos simulados y capturas repetidas | Sí |
 | `plugin_respaldo/` | Copias del plugin antes de cada cambio | No |

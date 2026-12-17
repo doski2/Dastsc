@@ -1,6 +1,6 @@
 # R-07 — Modelo de frenado por tipo de freno y formación
 
-- **Estado:** abierta (2026-12-11)
+- **Estado:** la 323, medida (`trenes/class323/fisica.json`); abierta para la formación y para la Fase 5
 - **Pregunta:** PREGUNTAS § E.1, E.2
 - **Relacionadas:** LO_QUE_SABEMOS V3, V4, V6, P10; TSW6 T5 (`fisica.json` y simulador)
 
@@ -192,11 +192,28 @@ deceleración = 0,325 × cilindro (bar) + 0,0068 + 0,000018 × v² + pendiente
   la tabla de arriba llevan dentro la pendiente.
 - FACT (J42): **la pendiente de un coche solo cuenta si llega al 0,75 %.** Con −0,33 % o +0,51 % el tren frena como en
   llano. Se vio porque el error del primer simulador iba siempre al revés que la pendiente.
-- Sin medir: la unidad simple (72 m, 132 t) y la lluvia.
+- Sin medir: la lluvia. *La unidad simple (72 m, 132 t), medida el 2026-12-17: frena como la doble (J51, abajo).*
 
 **El simulador frente al tren de verdad** (`nexus5.lab.simulacion`): 22 frenadas de las tres capturas, de 5 a 37 s y de 36
 a 817 m. Error mediano de 0,3 m y máximo de 1,4 m. Las cifras salen de esas mismas capturas; ajustando solo con dos,
 la deceleración de la tercera se predice con un error típico de 0,003 a 0,008 m/s².
+
+## La 323 sencilla frena como la doble (2026-12-17, con juego, sesiones de V5)
+
+El usuario jugó el 2N99 / 5G00 con **una sola unidad** (72,1 m, 132 t según el plugin), con V5 llevando el freno y la física
+de la doble. El informe de cada sesión mide lo que frena cada posición con la palanca quieta, descontando el rodar y la
+cuesta:
+
+| Palanca | −0,25 | −0,30 | −0,40 | −0,50 | −0,55 |
+| --- | --- | --- | --- | --- | --- |
+| Sencilla (`20261217T004105`) | 0,38 | 0,45 | 0,60 | 0,75 | 0,83 m/s² |
+| `fisica.json` (doble) | 0,38 | 0,45 | 0,60 | 0,75 | 0,83 m/s² |
+
+- FACT: lo mismo al centésimo, también en `002531` y desde la otra cabina en `005808` (−0,25 y −0,30). V5 paró en 6 andenes
+  a 4,6–5,5 m del final.
+- INFERENCE: el juego da a cada coche una fuerza de freno proporcional a su masa, así que la deceleración no depende de la
+  formación. Con un mercancías cargado no tiene por qué cumplirse: ahí `factor_freno` por formación sigue haciendo falta.
+- Consecuencia: `formaciones.json` tiene la `simple`, sin `factor_freno`, y ya no sale el aviso de «formación sin medir».
 
 ## Salida
 

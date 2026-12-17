@@ -1,6 +1,6 @@
 # R-08 — Sistemas de seguridad en la v1
 
-- **Estado:** abierta (2026-12-11)
+- **Estado:** decidida para la v1 en [0007](../decisiones/0007-seguridad-y-cesion.md); falta verla en el juego (emergencia, frenada del propio tren)
 - **Relacionadas:** V4 regla R3 (sin mandos si hay `SAFETY`), TSW6 0012 (ATC) y 0011 (el jugador
   toma la palanca)
 

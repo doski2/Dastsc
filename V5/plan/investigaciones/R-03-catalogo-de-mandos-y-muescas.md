@@ -1,6 +1,6 @@
 # R-03 — Mandos, muescas y rangos de cada tren sin escribirlos a mano
 
-- **Estado:** abierta (2026-12-11)
+- **Estado:** resuelta para la 323 ([0006](../decisiones/0006-cierre-de-la-fase-l.md)); abierta por sus flecos
 - **Pregunta:** PREGUNTAS § B.2, B.3
 - **Relacionadas:** LO_QUE_SABEMOS J13–J15, J18, P8
 

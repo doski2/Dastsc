@@ -11,10 +11,10 @@ antes que el juego, y **el juego antes que el segundo tren**.
 ```text
 Fase 0  Debate y decisiones (A, B, C)                    cerrada
 Fase L  Laboratorio: plugin de lab, herramientas, panel de datos   cerrada
-Fase 1  Arquitectura escrita (estructura, contrato, arquitectura)
+Fase 1  Arquitectura escrita (estructura, contrato, arquitectura)   ✔ 2026-12-12
 Fase 2  Cimientos (repo, CI, plugin mínimo, arnés de V4)   ✔ 2026-12-12
-Fase 3  Núcleo + Class 323 en el simulador
-Fase 4  Juego real con la 323 (mirar → mandar → jugador → panel)
+Fase 3  Núcleo + Class 323 en el simulador                 ✔ 2026-12-12
+Fase 4  Juego real con la 323 (mirar → mandar → jugador → panel)   en marcha
 Fase 5  Segundo tren (freno separado) sin tocar el núcleo
 Fase 6  Retirada de V4
 Fase 7+ Ampliaciones
@@ -123,10 +123,10 @@ Por pasos, cada uno con su prueba en el juego (TSW6 Fase 5):
 1. **Solo mirando**: el bucle real escribe los dos logs y dice qué habría hecho; conduce el usuario. **Hecho** (2026-12-13).
 2. **Informe y replay** de una sesión (paradas, carteles, contrafactual con el simulador). **Hecho** (2026-12-13).
 3. **Mandar el freno**, con fichero `PARAR` / Ctrl+C para parar. Probado en el juego (2026-12-13). La tecla F11 se quitó (sesión 39).
-4. **El jugador toma la palanca**: V5 cede y vuelve; emergencia, AWS y DSD según R-08. Hecho sin juego (sesión 35); se confirma con los logs.
+4. **El jugador toma la palanca**: V5 cede y vuelve; emergencia, AWS y DSD según R-08. Hecho (sesión 35); en el juego cedió bien cada vez que se le tomó la palanca (sesiones 38 y 41). Falta ver una emergencia o una frenada del propio tren.
 5. **Medir y ajustar**: el simulador se corrige con lo medido.
-6. **Panel** en vivo, solo de lectura. Hecho (2026-12-13, sesión 36); falta usarlo en un viaje entero.
-7. **Sesiones de salida**: 10 sesiones reales con A.3 cumplido.
+6. **Panel** en vivo, solo de lectura. Hecho (2026-12-13, sesión 36); falta la opinión del usuario tras un viaje entero.
+7. **Sesiones de salida**: 10 sesiones reales con A.3 cumplido. La primera buena, `20261213T161609_class323` (sesión 38).
 - **Salida:** A.3 en el juego en 10 sesiones.
 
 ## Fase 5 — Segundo tren sin tocar el núcleo

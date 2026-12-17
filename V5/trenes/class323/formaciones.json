@@ -2,8 +2,12 @@
   "esquema": "nexus5-formaciones/1",
   "formaciones": {
     "doble": {
-      "_doc": "dos unidades: con ella se midió fisica.json. La simple (72 m, 132 t) está sin medir",
+      "_doc": "dos unidades: con ella se midió fisica.json",
       "longitud_m": [140, 148]
+    },
+    "simple": {
+      "_doc": "una unidad, 72 m y 132 t: frena como la doble, a 0,01 m/s² de -0,25 a -0,55 (J51, sesiones del 2026-12-17)",
+      "longitud_m": [68, 76]
     }
   }
 }

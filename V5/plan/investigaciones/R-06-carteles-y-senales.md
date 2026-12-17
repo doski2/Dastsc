@@ -1,6 +1,6 @@
 # R-06 — Cuántos carteles y señales se ven por delante
 
-- **Estado:** abierta (2026-12-11)
+- **Estado:** resuelta para la 323 (contrato 5.0); abierta por su «Falta»
 - **Relacionadas:** LO_QUE_SABEMOS J7, J8, P6; V4 P1.1 (cadena 90→75→25 en la WCML)
 
 ## Qué se sabe

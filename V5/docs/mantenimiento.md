@@ -1,7 +1,7 @@
 # Mantenimiento de V5
 
-**Estado:** versión corta para la Fase L (2026-12-12), adaptada de la de TSW6 V3. En la Fase 2 se
-amplía con lo que todavía no existe: capas, episodios y logs del agente.
+**Estado:** vivo. Escrito en la Fase L (2026-12-12) a partir del de TSW6 V3; § 2 y § 5, al día con V5 en el juego
+(2026-12-18).
 
 Dice qué se revisa, cuándo y con qué. Los comandos son de PowerShell, desde `V5/`. Lo pendiente de
 arreglar está en [plan/deuda.md](../plan/deuda.md).
@@ -24,10 +24,17 @@ Pyright necesita `-p pyproject.toml`: sin él revisa todo el repo con otra confi
   para que pase.
 - Si cambia algo de `nexus5.via`, `nexus5.adaptadores.juego` o `nexus5.lab.tren_en_via`, se vuelven a pasar las capturas reales
   con `itinerario --captura`. El resultado tiene que ser el mismo, o explicarse.
-- Los ficheros de `trenes/<id>/` son hoy borradores generados: se cambian en la herramienta, no a
-  mano (hasta que la Fase 1 fije el formato).
+- En `trenes/<id>/`, `tren.json`, `campos.json` y `muescas.json` salen de la herramienta y no se tocan a mano; lo que falte o
+  esté mal va a `ajustes.json`, con su motivo (§ 4).
 
 ## 2. En cada sesión con juego
+
+Hay dos clases de sesión:
+
+- **Con V5** (lo normal en la Fase 4): el usuario arranca `Iniciar_Nexus_V5.bat` y conduce. Cada sesión deja su carpeta en
+  `datos/sesiones/`. Al acabar se le pasa el informe (`uv run python -m nexus5.herramientas.informe`) y se copia (paso 3).
+- **De laboratorio** (NexusLab, para los flecos de las investigaciones): con el
+  [guion](../plan/GUION_SESION_JUEGO.md), como sigue.
 
 1. **Antes:** preparar el guion y pasar `nexus5.lab.ensayo` al escenario.
    **En cabina, antes de conducir:** la consola de la captura tiene que dar unos 10 ciclos/s. Si avisa de
@@ -39,13 +46,15 @@ Pyright necesita `-p pyproject.toml`: sin él revisa todo el repo con otra confi
    powershell -ExecutionPolicy Bypass -File herramientas\lab_instalar.ps1 -Modo estado
    ```
 
-3. **Copiar las capturas a otro disco o a la nube.** No están en git y solo se recuperan jugando
-   otra vez.
+3. **Copiar las capturas y las sesiones a otro disco o a la nube** (las dos clases de sesión). No están en git y solo se
+   recuperan jugando otra vez.
 
    ```powershell
    $copia = "Z:\Nexus-V5-capturas"
+   robocopy datos\sesiones "$copia\sesiones" /E /COPY:DT /DCOPY:D /R:2 /W:2
    robocopy datos\lab "$copia\lab" /E /COPY:DT /DCOPY:D /R:2 /W:2
    robocopy datos\catalogos "$copia\catalogos" /E /COPY:DT /DCOPY:D /R:2 /W:2
+   robocopy datos\humo "$copia\humo" /E /COPY:DT /DCOPY:D /R:2 /W:2
    ```
 
    `robocopy` con `/E` añade y actualiza, pero no borra nada de la copia. `Z:` es una carpeta de red
@@ -139,12 +148,13 @@ Get-ChildItem src,tests,plugin,plan,docs -Recurse -Include *.py,*.lua,*.md |
 
 Datos locales (`V5/datos/`, fuera de git):
 
-| Carpeta | Tamaño (2026-12-12) | Regla |
+| Carpeta | Tamaño (2026-12-18) | Regla |
 | --- | --- | --- |
-| `lab/`, `catalogos/` | 140 MB | **No se borran.** Copia tras cada sesión (§ 2) |
+| `sesiones/` | 20 MB | **No se borran.** Las sesiones de V5 (los dos logs). Copia tras cada sesión (§ 2) |
+| `lab/`, `catalogos/`, `humo/` | 175 MB | **No se borran.** Copia tras cada sesión (§ 2) |
 | `serz/` | 1,4 GB | Se puede borrar: las herramientas la vuelven a crear |
-| `ensayos/`, `rutas/` | 5 MB | Se pueden borrar: se repiten con `ensayo` y `vias --guardar` |
-| `plugin_respaldo/` | 144 KB | Copias del plugin que había antes de cada cambio; conservar |
+| `ensayos/`, `rutas/` | 8 MB | Se pueden borrar: se repiten con `ensayo` y `vias --guardar` |
+| `plugin_respaldo/` | 250 KB | Copias del plugin que había antes de cada cambio; conservar |
 
 ## 6. Dependencias
 

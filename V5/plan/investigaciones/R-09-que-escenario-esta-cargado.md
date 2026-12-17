@@ -1,6 +1,6 @@
 # R-09 — Cómo sabe V5 qué escenario está cargado
 
-- **Estado:** abierta (2026-12-12)
+- **Estado:** hecha y probada en el juego (sesión 30); abierta por lo de «Falta»
 - **Relacionadas:** R-01, [0004](../decisiones/0004-distancia-a-la-parada.md), `docs/estructura.md` § 5
 
 ## Qué hace falta

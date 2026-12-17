@@ -1,17 +1,18 @@
 # Documentación de V5
 
-Qué documentos tendrá V5 y qué se aprovecha de `docs/` (V4). Se cierra al final de la Fase 1.
+Qué documentos tiene y tendrá V5 y qué se aprovecha de `docs/` (V4).
 
-## Documentos previstos (`V5/docs/`)
+## Documentos de V5 (`V5/docs/`)
 
-| Documento | Contenido | Fase |
+| Documento | Contenido | Estado |
 | --- | --- | --- |
-| `estructura.md` | Árbol, carpeta por tren y por ruta, capas de configuración, esquemas | 1 |
-| `contrato-plugin.md` | Contrato 5.0 con el plugin Lua | 1 |
-| `arquitectura.md` | Capas, una vuelta del bucle, tipos, árbitro, mando, simulador | 1 |
-| `mantenimiento.md` | CI, límites de lo que crece, dependencias, revisión periódica | Versión corta [ya escrita](../../docs/mantenimiento.md); se amplía en la 2 |
-| `tren-nuevo.md` | Cómo se mete un tren, paso a paso | 5 |
-| `uso.md` | Arrancar, parar (`PARAR`, Ctrl+C), dónde están los logs | 4 |
+| [estructura.md](../../docs/estructura.md) | Árbol, carpeta por tren y por ruta, capas de configuración, esquemas | Aprobado (Fase 1) |
+| [contrato-plugin.md](../../docs/contrato-plugin.md) | Contrato 5.0 con el plugin Lua | Aprobado (Fase 1) |
+| [arquitectura.md](../../docs/arquitectura.md) | Capas, una vuelta del bucle, tipos, árbitro, mando, simulador | Aprobado (Fase 1) |
+| [mantenimiento.md](../../docs/mantenimiento.md) | CI, sesiones con juego, copias, límites de lo que crece, dependencias | Vivo |
+| [comparacion-tsw6.md](../../docs/comparacion-tsw6.md) | V5 frente a TSW6 V3: qué puede aprender cada uno | Vivo |
+| `uso.md` | Arrancar, parar (`PARAR`, Ctrl+C), panel, informe, dónde están los logs | Fase 4; hoy lo cubre el [README de V5](../../README.md) |
+| `tren-nuevo.md` | Cómo se mete un tren, paso a paso | Fase 5 |
 
 ## Qué se aprovecha de `docs/` de V4
 

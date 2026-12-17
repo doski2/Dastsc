@@ -1,12 +1,14 @@
 # Guion de la próxima sesión con juego
 
 Preparado el 2026-12-12. Las pruebas 1 a 4 ya están hechas ([SESIONES](SESIONES.md), sesiones 13 y 15
-a 17). Queda la 5, **sin fecha**: se hace cuando al usuario le apetezca jugar ese escenario, y no bloquea
-la Fase 1.
+a 17). Queda la 5, **sin fecha**: se hace cuando al usuario le apetezca jugar ese escenario. Hace falta antes
+de que V5 pare sola en un andén más corto que el tren ([0006](decisiones/0006-cierre-de-la-fase-l.md)).
+
+Es una prueba de **laboratorio** (NexusLab graba, V5 no conduce). Para jugar con V5 basta `Iniciar_Nexus_V5.bat`.
 
 | Prueba | Tren y sitio | Tiempo | Qué responde |
 | --- | --- | --- | --- |
-| 5 | 323 **sencilla**, New Street → New Street 08A | ~45 min | Andén más corto que el tren (R-01) y una unidad frente a dos (R-07) |
+| 5 | 323 **sencilla**, New Street → New Street 08A | ~45 min | Andén más corto que el tren (R-01). Una unidad frente a dos ya está (J51) |
 
 El escenario se ha recorrido en seco con `nexus5.lab.ensayo` y hay camino
 entre todas las paradas con marcador. Conduces tú, sin autopiloto; NexusLab solo graba.
@@ -47,8 +49,8 @@ uv run python -m nexus5.lab.captura --nota "323 sencilla, 2R73"          # Ctrl+
 3. Alguna frenada limpia en B1, B2 y B3 desde unas 50 mph, sin mover la palanca durante 10 segundos.
 4. **New Street 08A:** para donde te pida el juego. Apunta si da la parada por buena y qué coches abren.
 
-**Qué se comprueba:** qué regla vale cuando el tren no cabe; la otra cabina (J33); si una unidad frena
-igual que dos (R-07).
+**Qué se comprueba:** qué regla vale cuando el tren no cabe; la otra cabina (J33). Que una unidad frena igual que
+dos ya se vio con V5 (J51, 2026-12-17).
 
 ## Al terminar
 

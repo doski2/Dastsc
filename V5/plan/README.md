@@ -1,10 +1,13 @@
 # Planificación de Nexus V5
 
-Esta carpeta es el punto de partida para **diseñar desde cero** la próxima base del proyecto. Aquí se
-debate, se investiga y se decide. De momento solo hay código de laboratorio. Sigue el mismo método que funcionó en TSW6 V3 (`C:\Users\doski\TSW6\V3\plan\`).
+Aquí se debate, se investiga, se decide y se lleva la bitácora de V5, la base nueva del proyecto. Sigue el mismo método
+que funcionó en TSW6 V3 (`C:\Users\doski\TSW6\V3\plan\`).
 
-> Estado: **Fase 4 en marcha** (Fases L, 1, 2 y 3 cerradas el 2026-12-12). Nada está decidido salvo lo que figure como
-> `Aceptada` en [decisiones/](decisiones/).
+> Estado: **Fase 4 en marcha**: V5 lleva el freno de la 323 en el juego (Fases 0, L, 1, 2 y 3 cerradas el 2026-12-12).
+> Nada está decidido salvo lo que figure como `Aceptada` en [decisiones/](decisiones/). Cómo está hecho V5 está en
+> [docs/](../docs/).
+>
+> **Para retomar el trabajo: [SESIONES.md](SESIONES.md) § «Siguiente».**
 >
 > **Dónde vive:** carpeta `V5/` de este repo (PREGUNTAS § D.1). Las rutas `src/`, `docs/`, `plugin/`
 > de estos documentos son relativas a `V5/`.
@@ -13,19 +16,20 @@ debate, se investiga y se decide. De momento solo hay código de laboratorio. Si
 
 | Carpeta / archivo | Para qué sirve | Cuándo cambia |
 | --- | --- | --- |
-| [LO_QUE_SABEMOS.md](LO_QUE_SABEMOS.md) | **Empezar aquí.** Todo lo que ya sabemos de TSC, de V4 y de TSW6 V3, con su evidencia | Al cerrar una investigación |
-| [PREGUNTAS.md](PREGUNTAS.md) | Preguntas abiertas, con opciones y recomendación | Se responden; luego pasan a decisiones |
+| [SESIONES.md](SESIONES.md) | **Empezar aquí.** Bitácora: qué se hizo y por dónde seguir. Las antiguas, en [sesiones/](sesiones/) | Al cerrar cada sesión |
+| [LO_QUE_SABEMOS.md](LO_QUE_SABEMOS.md) | Todo lo que ya sabemos de TSC, de V4 y de TSW6 V3, con su evidencia | Al cerrar una investigación |
+| [PREGUNTAS.md](PREGUNTAS.md) | Las preguntas de la Fase 0 (A–G), con opciones y recomendación; todas contestadas en [0003](decisiones/0003-cierre-de-la-fase-0.md) | Si se abre un debate nuevo de ese tamaño |
 | [decisiones/](decisiones/) | Registro de decisiones (ADR): una decisión = un archivo numerado | Al cerrar una pregunta |
 | [investigaciones/](investigaciones/) | Lo que hay que medir, leer o probar en el juego antes de decidir | Al abrir o cerrar una investigación |
 | [ideas/](ideas/) | Funciones futuras, sin compromiso | Cuando surja algo |
-| [documentacion/](documentacion/) | Qué documentación tendrá V5 y qué se migra de `docs/` | Al cerrar la arquitectura |
+| [documentacion/](documentacion/) | Qué documentación tiene y tendrá V5, y qué se migra de los `docs/` de V4 | Al escribir un documento nuevo |
 | [PLAN_DE_TRABAJO.md](PLAN_DE_TRABAJO.md) | Fases, entregables y criterios de salida | Al aprobar cada fase |
 | [deuda.md](deuda.md) | Atajos pendientes de arreglar | Al crear o pagar una deuda |
-| [SESIONES.md](SESIONES.md) | Bitácora: qué se hizo y por dónde seguir. Las antiguas, en [sesiones/](sesiones/) | Al cerrar cada sesión |
-| [GUION_SESION_JUEGO.md](GUION_SESION_JUEGO.md) | Las próximas pruebas con juego, paso a paso | Al preparar o hacer una prueba |
+| [GUION_SESION_JUEGO.md](GUION_SESION_JUEGO.md) | Las pruebas de laboratorio (NexusLab) que quedan, paso a paso | Al preparar o hacer una prueba |
 
-## Principios de partida (propuestos, a debatir)
+## Principios de partida
 
+Se escribieron al empezar (Fase 0) y los aplica la arquitectura aprobada ([docs/arquitectura.md](../docs/arquitectura.md)).
 Los cinco de TSW6 V3, que allí funcionaron, más tres que salen de V4:
 
 1. **Desde cero, pero con oráculo.** V4 es la referencia: V5 se juzga por **resultados** (dónde
@@ -44,10 +48,11 @@ Los cinco de TSW6 V3, que allí funcionaron, más tres que salen de V4:
    del juego): se acaba la familia de fallos de `SendCommand.txt` y el `.flag` huérfanos.
 8. **No se pierde ningún log.** V4 solo guarda los 5 últimos; sin logs no hay oráculo ni episodios.
 
-## Cómo debatimos
+## Cómo se trabaja
 
-1. Lee [LO_QUE_SABEMOS.md](LO_QUE_SABEMOS.md) y después [PREGUNTAS.md](PREGUNTAS.md). Vale contestar
-   a medias o «no lo sé»: eso abre una investigación.
-2. Cada pregunta cerrada se convierte en un ADR en `decisiones/` con estado `Aceptada`.
-3. Con las secciones A, B y C cerradas se hace la **Fase L** (laboratorio) y, con sus datos, se
-   escriben el contrato con el plugin y la arquitectura (Fase 1).
+1. Cada sesión empieza por [SESIONES.md](SESIONES.md) § «Siguiente» y acaba anotando qué se hizo y por dónde seguir.
+2. Lo que cambia cómo conduce V5 se pregunta al usuario y, aceptado, va a un ADR en `decisiones/` (o a una enmienda fechada).
+3. Lo que no se sabe y hay que medir va a `investigaciones/`; lo medido, con su evidencia, a [LO_QUE_SABEMOS.md](LO_QUE_SABEMOS.md).
+4. Las reglas de cada cambio y de cada sesión con juego están en [docs/mantenimiento.md](../docs/mantenimiento.md).
+
+La Fase 0 se debatió con [PREGUNTAS.md](PREGUNTAS.md) (A–G, cerradas en [0003](decisiones/0003-cierre-de-la-fase-0.md)).

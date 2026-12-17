@@ -1,6 +1,6 @@
 # R-01 — Distancia a la parada sin depender del OCR
 
-- **Estado:** abierta (2026-12-11)
+- **Estado:** resuelta para la 323 ([0004](../decisiones/0004-distancia-a-la-parada.md), [0006](../decisiones/0006-cierre-de-la-fase-l.md)); abierta por sus flecos
 - **Pregunta:** PREGUNTAS § C.2
 - **Prioridad:** la más alta. Es el fallo más grande de V4 (LO_QUE_SABEMOS P1, P2).
 
