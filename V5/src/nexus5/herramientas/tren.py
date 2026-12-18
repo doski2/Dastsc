@@ -317,11 +317,18 @@ class Vehiculo:
     ficheros: dict[str, Json]
 
 
+def nombre_de(motor: ET.Element, ficha: str) -> str:
+    """El nombre del blueprint, que es el que dice el juego. El de la ficha es el de un fichero y le
+    faltan las barras: «Class 377/2» es ahí «Class 377 2»."""
+    return (motor.findtext("Blueprint/*/Name") or "").strip() or ficha
+
+
 def leer_vehiculo(fichero: Path, mapas: list[mt.Mapa]) -> Vehiculo:
     ficha = leer_ficha(fichero)
     xml = blueprint_xml(ficha)
-    f = reconocer(ET.parse(xml).getroot(), mapas, ficha.blueprint)
-    return Vehiculo(ficha.nombre, ficha.blueprint, f, paquete(mandos(xml), f))
+    motor = ET.parse(xml).getroot()
+    f = reconocer(motor, mapas, ficha.blueprint)
+    return Vehiculo(nombre_de(motor, ficha.nombre), ficha.blueprint, f, paquete(mandos(xml), f))
 
 
 def agrupar(vehiculos: list[Vehiculo]) -> list[list[Vehiculo]]:
@@ -409,7 +416,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.todas:
         _todas(mapas)
         return
-    buscado = args.loco.lower()
+    buscado = args.loco.lower().replace("/", " ")  # las fichas no llevan barras
     fichas = [(leer_ficha(f).nombre, f) for f in sorted(FICHAS.rglob("*.txt"))]
     elegidas = [f for n, f in fichas if n.lower() == buscado] or [
         f for n, f in fichas if buscado in n.lower()

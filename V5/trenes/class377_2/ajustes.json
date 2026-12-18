@@ -1,0 +1,23 @@
+{
+  "esquema": "nexus5-ajustes/1",
+  "ajustes": [
+    {
+      "clave": "campos.hombre_muerto",
+      "valor": { "mando": "DSDAlarm" },
+      "motivo": "SIN COMPROBAR, puesto para grabarlo: va de 0 a 2 y falta ver qué valor pide que contestes",
+      "fuente": "blueprint"
+    },
+    {
+      "clave": "tren.seguridad",
+      "valor": [
+        {
+          "sistema": "freno del tren",
+          "interno_mayor_que_palanca": "TrainBrakeControl",
+          "interno_normal": { "-0.25": 0.4, "-0.5": 0.6, "-0.75": 0.9, "-1": 1.0 }
+        }
+      ],
+      "motivo": "el interno marca más que la palanca en cada muesca aunque el tren no frene solo; falta ver qué marca cuando sí lo hace",
+      "fuente": "sesión 20261218T215425; R-08 para la 323"
+    }
+  ]
+}

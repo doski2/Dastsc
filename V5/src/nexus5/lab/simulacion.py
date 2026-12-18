@@ -23,6 +23,7 @@ from nexus5.config.carga import cargar
 from nexus5.config.tren import PaqueteTren
 from nexus5.lab.contrato import CicloInvalido, leer_ciclo
 from nexus5.lab.resumen import leer_captura
+from nexus5.montaje import frenos_internos
 from nexus5.simulador.tren import Fisica, Tren, avanzar, interpolar
 
 TOLERANCIA = 0.01
@@ -40,7 +41,7 @@ class Muestra:
     v_ms: float
     altura_m: float
     palanca: float
-    interno: float
+    frena_el_tren: bool
     traccion: bool
     longitud_m: float
 
@@ -89,8 +90,7 @@ def muestras(eventos: Iterable[tuple[str, dict[str, Any]]], p: PaqueteTren) -> l
     if freno is None:
         return []
     palanca = str(freno["control"])
-    seguridad = [str(s["interno_mayor_que_palanca"]) for s in p.tren.get("seguridad", [])]
-    interno = seguridad[0] if seguridad else palanca
+    internos = frenos_internos(p)
     traccion = p.tren["mandos"].get("traccion")
     separada = str(traccion["control"]) if traccion and not freno["combinada"] else None
     series: list[list[Muestra]] = []
@@ -112,7 +112,7 @@ def muestras(eventos: Iterable[tuple[str, dict[str, Any]]], p: PaqueteTren) -> l
             v_ms=abs(v),
             altura_m=altura,
             palanca=mandos[palanca],
-            interno=mandos.get(interno, 0.0),
+            frena_el_tren=any(s.de_mas(mandos.get(s.mando, 0.0), recorrido) for s in internos),
             traccion=tira,
             longitud_m=largo,
         )
@@ -144,7 +144,7 @@ def frenadas(serie: Sequence[Muestra], p: PaqueteTren) -> list[tuple[int, int]]:
             limpia = bool(antes) and all((x.palanca - suelto) * sentido < 0.02 for x in antes)
         if desde is None:
             continue
-        if pide > maximo + TOLERANCIA or m.interno > pide + 0.05:
+        if pide > maximo + TOLERANCIA or m.frena_el_tren:
             limpia = False
         if not frena or m.v_ms < PARADO_MS or i == len(serie) - 1:
             if limpia and m.t_s - serie[desde].t_s >= MINIMO_S:

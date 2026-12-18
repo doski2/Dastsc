@@ -7,6 +7,7 @@ comprueba lo que un esquema no ve: que los ficheros cuadran entre sí.
 from __future__ import annotations
 
 import copy
+import re
 from collections.abc import Collection, Iterator, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
@@ -167,6 +168,30 @@ def _comprobar_freno(p: PaqueteTren) -> None:
         previa = (nombre, x * freno["sentido"])
 
 
+def _comprobar_seguridad(p: PaqueteTren) -> None:
+    f, freno = p.carpeta / "ajustes.json", p.freno
+    for s in p.tren.get("seguridad", []):
+        normal = cast("dict[str, float]", s.get("interno_normal", {}))
+        if not normal:
+            continue
+        clave = "tren.seguridad.interno_normal"
+        if freno is None or freno["suelto"] is None or freno["servicio_maximo"] is None:
+            raise ErrorDeConfig(f, clave, "hace falta saber el freno suelto y el servicio máximo")
+        sentido = freno["sentido"]
+        previo = 0.0
+        for nombre, marca in sorted(normal.items(), key=lambda m: float(m[0]) * sentido):
+            x = float(nombre)
+            if x * sentido <= freno["suelto"] * sentido:
+                raise ErrorDeConfig(f, f"{clave}.{nombre}", "no es una posición de freno")
+            if not _es_posicion(p.muescas[freno["control"]], x):
+                raise ErrorDeConfig(f, f"{clave}.{nombre}", f"no es de {freno['control']}")
+            if marca <= previo:
+                raise ErrorDeConfig(f, f"{clave}.{nombre}", "tiene que marcar más que la anterior")
+            previo = marca
+        if not any(abs(float(x) - freno["servicio_maximo"]) <= TOLERANCIA for x in normal):
+            raise ErrorDeConfig(f, clave, "falta la del servicio máximo")
+
+
 def _comprobar_fisica(p: PaqueteTren) -> None:
     if p.fisica is None:
         return
@@ -219,6 +244,7 @@ def cargar_tren(id_tren: str, raiz: Path = RAIZ) -> PaqueteTren:
         motivo = f"«{p.tren['id']}» no es el de su carpeta ({id_tren})"
         raise ErrorDeConfig(carpeta / "tren.json", "id", motivo)
     _comprobar_freno(p)
+    _comprobar_seguridad(p)
     _comprobar_fisica(p)
     return p
 
@@ -252,9 +278,24 @@ def indice(raiz: Path = RAIZ) -> dict[Nombre, str]:
     return salida
 
 
+def _sin_prefijo(nombre: str) -> str:
+    return re.sub(r"^\[[^\]]*\]\s*", "", nombre)
+
+
 def reconocer(loco: Sequence[str], raiz: Path = RAIZ) -> str | None:
-    """El id del tren que dice `GetLocoName()` (proveedor, producto, nombre), o `None`."""
+    """El id del tren que dice `GetLocoName()` (proveedor, producto, nombre), o `None`.
+
+    Si no está tal cual, se compara sin el prefijo entre corchetes: el blueprint de la 377/2 lleva
+    «[WCML-S]» y el juego dijo el nombre sin él (2026-08-14). Con dos trenes posibles, ninguno."""
     if len(loco) != 3:
         return None
     proveedor, producto, nombre = (x.strip().lower() for x in loco)
-    return indice(raiz).get((proveedor, producto, nombre))
+    trenes = indice(raiz)
+    if (exacto := trenes.get((proveedor, producto, nombre))) is not None:
+        return exacto
+    parecidos = {
+        id_tren
+        for (prov, prod, suyo), id_tren in trenes.items()
+        if (prov, prod, _sin_prefijo(suyo)) == (proveedor, producto, _sin_prefijo(nombre))
+    }
+    return parecidos.pop() if len(parecidos) == 1 else None

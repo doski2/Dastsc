@@ -1,0 +1,44 @@
+{
+  "esquema": "nexus5-tren/1",
+  "_doc": "Generado con nexus5.herramientas.tren. No editar: se corrige en ajustes.json.",
+  "id": "class377_2",
+  "nombre": "Class 377/2 DMOC ND Southern",
+  "vehiculos": [
+    {
+      "nombre": "Class 377/2 DMOC ND Southern",
+      "blueprint": "assets\\DTG\\WCML-South\\RailVehicles\\Electric\\Class377\\Engine\\Class377_DMOC_nd.bin"
+    },
+    {
+      "nombre": "[WCML-S] Class 377/2 DMOC Southern",
+      "blueprint": "assets\\DTG\\WCML-South\\RailVehicles\\Electric\\Class377\\Engine\\Class377_DMOC.bin"
+    }
+  ],
+  "familia": "curva",
+  "mapa_de_teclas": "Class375",
+  "mandos": {
+    "freno": {
+      "control": "ThrottleAndBrake",
+      "sentido": -1,
+      "suelto": 0.0,
+      "servicio_maximo": -0.75,
+      "emergencia": -1.0,
+      "combinada": true
+    },
+    "traccion": {
+      "control": "ThrottleAndBrake",
+      "sentido": 1,
+      "suelto": 0.0
+    },
+    "inversor": {
+      "control": "Reverser"
+    },
+    "emergencia": {
+      "control": "EmergencyBrake"
+    }
+  },
+  "por_medir": [
+    "unidad de TractiveEffort (esfuerzo)",
+    "distancia del centro del primer coche a la punta del tren (J30)",
+    "frenada de cada muesca según la velocidad (R-07)"
+  ]
+}

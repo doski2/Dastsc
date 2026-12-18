@@ -89,7 +89,7 @@ def simular(
     `en_la_via(x_m, v_ms, t_s)`: para conducir por una ruta de verdad con `SituadorVia`."""
     azar = random.Random(semilla)
     control = piezas.perfil_envio.control
-    internos = [interno for _, interno in piezas.perfil_mundo.seguridad]
+    internos = piezas.perfil_mundo.seguridad
     tren = Tren(0.0, esc.v0_ms, fisica.suelto)
     memoria = Memoria.al_empezar(piezas)
     cola: list[tuple[int, Orden]] = []
@@ -152,7 +152,7 @@ def simular(
             },
             mandos={
                 control: palanca,
-                **dict.fromkeys(internos, 1.0 if tira_solo else max(pide, 0.0)),
+                **{s.mando: 1.0 if tira_solo else s.espera(pide) for s in internos},
                 **sitio.mandos,
             },
             carteles=esc.carteles(tren.x_m),

@@ -12,12 +12,13 @@ from typing import Any
 
 from nexus5.config.capas import ConfigResuelta
 from nexus5.config.carga import Cargado
+from nexus5.config.tren import PaqueteTren
 from nexus5.mando.curva import MandoCurva, PerfilCurva
 from nexus5.nucleo.arbitro import PerfilArbitro
 from nexus5.nucleo.envio import PerfilEnvio
 from nexus5.nucleo.horario import PerfilHorario
 from nexus5.nucleo.medidas import Campo
-from nexus5.nucleo.mundo import PerfilMundo
+from nexus5.nucleo.mundo import FrenoInterno, PerfilMundo
 from nexus5.nucleo.paso import FamiliaMando, Piezas, Situador
 from nexus5.politicas.anden import Anden
 from nexus5.politicas.avisos import Avisos
@@ -99,13 +100,33 @@ def situador_via(cargado: Cargado, red: Red, etapas: Sequence[Etapa]) -> Situado
     return SituadorVia(red, etapas, perfil)
 
 
+def frenos_internos(p: PaqueteTren) -> tuple[FrenoInterno, ...]:
+    """Cómo se nota en este tren que frena él solo."""
+    freno = p.freno
+    if freno is None or freno["suelto"] is None:
+        return ()
+    suelto, sentido = freno["suelto"], freno["sentido"]
+    return tuple(
+        FrenoInterno(
+            str(s["sistema"]),
+            str(s["interno_mayor_que_palanca"]),
+            tuple(
+                sorted(
+                    ((float(x) - suelto) * sentido, float(y))
+                    for x, y in s.get("interno_normal", {}).items()
+                )
+            ),
+        )
+        for s in p.tren.get("seguridad", [])
+    )
+
+
 def montar(cargado: Cargado, situador: Situador) -> Piezas:
     """Lanza `ValueError` si falta algo para que V5 mande en ese tren."""
     if falta := cargado.tren.falta_para_mandar(FAMILIAS):
         raise ValueError(f"V5 no puede mandar en «{cargado.tren.id}»: {'; '.join(falta)}")
     c = cargado.config
     mando: FamiliaMando = FAMILIAS[str(c.valor("tren.familia"))](c)
-    seguridad = cargado.tren.tren.get("seguridad", [])
     exceso = c.numero("frenado.exceso_limite_ms")
     return Piezas(
         campos=_campos(c.valor("campos")),
@@ -117,9 +138,7 @@ def montar(cargado: Cargado, situador: Situador) -> Piezas:
             umbral_pendiente_pct=c.numero("fisica.resistencia.umbral_pendiente_pct"),
             suelto=c.numero("tren.mandos.freno.suelto"),
             sentido=int(c.numero("tren.mandos.freno.sentido")),
-            seguridad=tuple(
-                (str(s["sistema"]), str(s["interno_mayor_que_palanca"])) for s in seguridad
-            ),
+            seguridad=frenos_internos(cargado.tren),
         ),
         politicas=(
             Cartel(c.numero("frenado.margen_cartel_m"), exceso),

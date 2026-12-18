@@ -6,7 +6,7 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Todo desde `V5/` (`cd V5`). Actualizado en la sesión 45 (2026-12-18).
+Todo desde `V5/` (`cd V5`). Actualizado en la sesión 47 (2026-12-18).
 
 **Cómo está todo:**
 - **V5 está puesto en el juego** desde el final de la sesión 34 y lleva el freno de la 323. El usuario lo arranca con
@@ -35,6 +35,8 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 45 (2026-12-18).
 3. El paso 7, las 10 sesiones de salida. **En el juego van 42 de 42 paradas de V5 a ±2 m de su punto** (A.3 pide el 95 %): el
    76 % de la sesión 43 era un error al contar (sesión 44). El informe ya da el error de cada parada y cuántas cumplen.
 4. La ventana del panel le gusta al usuario (sesión 44); sale maximizada en la segunda pantalla.
+5. **Segundo tren, la Class 377/2** (sesión 47): `fisica.json` provisional, hasta 40 mph. Con el escenario 2M23, faltan frenadas desde 60 mph
+   o más, B1 y B2 de 15 mph a casi parar, y dos andenes para `centro_a_punta_m`. Hasta entonces V5 no la frena.
 
 **Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
 
@@ -58,6 +60,35 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-18 (47) — La 377/2, medida hasta 40 mph: `fisica.json` provisional y regla del freno interno
+
+- **Sesiones del usuario:** `20261218T212833_class377_2` y `20261218T215425_class377_2` (2M23, 80,5 m, 168 t, en llano; sin llegar a
+  ningún andén). V5 la reconoce. Las dos `_desconocido` de las 21:21 y 21:22 son la 377 de Brighton, que es otro tren.
+- **Freno de aire y eléctrico con la misma palanca:** −0,25, −0,50 y −0,75 frenan 0,455, 0,73 y 1,135 m/s² entre 4,4 y 13 m/s. El
+  eléctrico se apaga de 4,4 a 2,2 m/s y baja al ir más deprisa; por eso la curva va por bandas de velocidad.
+- **Supuesto, sin medir:** todo lo de más de 18 m/s, −0,75 a más de 12,5, B1 y B2 a menos de 4,4, y la cuesta (la de la 323).
+- **Repetidas las dos frenadas largas en el simulador:** se para 4 m antes que el de verdad en 233 y 224 m (1,8 %). Se midió con ellas
+  mismas, así que no es una prueba aparte. Una causa probable: el eléctrico entra con retraso y el modelo no lo tiene.
+- **Regla del freno interno:** en la 377/2 marca 0,4 · 0,6 · 0,9 con la palanca a 0,25 · 0,5 · 0,75, y la regla de la 323 la daba
+  por frenando sola. `tren.seguridad` admite ahora `interno_normal`, lo que marca en cada muesca. Repetidas las dos sesiones: ni un ciclo
+  de falsa alarma (antes, más de 1000 seguidos). Falta ver qué marca cuando el tren frena solo de verdad.
+- **Comprobado:** 405 tests, ruff, pyright y 11 contratos.
+
+## 2026-12-18 (46) — Segundo tren: la Class 377/2, ficha hecha; falta medirla (sin juego)
+
+- **El usuario quiere probar otro tren** y eligió empezar por la Class 377 (combinada, familia `curva`, como la 323). Después, una de
+  freno separado (Class 143) y más adelante el Acela, que pide la familia `tuberia`. El plan (Fase 5, B.1) empezaba por estos.
+- **`trenes/class377_2/`**, generada: la 377/2 de WCML South, de la que hay 38 frenadas de V4. Las de Brighton (21 escenarios) son otro
+  tren: los ficheros no dicen su neutro, ni su servicio máximo, ni su emergencia.
+- **V5 no la habría reconocido.** Las fichas de la app no llevan la barra («377 2» por «377/2»; pasa en otros trenes: 345 de 861
+  nombres no son iguales al del blueprint). `herramientas/tren.py` usa ahora el nombre del blueprint, y `reconocer` acepta el nombre sin
+  el prefijo entre corchetes si no hay duda, porque el juego dijo «Class 377/2 DMOC Southern» sin «[WCML-S]».
+- **Nivel «mira»:** le faltan `centro_a_punta_m` y `fisica.json`, así que V5 graba y no toca el freno, aunque se arranque para mandar.
+  En `ajustes.json`, el hombre muerto (`DSDAlarm`) y el freno interno van SIN COMPROBAR: mirarlos antes de que mande.
+- **Escenario para medir:** «5. [377/2] 2M23 East Croydon - Milton Keynes Central»; V5 localiza sus 9 paradas.
+- **Comprobado:** 402 tests, ruff, pyright y 11 contratos.
+- **Siguiente:** sesión del usuario con cada muesca mantenida; de ella, `fisica.json`, el simulador y un viaje con V5 mandando.
 
 ## 2026-12-18 (45) — Salía de un rojo que se abría y no frenaba para el siguiente
 

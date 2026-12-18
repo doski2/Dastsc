@@ -266,6 +266,18 @@
             "type": "string",
             "minLength": 1,
             "description": "mando interno que entonces pide más que la palanca"
+          },
+          "interno_normal": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+            },
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "description": "posición de la palanca: lo que marca el interno si solo frena ella. Sin esto, se supone que marcan lo mismo"
           }
         }
       }

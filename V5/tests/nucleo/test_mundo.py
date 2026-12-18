@@ -8,6 +8,7 @@ from nexus5.nucleo.lectura import CartelLeido, Lectura, SenalLeida
 from nexus5.nucleo.medidas import Campo, normalizar
 from nexus5.nucleo.mundo import (
     EstadoMundo,
+    FrenoInterno,
     MemoriaMundo,
     PerfilMundo,
     Situacion,
@@ -20,7 +21,7 @@ CAMPOS = {
     "mando_freno": Campo("Palanca", True),
     "cilindro_pa": Campo("BAR", True, 100000.0),
 }
-P = PerfilMundo(0.01, 0.0, 0.1, 0.75, 0.0, -1, (("AWS", "Interno"),))
+P = PerfilMundo(0.01, 0.0, 0.1, 0.75, 0.0, -1, (FrenoInterno("AWS", "Interno"),))
 
 
 def lectura(t: float = 0.0, **mas: object) -> Lectura:
@@ -112,3 +113,15 @@ def test_frena_el_tren_si_el_interno_pide_mas_tres_veces() -> None:
     assert mirar(*veces).frena_el_tren == ("AWS",)
     assert mirar(*[lectura(i / 10) for i in range(5)]).frena_el_tren == ()
     assert mirar(lectura(mandos={})).faltan == ("palanca de freno",)
+
+
+def test_un_interno_que_marca_mas_que_la_palanca_en_cada_muesca() -> None:
+    """La 377/2: marca 0,4 · 0,6 · 0,9 con la palanca a 0,25 · 0,5 · 0,75."""
+    s = FrenoInterno("freno", "Interno", ((0.25, 0.4), (0.5, 0.6), (0.75, 0.9), (1.0, 1.0)))
+    for pide, marca in s.normal:
+        assert not s.de_mas(marca, pide)
+    assert not s.de_mas(0.6, 0.31)  # aflojando de 0,5 a 0,25: no cambia hasta llegar
+    assert not s.de_mas(0.0, -0.5)  # con tracción
+    assert s.de_mas(1.0, 0.75)
+    assert s.de_mas(0.4, 0.0)
+    assert s.de_mas(0.6, 0.25)

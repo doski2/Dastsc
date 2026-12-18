@@ -1,0 +1,70 @@
+{
+  "esquema": "nexus5-muescas/1",
+  "_doc": "Generado con nexus5.herramientas.tren. No editar: se corrige en ajustes.json.",
+  "mandos": {
+    "ThrottleAndBrake": {
+      "minimo": -1.0,
+      "maximo": 1.0,
+      "defecto": -0.5,
+      "continuo": false,
+      "muescas": [
+        {
+          "valor": -1.0,
+          "nombre": "Emergency"
+        },
+        {
+          "valor": -0.75,
+          "nombre": "Full Service"
+        },
+        {
+          "valor": -0.5,
+          "nombre": "Brake 2"
+        },
+        {
+          "valor": -0.25,
+          "nombre": "Brake 1"
+        },
+        {
+          "valor": 0.0,
+          "nombre": "Off"
+        },
+        {
+          "valor": 0.25,
+          "nombre": "1"
+        },
+        {
+          "valor": 0.5,
+          "nombre": "2"
+        },
+        {
+          "valor": 0.75,
+          "nombre": "3"
+        },
+        {
+          "valor": 1.0,
+          "nombre": "4"
+        }
+      ]
+    },
+    "Reverser": {
+      "minimo": -1.0,
+      "maximo": 1.0,
+      "defecto": 0.0,
+      "continuo": false,
+      "muescas": [
+        {
+          "valor": -1.0,
+          "nombre": "Reverse"
+        },
+        {
+          "valor": 0.0,
+          "nombre": "Neutral"
+        },
+        {
+          "valor": 1.0,
+          "nombre": "Forward"
+        }
+      ]
+    }
+  }
+}

@@ -90,10 +90,41 @@ def test_la_323_tiene_lo_medido_hasta_ahora() -> None:
     assert ajustes_que_sobran(p.carpeta) == []
 
 
+def test_la_377_se_reconoce_frenando_sola_y_aun_no_manda() -> None:
+    p = cargar_tren("class377_2")
+    assert p.falta_para_mandar(["curva"]) == ["parada.centro_a_punta_m sin medir"]
+    assert p.tren["seguridad"][0]["interno_normal"]["-0.5"] == 0.6
+
+
+def test_el_freno_interno_normal_tiene_que_cuadrar_con_la_palanca(raiz: Path) -> None:
+    def poner(**normal: float) -> None:
+        marcas = {k.replace("m", "-").replace("_", "."): v for k, v in normal.items()}
+        regla = {"sistema": "x", "interno_mayor_que_palanca": "Y", "interno_normal": marcas}
+        ajustar(raiz, tren__seguridad=[regla])
+
+    clave = "tren.seguridad.interno_normal"
+    poner(m0_5=0.6)
+    falla(raiz, clave, "falta la del servicio máximo")
+    poner(m0_5=0.6, m0_75=0.5)
+    falla(raiz, f"{clave}.-0.75", "tiene que marcar más que la anterior")
+    poner(m0_75=0.9, **{"0_5": 0.3})
+    falla(raiz, f"{clave}.0.5", "no es una posición de freno")
+
+
 def test_reconoce_el_tren_por_lo_que_dice_la_dll() -> None:
     assert reconocer(["DTG", "CrossCity", "[CC] Class 323 DMS(B)"]) == "class323"
     assert reconocer(["DTG", "Otro", "[CC] Class 323 DMS(B)"]) is None
     assert reconocer([""]) is None
+
+
+def test_reconoce_el_tren_sin_el_prefijo_si_no_hay_duda(raiz: Path) -> None:
+    assert reconocer(["DTG", "CrossCity", "Class 323 DMS(B)"], raiz) == "class323"
+    otro = raiz / "trenes" / "otro"
+    shutil.copytree(raiz / "trenes" / "class323", otro)
+    f = otro / "tren.json"
+    f.write_text(f.read_text(encoding="utf-8").replace("[CC]", "[ZZ]"), encoding="utf-8")
+    assert reconocer(["DTG", "CrossCity", "Class 323 DMS(B)"], raiz) is None
+    assert reconocer(["DTG", "CrossCity", "[ZZ] Class 323 DMS(B)"], raiz) == "otro"
 
 
 # ---------------------------------------------------------------- ficheros mal hechos

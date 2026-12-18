@@ -59,6 +59,27 @@ class Situacion:
 
 
 @dataclass(frozen=True, slots=True)
+class FrenoInterno:
+    """El mando interno que dice si frena el propio tren: pide más que la palanca (R-08)."""
+
+    sistema: str
+    mando: str
+    normal: tuple[tuple[float, float], ...] = ()
+    """(lo que pide la palanca, lo que marca el interno) en cada muesca, de menos a más freno, si lo
+    normal no es que marquen lo mismo. Vacía: marcan lo mismo."""
+
+    def espera(self, pide: float) -> float:
+        """Lo que marca si solo frena la palanca. Entre dos muescas, lo de la más fuerte: al aflojar
+        no cambia hasta llegar a la siguiente (377/2)."""
+        if not self.normal or pide <= 0:
+            return max(pide, 0.0)
+        return next((y for x, y in self.normal if pide <= x + 1e-3), self.normal[-1][1])
+
+    def de_mas(self, marca: float, pide: float) -> bool:
+        return marca > self.espera(pide) + TOLERANCIA_INTERNO
+
+
+@dataclass(frozen=True, slots=True)
 class PerfilMundo:
     c0_ms2: float
     c2_s2_m: float
@@ -68,8 +89,7 @@ class PerfilMundo:
     suelto: float
     sentido: int
     """Hacia dónde frena la palanca: +1 o −1."""
-    seguridad: tuple[tuple[str, str], ...] = ()
-    """(sistema, mando interno): frena el tren si el interno pide más que la palanca (R-08)."""
+    seguridad: tuple[FrenoInterno, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,11 +135,11 @@ def es_rojo(s: SenalLeida) -> bool:
 def _frenan(lectura: Lectura, palanca: float | None, perfil: PerfilMundo) -> tuple[str, ...]:
     if palanca is None:
         return ()
-    pide = max(0.0, (palanca - perfil.suelto) * perfil.sentido)
+    pide = (palanca - perfil.suelto) * perfil.sentido
     return tuple(
-        sistema
-        for sistema, interno in perfil.seguridad
-        if (x := lectura.mandos.get(interno)) is not None and x > pide + TOLERANCIA_INTERNO
+        s.sistema
+        for s in perfil.seguridad
+        if (x := lectura.mandos.get(s.mando)) is not None and s.de_mas(x, pide)
     )
 
 

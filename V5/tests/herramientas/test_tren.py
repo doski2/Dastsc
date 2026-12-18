@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,7 @@ from nexus5.herramientas.tren import (
     familia_de,
     identificador,
     muescas_de,
+    nombre_de,
     paquete,
 )
 
@@ -140,6 +142,12 @@ def test_campos_con_unidades() -> None:
     assert campos["cilindro_pa"] == {"mando": "TrainBrakeCylinderPressurePSI", "factor": 6894.757}
     assert "factor" not in campos["esfuerzo"]
     assert "unidad de Effort (esfuerzo)" in ficheros["tren"]["por_medir"]
+
+
+def test_el_nombre_sale_del_blueprint_con_su_barra() -> None:
+    xml = "<L><Blueprint><cEngine><Name>Class 377/2 DMOC</Name></cEngine></Blueprint></L>"
+    assert nombre_de(ET.fromstring(xml), "Class 377 2 DMOC") == "Class 377/2 DMOC"
+    assert nombre_de(ET.fromstring("<L/>"), "Class 377 2 DMOC") == "Class 377 2 DMOC"
 
 
 def test_agrupar_id_y_escribir(tmp_path: Path) -> None:

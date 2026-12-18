@@ -304,7 +304,7 @@ def con_v5(
     palanca está libre, el conductor mantiene la velocidad."""
     inicio = r.puntos[desde.i]
     control = piezas.perfil_envio.control
-    internos = [interno for _, interno in piezas.perfil_mundo.seguridad]
+    internos = piezas.perfil_mundo.seguridad
     signo = math.copysign(1.0, r.lecturas[desde.i].datos.get("v") or 1.0)
     palanca: float = fisica.suelto if inicio.palanca is None else inicio.palanca
     tren = Tren(inicio.x_m, inicio.v_ms, palanca, _freno_puesto(r, desde.i, fisica))
@@ -325,7 +325,11 @@ def con_v5(
             seq=seq,
             simt=t,
             datos={**grabada.datos, "v": tren.v_ms * signo},
-            mandos={**grabada.mandos, control: palanca, **dict.fromkeys(internos, pide)},
+            mandos={
+                **grabada.mandos,
+                control: palanca,
+                **{s.mando: s.espera(pide) for s in internos},
+            },
             eco=eco,
         )
         memoria, orden, z = paso(memoria, lectura, piezas)
