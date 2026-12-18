@@ -58,9 +58,9 @@ def viaje(
     return salida
 
 
-def analisis(lecturas: list[Lectura]) -> Analisis:
+def analisis(lecturas: list[Lectura], largo: float = 170.0) -> Analisis:
     red = Red({"A": Tramo([Segmento("cCurveStraight", 4000, (0.0, 0.0), U)])}, [])
-    anden = Anden("Uno", [TrozoDeAnden("A", FIN - 170, FIN)], "Marker - platform")
+    anden = Anden("Uno", [TrozoDeAnden("A", FIN - largo, FIN)], "Marker - platform")
     etapas = [Etapa(Parada("Uno", "Uno", 0, 0, False, "cPickUpPassengers"), anden)]
     return analizar(lecturas, montar(CARGADO, situador_via(CARGADO, red, etapas)), FISICA)
 
@@ -85,6 +85,25 @@ def test_tu_parada_y_la_de_v5() -> None:
     assert "Nunca se pasó del límite" in texto
     assert "| Uno | Tú |" in texto
     assert "| Uno | En el juego |" in escribir(a, "Prueba", Uso(3, (), 0, (), 0))
+
+
+def test_el_punto_de_un_anden_justo() -> None:
+    """En un andén casi tan corto como el tren el punto no está a 5 m: contar desde ahí daba por
+    pasadas paradas que estaban bien (sesión 44)."""
+    (x,) = analisis(viaje(frena_en=1830)).llegadas
+    assert x.parada.punto_m == 5.0
+    a = analisis(viaje(frena_en=1830), largo=146.2)
+    (x,) = a.llegadas
+    assert x.parada.punto_m == pytest.approx(1.0)
+    assert x.v5 is not None
+    assert x.parada.fin_m - x.v5.final.x_m == pytest.approx(1.0, abs=2)
+    texto = escribir(a, "Prueba")
+    assert "(punto a 1,0: " in texto
+    assert "A ±2 m de su punto: 0 de 1" in texto  # la del jugador se quedó corta
+    # Si el tren no cabe, no hay punto con el que comparar.
+    a = analisis(viaje(frena_en=1830), largo=100.0)
+    assert a.llegadas[0].parada.punto_m is None
+    assert "de su punto" not in escribir(a, "Prueba")
 
 
 def test_cuanto_frena_cada_posicion() -> None:

@@ -75,6 +75,9 @@ class ParadaReal:
     """Dónde acaba el andén, en metros de viaje."""
     retraso_s: float | None = None
     """Lo que llegó tarde según el horario y el reloj del juego (negativo: antes)."""
+    punto_m: float | None = None
+    """A cuánto del final del andén tenía que quedar: 5 m, o menos si el tren cabe justo (0004).
+    `None` si V5 no tenía punto (no cabe, o no se fía de la distancia)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,7 +150,16 @@ def repasar(lecturas: Iterable[Lectura], piezas: Piezas) -> Viajado:
                 tarde = None
                 if p.hora_s is not None and hora is not None:
                     tarde = (hora - p.hora_s + DIA_S / 2) % DIA_S - DIA_S / 2
-                r.paradas.append(ParadaReal(p.nombre, i, x + p.distancia_fin_m, tarde))
+                punto = next(
+                    (
+                        o.margen_m
+                        for q in z.propuestas
+                        for o in q.objetivos
+                        if o.politica == "anden" and o.clave == p.nombre
+                    ),
+                    None,
+                )
+                r.paradas.append(ParadaReal(p.nombre, i, x + p.distancia_fin_m, tarde, punto))
         siguiente = None if p is None else p.nombre
         cambia = nombre is not None and siguiente != nombre
         if cambia and nombre is not None and all(q.nombre != nombre for q in r.paradas):

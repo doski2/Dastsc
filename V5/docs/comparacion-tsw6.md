@@ -81,7 +81,7 @@ La meta de los dos es casi la misma: parar a ±2 m, no pasar un cartel por más 
 
 | | TSW6 V3 | Nexus V5 |
 | --- | --- | --- |
-| **Paradas en el juego** | 10 de 10, entre 0,2 y 0,8 m antes (2026-12-06; una, casi toda frenada por el jugador y el ACSES) | **26 de 34 a ±2 m (76 %; la meta es el 95 %)**, del 2026-12-13 al 17. En el último viaje, 6 de 6 a 0,5 m como mucho; en el 2P11 (sesión 41), 12 de 18 |
+| **Paradas en el juego** | 10 de 10, entre 0,2 y 0,8 m antes (2026-12-06; una, casi toda frenada por el jugador y el ACSES) | **34 de 34 a ±2 m de su punto (la meta es el 95 %)**, del 2026-12-13 al 17; la peor, a 1,5 m. En el 2P11 (sesión 41), 18 de 18 a 0,5 m como mucho |
 | **Paradas en el simulador** | 198 de 198 a ±2 m, siempre antes del punto | 454 de 460 a ±2 m en la batería (las 6 que no, con el freno un 20 % más flojo de lo medido). El 2P11 por la vía real, de 1,7 m antes a 0,3 m después |
 | **Límites en el juego** | — | Nunca más de 1 mph por encima, en los cinco viajes |
 | **Deceleración máxima** | 0,62 m/s² (simulador) | En el juego, 0,78 m/s²; con B3, yendo muy tarde, 1,01 (aceptado en 0008; meta: 1,0) |
@@ -171,7 +171,7 @@ una palanca casi continua, no cambia nada.
 | 2026-12-12 | V5 | Primera vez que conduce, en el simulador | 0 → 460 de 460 paradas a ±2 m |
 | 2026-12-13 | V5 | Primeras paradas llevando el freno en el juego | 0 → 3 de 3 a ±2 m |
 | 2026-12-13 | V5 | La batería mide también las sueltas en los últimos metros, con frenos un 10–20 % distintos | 460 → 454 de 460 a ±2 m; frenadas que sueltan y vuelven a frenar: 189 → 83 |
-| 2026-12-14 | V5 | El 2P11 entero en el juego | 12 de 18 a ±2 m; 0 sueltas en los últimos 150 m |
+| 2026-12-14 | V5 | El 2P11 entero en el juego | 18 de 18 a ±2 m; 0 sueltas en los últimos 150 m |
 | 2026-12-17 | V5 | Llegar a la hora: B2 desde 0 s tarde y B3 desde 10 | Five Ways simulado: 47 → 4 s tarde; en el juego, 6 de 6 a ±2 m |
 
 **De dónde sale cada cosa.** TSW6 V3: `nucleo/arbitro.py`, `mando/curva/mando.py`, `politicas/`, `trenes/m3a_mnr/fisica.json`,

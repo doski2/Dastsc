@@ -70,6 +70,8 @@ FINAL_M = FINAL_DESDE_M
 """Los últimos metros antes del andén: ahí V5 suelta una vez, si acaso, y frena hasta parar. Un
 freno que puso ahí no debería soltarlo (sesión 40: en el juego soltó entre 73 y 99 m)."""
 DE_MAS_M = 60.0
+PRECISION_M = 2.0
+"""Lo que puede separarse una parada de su punto (0003, A.3)."""
 
 
 # ---------------------------------------------------------------- el informe
@@ -337,10 +339,20 @@ def _n(x: float, cifras: int = 1) -> str:
     return f"{x:.{cifras}f}".replace(".", ",")
 
 
-def _fila(nombre: str, quien: str, f: Frenada, fin_m: float) -> str:
-    a = f.puntos[0]
+def _error(f: Frenada, p: ParadaReal) -> float | None:
+    """Metros que se quedó corto (negativo: se pasó) respecto a su punto, no al final del andén.
+
+    En un andén justo el punto está a menos de 5 m del final: contando desde 5 parecía pasarse
+    (sesión 44)."""
+    return None if p.punto_m is None or not f.parado else p.fin_m - f.final.x_m - p.punto_m
+
+
+def _fila(nombre: str, quien: str, f: Frenada, p: ParadaReal) -> str:
+    a, fin_m = f.puntos[0], p.fin_m
     if f.parado:
         donde = f"{_n(fin_m - f.final.x_m)} m"
+        if (e := _error(f, p)) is not None and p.punto_m is not None:
+            donde += f" (punto a {_n(p.punto_m)}: {_n(abs(e))} {'antes' if e >= 0 else 'pasado'})"
     else:
         donde = f"no para (pasa a {_n(f.final.v_ms / MPH, 0)} mph)"
     return (
@@ -370,19 +382,26 @@ def escribir(a: Analisis, titulo: str, uso: Uso | None = None) -> str:
             "|---|---|---|---|---|---|",
         ]
     for x in a.llegadas:
-        fin, nombre = x.parada.fin_m, x.parada.nombre
+        nombre = x.parada.nombre
         if (r := x.parada.retraso_s) is not None:
             r = round(r)
             nombre += f" ({r} s tarde)" if r > 0 else f" ({-r} s antes)" if r < 0 else " (en hora)"
         if x.tuya is not None:
-            lineas.append(_fila(nombre, real, x.tuya, fin))
+            lineas.append(_fila(nombre, real, x.tuya, x.parada))
         else:
             lineas.append(f"| {nombre} | {real} | sin datos del freno | | | |")
         if x.v5 is not None:
-            lineas.append(_fila("", calculado, x.v5, fin))
+            lineas.append(_fila("", calculado, x.v5, x.parada))
         else:
             lineas.append(f"| | {calculado} | no habría hecho falta | | | |")
     notas: list[str] = []
+    medidos = [e for x in a.llegadas if x.tuya and (e := _error(x.tuya, x.parada)) is not None]
+    if medidos:
+        bien = sum(abs(e) <= PRECISION_M for e in medidos)
+        notas.append(
+            f"- **A ±{_n(PRECISION_M, 0)} m de su punto: {bien} de {len(medidos)}.** Cuentan "
+            "todas las que tienen punto, también si la palanca la llevabas tú."
+        )
     for x in a.llegadas:
         if x.v5 is not None and Modo.NO_LLEGA in x.v5.modos:
             notas.append(f"- **{x.parada.nombre}:** V5 avisaría de que no llega.")
