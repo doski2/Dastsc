@@ -15,6 +15,9 @@ Con `estructura.md` y `contrato-plugin.md` aprobados, faltaba decidir cuándo ma
 Aceptadas por el usuario el 2026-12-12, todas con la recomendación:
 
 - **A1.** Si el jugador mueve la palanca mientras V5 frena, V5 le cede **esa** frenada y vuelve al acabarla.
+  - *Enmienda 2026-12-18 (sesión 45, pedida por el usuario):* ante un **rojo**, si el jugador la tomó en marcha, no frena lo que
+    hace falta y se acaba el sitio para parar con la frenada normal (B2), V5 pita y vuelve a frenar. Una sola vez por rojo: si
+    se la quita otra vez, es suya. Al salir de parado no se aplica.
 - **A2.** Para salir de una estación, el freno lo suelta el jugador.
 - **A3.** V5 para 20 m antes de una señal en rojo.
 - **A4.** V5 no pulsa el AWS ni el hombre muerto en la v1: avisa. Si el tren frena por su cuenta, V5 no manda nada.

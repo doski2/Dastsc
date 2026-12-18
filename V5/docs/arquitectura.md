@@ -185,7 +185,11 @@ Los umbrales son el punto de partida de TSW6. Se ajustan con el simulador (Fase 
 
 **Cuando el jugador mueve la palanca** mientras V5 frena, V5 le cede **esa** frenada. Se detecta con `orden_antes` y
 con los cambios sin orden (contrato § 7.3). V5 vuelve con el objetivo siguiente, o cuando ya no hay que frenar. También si el tren se para antes de tiempo y vuelve a
-andar; salvo que el jugador tomara la palanca ya parado, que es salir.
+andar; salvo que el jugador tomara la palanca ya parado, que es salir. Al salir solo se cede la parada en la que está el
+tren (a 30 m como mucho): si el rojo en el que esperaba se ha abierto, el siguiente es de V5 (sesión 45).
+
+**Ante un rojo, la cesión tiene un límite** (0007, A1, enmienda): si el jugador no frena lo que hace falta y parar pide ya el 95 % de
+la frenada normal, V5 pita y vuelve a frenar, una sola vez por rojo.
 
 **Para apagarlo:** el fichero `datos/PARAR` o Ctrl+C. V5 deja de mandar al momento y la palanca se queda donde está. El
 fichero y un fallo de V5 no tienen vuelta, y además le quitan el permiso al plugin. **Sin tecla:** F11 no llegaba con el juego

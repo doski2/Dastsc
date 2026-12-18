@@ -39,6 +39,7 @@ from nexus5.config.carga import Cargado, cargar
 from nexus5.config.errores import ErrorDeConfig
 from nexus5.config.tren import reconocer
 from nexus5.montaje import FAMILIAS, montar, situador_via
+from nexus5.nucleo.cesion import RETOMA
 from nexus5.nucleo.envio import EstadoEnvio
 from nexus5.nucleo.lectura import Lectura
 from nexus5.nucleo.paso import Memoria, Piezas, Traza, paso, retomar, sin_mandar
@@ -320,15 +321,16 @@ class Agente:
             self._configurar(s, c.leer, c.servicio, c.paradas)
 
     def _alarma(self, s: Sesion, traza: Traza) -> None:
-        """Pita una vez cuando V5 manda y no puede con la frenada, la palanca no le responde o frena
-        el propio tren. Parado no: con las puertas abiertas se retiene solo (R-08)."""
+        """Pita una vez cuando V5 manda y no puede con la frenada, la palanca no le responde,
+        vuelve a frenar para un rojo o frena el propio tren. Parado no: con las puertas abiertas se
+        retiene solo (R-08)."""
         andando = (traza.mundo.v_ms or 0.0) > ANDANDO_MS
         mal = self.manda and (
             traza.decision.modo is Modo.NO_LLEGA
             or traza.envio is EstadoEnvio.PERDIDA
             or (andando and bool(traza.mundo.frena_el_tren))
         )
-        if mal and not s.alarma:
+        if (mal and not s.alarma) or any(a.startswith(RETOMA) for a in traza.avisos):
             self.e.pitar()
         s.alarma = mal
 

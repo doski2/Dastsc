@@ -92,6 +92,21 @@ def test_el_jugador_toma_la_palanca_y_v5_no_se_la_quita() -> None:
     assert abs(error) <= 2
 
 
+def test_si_le_quitas_la_frenada_de_un_rojo_vuelve_y_para_antes() -> None:
+    trazas: list[Traza] = []
+    esc = Escenario("rojo", 20.0, ((0.0, 20.0),), 3000.0, senales=(SenalSim(1500.0),))
+    r = conducir(esc.con(jugador=(1100.0, 0.25)), trazas)
+    tomada = next(i for i, x in enumerate(trazas) if "el jugador toma la palanca" in x.avisos)
+    vuelve = next(
+        i for i, x in enumerate(trazas) if any("V5 vuelve a frenar" in a for a in x.avisos)
+    )
+    assert all(x.decision.modo is Modo.CEDER for x in trazas[tomada:vuelve])
+    assert vuelve - tomada > 20  # le ha dejado la palanca mientras había sitio
+    (antes_de_la_senal,) = r.rojos
+    assert 15 < antes_de_la_senal < 25
+    assert r.decel_max_ms2 < 0.85
+
+
 def test_si_frena_el_tren_v5_no_manda_y_despues_sigue() -> None:
     trazas: list[Traza] = []
     r = conducir(PARADA.con(frena_el_tren=(550.0, 600.0)), trazas)

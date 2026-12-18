@@ -131,7 +131,7 @@ def paso(memoria: Memoria, lectura: Lectura, piezas: Piezas) -> tuple[Memoria, O
         mundo.palanca is not None,
     )
     decision, m_cesion, texto = ceder(
-        decision, mundo.v_ms, mundo.palanca, lectura.eco, memoria.envio, memoria.cesion
+        decision, mundo.v_ms, mundo.palanca, lectura.eco, memoria.envio, memoria.cesion, capacidad
     )
     if decision.modo is Modo.CEDER:
         m_arbitro = MemoriaArbitro()

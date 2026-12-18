@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from nexus5.nucleo.cesion import MemoriaCesion, ceder, movida
+from nexus5.nucleo.cesion import MemoriaCesion, movida
+from nexus5.nucleo.cesion import ceder as ceder_con
 from nexus5.nucleo.envio import EstadoEnvio, MemoriaEnvio, PerfilEnvio, enviar
 from nexus5.nucleo.lectura import Eco
-from nexus5.nucleo.tipos import Decision, Evaluado, Modo, Objetivo
+from nexus5.nucleo.tipos import Capacidad, Decision, Evaluado, Modo, Objetivo
 
 P = PerfilEnvio("Freno")
 
@@ -64,6 +65,23 @@ def test_con_dos_palancas_corta_la_traccion_solo_al_empezar() -> None:
 
 LLEVA = MemoriaEnvio(seq=3, posicion=-0.5, confirmada=True)
 ANDEN = Objetivo("anden", "Duddeston", "Duddeston", distancia_m=300.0)
+
+
+CAP = Capacidad(0.38, 0.75, 1.13, 0.75, 0.0)
+FRENA_B1 = Capacidad(0.38, 0.75, 1.13, 0.75, 0.38, frena_otro=True)
+FRENA_B3 = Capacidad(0.38, 0.75, 1.13, 0.75, 1.13, frena_otro=True)
+
+
+def ceder(
+    decision: Decision,
+    v_ms: float,
+    palanca: float,
+    eco: Eco,
+    envio: MemoriaEnvio,
+    memoria: MemoriaCesion,
+    cap: Capacidad = CAP,
+) -> tuple[Decision, MemoriaCesion, str]:
+    return ceder_con(decision, v_ms, palanca, eco, envio, memoria, cap)
 
 
 def frenar(o: Objetivo = ANDEN, a: float = 0.5) -> Decision:
@@ -127,6 +145,54 @@ def test_tomada_en_marcha_acaba_si_el_tren_para_y_vuelve_a_andar() -> None:
 
 
 def test_tomada_parado_es_salir_y_no_vuelve_a_frenar_para_lo_mismo() -> None:
-    _, m, _ = ceder(frenar(), 0.0, 0.0, Eco(3), LLEVA, MemoriaCesion(-0.5, 3))
-    _, m, _ = ceder(frenar(), 0.0, 0.0, Eco(3), MemoriaEnvio(), m)
-    assert ceder(frenar(), 1.0, 0.0, Eco(3), MemoriaEnvio(), m)[0].modo is Modo.CEDER
+    aqui = frenar(Objetivo("anden", "Duddeston", "Duddeston", distancia_m=5.0))
+    _, m, _ = ceder(aqui, 0.0, 0.0, Eco(3), LLEVA, MemoriaCesion(-0.5, 3))
+    _, m, _ = ceder(aqui, 0.0, 0.0, Eco(3), MemoriaEnvio(), m)
+    assert ceder(aqui, 1.0, 0.0, Eco(3), MemoriaEnvio(), m)[0].modo is Modo.CEDER
+
+
+def test_al_salir_de_un_rojo_abierto_no_se_cede_el_siguiente() -> None:
+    """Parado a 5 m de un rojo que se abre, el primer rojo pasa a ser el de 1030 m. Al mover la
+    palanca para salir se cedía ese, y V5 no frenó para él (sesión 45)."""
+
+    def rojo(d: float, modo: Modo = Modo.FRENAR) -> Decision:
+        o = Objetivo("senal", "rojo", f"rojo a {d:.0f} m", distancia_m=d, margen_m=5.0)
+        return Decision(modo, 0.0, o.motivo, (Evaluado(o, 0.5, 0.5),))
+
+    lejos = rojo(1030, Modo.PARADO)
+    d, m, texto = ceder(lejos, 0.0, -0.175, Eco(3), LLEVA, MemoriaCesion(-0.25, 3))
+    assert (d.modo, m.cedida, texto) == (Modo.CEDER, False, "el jugador toma la palanca")
+    assert ceder(rojo(280), 15.0, 0.25, Eco(3), MemoriaEnvio(), m)[0].modo is Modo.FRENAR
+    # Si sigue cerrado, la palanca es del jugador hasta que deja de ser el primero.
+    _, m, _ = ceder(rojo(5, Modo.PARADO), 0.0, -0.1, Eco(3), LLEVA, MemoriaCesion(-0.25, 3))
+    assert m.cedida
+    assert ceder(rojo(1030), 1.0, 0.25, Eco(3), MemoriaEnvio(), m)[0].modo is Modo.FRENAR
+
+
+def rojo(d: float, a: float) -> Decision:
+    return frenar(Objetivo("senal", "rojo", f"rojo a {d:.0f} m", distancia_m=d, margen_m=20.0), a)
+
+
+def test_ante_un_rojo_v5_vuelve_si_se_acaba_el_sitio() -> None:
+    nada = MemoriaEnvio()
+    _, m, _ = ceder(rojo(400, 0.45), 18.0, 0.25, Eco(3), LLEVA, MemoriaCesion(-0.35, 3))
+    d, m, _ = ceder(rojo(300, 0.6), 18.0, 0.25, Eco(3), nada, m)
+    assert d.modo is Modo.CEDER  # todavía hay sitio: es del jugador
+    # Con lo que hace falta ya frenado por el jugador, sigue siendo suya; con poco freno, no.
+    assert ceder(rojo(240, 0.72), 18.0, -0.75, Eco(3), nada, m, FRENA_B3)[0].modo is Modo.CEDER
+    assert ceder(rojo(240, 0.72), 18.0, -0.25, Eco(3), nada, m, FRENA_B1)[0].modo is Modo.FRENAR
+    d, m, texto = ceder(rojo(240, 0.72), 18.0, 0.25, Eco(3), nada, m)
+    assert (d.modo, m.cedida, texto) == (Modo.FRENAR, False, "V5 vuelve a frenar: rojo a 240 m")
+    # Si se la quita otra vez, V5 no insiste más con ese rojo.
+    m = MemoriaCesion(-0.5, 3, insistido=m.insistido)
+    _, m, _ = ceder(rojo(200, 0.74), 17.0, 0.25, Eco(3), LLEVA, m)
+    assert m.cedida
+    assert ceder(rojo(150, 0.9), 17.0, 0.25, Eco(3), nada, m)[0].modo is Modo.CEDER
+    # Con el siguiente, sí.
+    d, m, _ = ceder(rojo(900, 0.2), 17.0, 0.25, Eco(3), nada, m)
+    assert (d.modo, m.insistido) == (Modo.FRENAR, None)
+
+
+def test_un_anden_si_se_cede_del_todo() -> None:
+    _, m, _ = ceder(frenar(), 15.0, 0.25, Eco(3), LLEVA, MemoriaCesion(-0.5, 3))
+    assert ceder(frenar(a=0.9), 15.0, 0.25, Eco(3), MemoriaEnvio(), m)[0].modo is Modo.CEDER

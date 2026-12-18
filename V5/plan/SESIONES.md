@@ -6,13 +6,13 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Todo desde `V5/` (`cd V5`). Actualizado en la sesión 44 (2026-12-18).
+Todo desde `V5/` (`cd V5`). Actualizado en la sesión 45 (2026-12-18).
 
 **Cómo está todo:**
 - **V5 está puesto en el juego** desde el final de la sesión 34 y lleva el freno de la 323. El usuario lo arranca con
   `Iniciar_Nexus_V5.bat` (abre también el panel, en su ventana), conduce y después se pasa el informe:
   `uv run python -m nexus5.herramientas.informe`.
-- **Copiado a `Z:`:** capturas de lab hasta `20261212T191943.jsonl`; sesiones de V5 hasta `20261217T005808_class323` (sesión 43).
+- **Copiado a `Z:`:** capturas de lab hasta `20261212T191943.jsonl`; sesiones de V5 hasta `20261218T180305_class323` (sesión 45).
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan (decisión suya, 2026-12-13).
 
 **Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)):
@@ -30,9 +30,9 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 44 (2026-12-18).
 | Freno según el horario ([0008](decisiones/0008-freno-segun-el-horario.md)) | B2 desde 0 s tarde y B3 desde 10 (sesión 42); B3 ya se vio en el juego |
 
 **Lo siguiente:**
-1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261217T005808_class323`) y pasarles el informe.
+1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261218T180305_class323`) y pasarles el informe.
 2. El freno según el horario: ver que el retraso de la sesión 41 ya no salta al arrancar, y que `DueTime` es la llegada (HUD).
-3. El paso 7, las 10 sesiones de salida. **En el juego van 34 de 34 paradas de V5 a ±2 m de su punto** (A.3 pide el 95 %): el
+3. El paso 7, las 10 sesiones de salida. **En el juego van 42 de 42 paradas de V5 a ±2 m de su punto** (A.3 pide el 95 %): el
    76 % de la sesión 43 era un error al contar (sesión 44). El informe ya da el error de cada parada y cuántas cumplen.
 4. La ventana del panel le gusta al usuario (sesión 44); sale maximizada en la segunda pantalla.
 
@@ -41,7 +41,7 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 44 (2026-12-18).
 **Para probar Claude con el juego:** en el menú o cerrado, `herramientas\lab_instalar.ps1 -Modo v5`; después
 `uv run python -m nexus5.agente` (lo puede lanzar Claude). Al acabar, Ctrl+C y `-Modo v4`.
 
-**Queda por ver en los logs de V5,** cuando salga jugando: cuánto frenan −0,35 y −0,45, una parada **en andén** desde la
+**Queda por ver en los logs de V5,** cuando salga jugando: una parada **en andén** desde la
 segunda cabina (lo demás de esa cabina ya se vio en la sesión 43), y qué pasa si el tren frena por su cuenta o el jugador pone la emergencia. Con `humo class323 --entre`, si algún día
 apetece, −0,20 a −0,10.
 
@@ -58,6 +58,22 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-18 (45) — Salía de un rojo que se abría y no frenaba para el siguiente
+
+- **Sesión del usuario** `20261218T180305_class323` (vuelta de Longbridge, desde la otra cabina): **V5 no frenó para un rojo** que
+  veía desde 1030 m, y el tren llegó a él a 38 mph con tracción.
+- **Causa:** V5 había parado a 5 m del rojo anterior. Se abrió con el tren parado, el primer rojo pasó a ser el de 1030 m, y la palanca
+  se movió para salir, como mucho 1,6 s después: `cesion.py` creyó que le quitaban la frenada de ese otro, y la cedió hasta pasarlo. La cabina no
+  tenía que ver.
+- **Arreglo (`nucleo/cesion.py`):** tomada la palanca con el tren parado, solo se cede una parada a 30 m como mucho
+  (`AL_SALIR_M`). Repetida la sesión: antes, nada; ahora pide −0,35 a 274 m del rojo, a 34 mph. Falta verlo en el juego.
+- **La ida,** `20261218T172824_class323`: 8 de 8 a ±2 m (la peor, a 0,6), nunca más de 1 mph de más, y −0,35 y −0,45 frenan lo de
+  `fisica.json` (0,53 y 0,68 m/s²). Con estas, **42 de 42**.
+- **Un rojo ya no se cede del todo** (decidido por el usuario; enmienda de A1 en la 0007): tomada la palanca en marcha, si no se
+  frena lo que hace falta y se acaba el sitio para parar con B2, V5 pita y vuelve a frenar. Una vez por rojo: si se la quitan otra
+  vez, no insiste. Los andenes y carteles, como antes. En el simulador para a unos 20 m del rojo. Falta verlo en el juego.
+- Copiadas a `Z:` las cuatro sesiones del 18. **Comprobado:** 400 tests, ruff, pyright y 11 contratos.
 
 ## 2026-12-18 (44) — V5 no se pasaba del punto: estaba mal contado (sin juego)
 
