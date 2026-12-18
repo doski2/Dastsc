@@ -49,7 +49,7 @@ V5/
     lab/NexusLab.lua        laboratorio                                           hoy
     NexusV5.lua             producción: lee y aplica órdenes                      hoy
   herramientas/             scripts de PowerShell: poner y quitar plugins         hoy
-  trenes/<id>/              un tren (§ 3)                                         hoy (class323)
+  trenes/<id>/              un tren (§ 3)                                         hoy (class323, class377_2)
   rutas/<id>/               ajustes de una ruta, solo si hacen falta (§ 4)        cuando haya uno
   src/nexus5/               el paquete Python (§ 7)
     nucleo/                   bucle, árbitro y tipos; no sabe de trenes           hoy
@@ -60,7 +60,7 @@ V5/
     adaptadores/juego/        plugin, DLL y ficheros del juego (serz)             hoy
     adaptadores/ficheros/     lo que guardó V4 y logs de sesión de V5             hoy
     simulador/                tren simulado y batería de pruebas                  hoy
-    agente/                   el proceso en vivo; de momento, solo mira           hoy
+    agente/                   el proceso en vivo: mira o lleva el freno           hoy
     panel/                    página local y su ventana, solo de lectura          hoy
     situador.py               dónde está el tren y a qué distancia está la parada   hoy
     montaje.py                une núcleo, políticas y familia de mando            hoy
@@ -149,7 +149,7 @@ La familia dice **qué código** convierte «quiero frenar a 0,8 m/s²» en una 
 
 | Familia | Trenes con cabina | Qué la distingue | Cuándo |
 | --- | --- | --- | --- |
-| `curva` | 516 (323…) | Cada posición frena siempre lo mismo | F3 |
+| `curva` | 516 (323, 377/2…) | Cada posición frena siempre lo mismo a la misma velocidad | F3 |
 | `tuberia` | 42 (Acela, P42DC…) | Tiene memoria: cuenta la presión que queda en la tubería | F5 |
 | `por_tiempo` | 61 (BR 442, F7…) | Frena más cuanto más se mantiene la palanca | F7+ |
 | sin familia | 30 | La palanca y el mando interno no cuadran, o no se reconocen | V5 solo mira |
@@ -168,7 +168,8 @@ bloque que depende de la familia. En SI, como todo. La de la 323, medida (R-07):
   "curva": { "bandas_ms": [0], "muescas": { "-0.25": [0.375], "-0.5": [0.75], "-0.75": [1.126] } } }
 ```
 
-La curva es **solo el freno**, sin resistencia ni pendiente. El bloque `tuberia` se define con el Acela (Fase 5); sus
+La curva es **solo el freno**, sin resistencia ni pendiente. Si depende de la velocidad, `bandas_ms` lleva varias y entre ellas se
+interpola: la 377/2, con freno eléctrico, tiene seis (J52). El bloque `tuberia` se define con el Acela (Fase 5); sus
 cifras, en R-07:
 
 ```json

@@ -3,10 +3,10 @@
 Dos proyectos distintos con la misma idea: **el programa frena y tú conduces**. Este documento enseña cómo lo hace cada
 uno, en qué punto va y qué puede aprender del otro. Es un documento vivo: cómo se actualiza está en [§ 7](#7-cómo-se-actualiza).
 
-**Última revisión:** 2026-12-18 · TSW6 V3 en `33d5bd9` (2026-12-09; sin cambios desde entonces) · V5 en la Fase 4, sesión 43
+**Última revisión:** 2026-12-18 · TSW6 V3 en `33d5bd9` (2026-12-09; sin cambios desde entonces) · V5 en la Fase 4, sesión 50
 
-> **Ojo al comparar:** los dos frenan en el juego. TSW6 desde el 2026-12-06; V5 desde el 2026-12-13, con 34 paradas
-> llevando el freno en cinco viajes de la 323. Lo de TSW6 no se ha movido desde el 2026-12-09.
+> **Ojo al comparar:** los dos frenan en el juego. TSW6 desde el 2026-12-06; V5 desde el 2026-12-13, con 46 paradas
+> llevando el freno con la 323 y la 377/2. Lo de TSW6 no se ha movido desde el 2026-12-09.
 
 ---
 
@@ -16,7 +16,7 @@ uno, en qué punto va y qué puede aprender del otro. Es un documento vivo: cóm
 | --- | --- | --- |
 | Juego | Train Sim World 6 | Train Simulator Classic |
 | Primer tren | M3A (Metro-North) | Class 323 (Cross City), sencilla y doble |
-| Segundo tren | M7A, empezado | Acela, freno medido |
+| Segundo tren | M7A, empezado | Class 377/2, en el juego desde el 2026-12-18; el Acela, freno medido |
 | Arquitectura | Aprobada y programada | Aprobada (2026-12-12) |
 | Simulador | Sí | Sí |
 | Frena en el juego | **Sí**, desde el 2026-12-06 | **Sí**, desde el 2026-12-13 |
@@ -81,7 +81,7 @@ La meta de los dos es casi la misma: parar a ±2 m, no pasar un cartel por más 
 
 | | TSW6 V3 | Nexus V5 |
 | --- | --- | --- |
-| **Paradas en el juego** | 10 de 10, entre 0,2 y 0,8 m antes (2026-12-06; una, casi toda frenada por el jugador y el ACSES) | **34 de 34 a ±2 m de su punto (la meta es el 95 %)**, del 2026-12-13 al 17; la peor, a 1,5 m. En el 2P11 (sesión 41), 18 de 18 a 0,5 m como mucho |
+| **Paradas en el juego** | 10 de 10, entre 0,2 y 0,8 m antes (2026-12-06; una, casi toda frenada por el jugador y el ACSES) | **46 de 46 a ±2 m de su punto (la meta es el 95 %)**, del 2026-12-13 al 18; la peor, a 1,5 m. En el 2P11 (sesión 41), 18 de 18 a 0,5 m como mucho |
 | **Paradas en el simulador** | 198 de 198 a ±2 m, siempre antes del punto | 454 de 460 a ±2 m en la batería (las 6 que no, con el freno un 20 % más flojo de lo medido). El 2P11 por la vía real, de 1,7 m antes a 0,3 m después |
 | **Límites en el juego** | — | Nunca más de 1 mph por encima, en los cinco viajes |
 | **Deceleración máxima** | 0,62 m/s² (simulador) | En el juego, 0,78 m/s²; con B3, yendo muy tarde, 1,01 (aceptado en 0008; meta: 1,0) |
@@ -98,10 +98,9 @@ punta a 5 m del final del andén (en Wylde Green, 2,4).
 - Solo conoce el cartel siguiente. Con 60 → 45 → 20 no sabe del 20 hasta pasar el 45.
 
 **Dónde falla V5 hoy:**
-- En el 2P11, 6 de 18 paradas acabaron 2,2–4,4 m pasado el punto: Alvechurch, Bournville (también en la sesión 38), Aston,
-  Sutton Coldfield, Four Oaks y Blake Street. Ninguna se salió del andén. El tren simulado no lo reproduce: en las frenadas
-  largas su error se acumula hasta 70 m.
+- El tren simulado acumula error en las frenadas largas: hasta 70 m con la 323, y 7–18 m con la 377/2.
 - Ante un rojo con un andén más allá, para a 5 m y no a 20.
+- Con la 377/2, dio un toque de B2 de 2 s para bajar 0,5 mph en un cartel (sesión 49).
 - Sin probar: un andén más corto que el tren, una parada en andén desde la segunda cabina y la emergencia del jugador.
 
 ## 6. Ideas para compartir
@@ -118,7 +117,7 @@ punta a 5 m del final del andén (en Wylde Green, 2,4).
 | T4 | **No fiarse del velocímetro con las ruedas bloqueadas:** si cae a 0 de golpe, no soltar. Hay que ver si en TSC pasa | 💡 |
 | T5 | Evitar el baile de los 2 últimos metros. En la 323 se notaría más, porque salta de muesca | ✅ Salió como «soltar y volver a frenar»; lo resolvió la frenada final (T2) |
 | T6 | Corregir el simulador con paradas reales: en TSW6 decía 0,9 m y el juego da 0,5 | 🧪 El informe repite cada frenada con la palanca de verdad: 0–2 m de error en las cortas, mucho más en las largas. Fase 4, paso 5 |
-| T7 | Guía paso a paso para meter un tren nuevo | 💡 Fase 5 |
+| T7 | Guía paso a paso para meter un tren nuevo | 🧪 Los pasos están en [mantenimiento](mantenimiento.md) § 4, tras la 377/2; la guía entera, Fase 5 |
 
 ### De V5 a TSW6
 
@@ -173,6 +172,7 @@ una palanca casi continua, no cambia nada.
 | 2026-12-13 | V5 | La batería mide también las sueltas en los últimos metros, con frenos un 10–20 % distintos | 460 → 454 de 460 a ±2 m; frenadas que sueltan y vuelven a frenar: 189 → 83 |
 | 2026-12-14 | V5 | El 2P11 entero en el juego | 18 de 18 a ±2 m; 0 sueltas en los últimos 150 m |
 | 2026-12-17 | V5 | Llegar a la hora: B2 desde 0 s tarde y B3 desde 10 | Five Ways simulado: 47 → 4 s tarde; en el juego, 6 de 6 a ±2 m |
+| 2026-12-18 | V5 | Segundo tren, la Class 377/2, en el juego | 4 de 4 a ±2 m (la peor, a 0,6 m) |
 
 **De dónde sale cada cosa.** TSW6 V3: `nucleo/arbitro.py`, `mando/curva/mando.py`, `politicas/`, `trenes/m3a_mnr/fisica.json`,
 sus ADR 0010–0012 y su bitácora. V5: [arquitectura.md](arquitectura.md), [R-07](../plan/investigaciones/R-07-modelo-de-frenado.md),

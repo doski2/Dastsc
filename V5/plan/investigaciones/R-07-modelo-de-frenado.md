@@ -215,6 +215,23 @@ cuesta:
   formación. Con un mercancías cargado no tiene por qué cumplirse: ahí `factor_freno` por formación sigue haciendo falta.
 - Consecuencia: `formaciones.json` tiene la `simple`, sin `factor_freno`, y ya no sale el aviso de «formación sin medir».
 
+## La física de la 377/2 (sesiones 47 a 49)
+
+Aire y eléctrico con la misma palanca (J52). Una frenada de 60 mph a 0 con cada muesca (`20261218T220638`), sin resistencia:
+
+| Velocidad | −0,25 | −0,50 | −0,75 |
+| --- | --- | --- | --- |
+| 27 m/s | 0,358 | 0,579 | 0,912 m/s² |
+| 18 m/s | 0,421 | 0,673 | 1,055 m/s² |
+| 4,4–13,3 m/s | 0,456 | 0,726 | 1,13 m/s² |
+| menos de 3,2 m/s | 0,333 | 0,555 | 0,887 m/s² |
+
+- FACT: el cilindro explica lo de abajo (0,332 m/s² por bar); lo que sobra es el eléctrico, que sigue a `Ammeter`. Ojo: de 3,2 a 2,2 m/s
+  aún marca corriente, pero ya no frena.
+- FACT: con esa curva, el tren simulado de 60 mph a 0 queda a un 1 % del real. En frenadas de 720 a 1850 m se queda 7–18 m corto.
+- INFERENCE: lo corto viene en parte de que el eléctrico entra 0,3–1 s después del aire, y el modelo no lo tiene.
+- V5 paró con ella en 4 andenes desde 56–90 mph, a menos de 1 m de su punto (`20261218T222410`).
+
 ## Salida
 
 Esquema `fisica.json` (curva por banda de velocidad, tiempo de respuesta, factor por formación) y

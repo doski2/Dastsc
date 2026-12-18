@@ -123,13 +123,17 @@ Por pasos, cada uno con su prueba en el juego (TSW6 Fase 5):
 1. **Solo mirando**: el bucle real escribe los dos logs y dice qué habría hecho; conduce el usuario. **Hecho** (2026-12-13).
 2. **Informe y replay** de una sesión (paradas, carteles, contrafactual con el simulador). **Hecho** (2026-12-13).
 3. **Mandar el freno**, con fichero `PARAR` / Ctrl+C para parar. Probado en el juego (2026-12-13). La tecla F11 se quitó (sesión 39).
-4. **El jugador toma la palanca**: V5 cede y vuelve; emergencia, AWS y DSD según R-08. Hecho (sesión 35); en el juego cedió bien cada vez que se le tomó la palanca (sesiones 38 y 41). Falta ver una emergencia o una frenada del propio tren.
+4. **El jugador toma la palanca**: V5 cede y vuelve; emergencia, AWS y DSD según R-08. Hecho (sesión 35); en el juego cedió bien cada vez que se le tomó la palanca (sesiones 38 y 41). Una frenada del propio tren (puertas), vista con la 377/2 (sesión 49). Falta ver una emergencia.
 5. **Medir y ajustar**: el simulador se corrige con lo medido.
-6. **Panel** en vivo, solo de lectura. Hecho (2026-12-13, sesión 36); falta la opinión del usuario tras un viaje entero.
+6. **Panel** en vivo, solo de lectura. Hecho (2026-12-13, sesión 36); al usuario le gusta (sesión 44).
 7. **Sesiones de salida**: 10 sesiones reales con A.3 cumplido. La primera buena, `20261213T161609_class323` (sesión 38).
 - **Salida:** A.3 en el juego en 10 sesiones.
 
 ## Fase 5 — Segundo tren sin tocar el núcleo
+
+**Estado (2026-12-18):** adelantada por el usuario con la **Class 377/2** (freno combinado), que ya funciona: 4 de 4 paradas a ±2 m en su
+primera sesión. Necesitó un cambio pequeño en `nucleo/mundo.py`: está por decidir (SESIONES § «Decidir»). Siguen la Class 143, de
+freno separado, y el Acela.
 
 - **Entregables:** paquete del Acela o del ICE T (B.1) generado con las herramientas de la Fase L,
   siguiendo una guía `docs/tren-nuevo.md` escrita con lo aprendido en la Fase 4.

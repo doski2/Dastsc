@@ -180,6 +180,9 @@ Los umbrales son el punto de partida de TSW6. Se ajustan con el simulador (Fase 
   "motivo": "AWS y hombre muerto", "fuente": "R-08" }
 ```
 
+- En otros trenes el interno marca siempre más que la palanca. Entonces la regla lleva `interno_normal`, lo que marca en cada muesca si
+  solo frena ella, y V5 compara con eso. En la 377/2 (J53): `{ "-0.25": 0.4, "-0.5": 0.6, "-0.75": 0.9, "-1": 1.0 }`.
+
 - Al acabar, si la palanca sigue donde la dejó V5, V5 quita su freno; si la movió el jugador, es suya.
 - V5 **no pulsa** el AWS ni el hombre muerto en la v1. El panel avisa en cuanto suena: en la 323 hay unos 3,7 s.
 
@@ -208,7 +211,7 @@ class FamiliaMando(Protocol):
     ) -> tuple[MemoriaMando, Posiciones]: ...
 ```
 
-### 7.1 `curva` (la 323)
+### 7.1 `curva` (la 323 y la 377/2)
 
 1. La deceleración que debe dar el freno es la pedida más lo que empuja la pendiente.
 2. La curva de `fisica.json` al revés da la posición, y se elige una muesca válida. Si la palanca se queda entre muescas

@@ -3,7 +3,7 @@
 Aquí se debate, se investiga, se decide y se lleva la bitácora de V5, la base nueva del proyecto. Sigue el mismo método
 que funcionó en TSW6 V3 (`C:\Users\doski\TSW6\V3\plan\`).
 
-> Estado: **Fase 4 en marcha**: V5 lleva el freno de la 323 en el juego (Fases 0, L, 1, 2 y 3 cerradas el 2026-12-12).
+> Estado: **Fase 4 en marcha**: V5 lleva en el juego el freno de la 323 y, desde el 2026-12-18, el de la 377/2 (Fases 0, L, 1, 2 y 3 cerradas el 2026-12-12).
 > Nada está decidido salvo lo que figure como `Aceptada` en [decisiones/](decisiones/). Cómo está hecho V5 está en
 > [docs/](../docs/).
 >

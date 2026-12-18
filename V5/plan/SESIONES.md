@@ -6,13 +6,13 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Todo desde `V5/` (`cd V5`). Actualizado en la sesión 49 (2026-12-18).
+Todo desde `V5/` (`cd V5`). Actualizado en la sesión 50 (2026-12-18).
 
 **Cómo está todo:**
-- **V5 está puesto en el juego** desde el final de la sesión 34 y lleva el freno de la 323. El usuario lo arranca con
+- **V5 está puesto en el juego** desde el final de la sesión 34 y lleva el freno de la 323 y de la 377/2. El usuario lo arranca con
   `Iniciar_Nexus_V5.bat` (abre también el panel, en su ventana), conduce y después se pasa el informe:
   `uv run python -m nexus5.herramientas.informe`.
-- **Copiado a `Z:`:** capturas de lab hasta `20261212T191943.jsonl`; sesiones de V5 hasta `20261218T180305_class323` (sesión 45).
+- **Copiado a `Z:`:** capturas de lab hasta `20261212T191943.jsonl`; sesiones de V5 hasta `20261218T222410_class377_2` (sesión 50).
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan (decisión suya, 2026-12-13).
 
 **Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)):
@@ -30,9 +30,9 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 49 (2026-12-18).
 | Freno según el horario ([0008](decisiones/0008-freno-segun-el-horario.md)) | B2 desde 0 s tarde y B3 desde 10 (sesión 42); B3 ya se vio en el juego |
 
 **Lo siguiente:**
-1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261218T180305_class323`) y pasarles el informe.
+1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261218T222410_class377_2`) y pasarles el informe.
 2. El freno según el horario: ver que el retraso de la sesión 41 ya no salta al arrancar, y que `DueTime` es la llegada (HUD).
-3. El paso 7, las 10 sesiones de salida. **En el juego van 42 de 42 paradas de V5 a ±2 m de su punto** (A.3 pide el 95 %): el
+3. El paso 7, las 10 sesiones de salida. **En el juego van 46 de 46 paradas de V5 a ±2 m de su punto** (A.3 pide el 95 %): el
    76 % de la sesión 43 era un error al contar (sesión 44). El informe ya da el error de cada parada y cuántas cumplen.
 4. La ventana del panel le gusta al usuario (sesión 44); sale maximizada en la segunda pantalla.
 5. **Segundo tren, la Class 377/2: funciona** (sesión 49), 4 de 4 paradas en el juego a menos de 1 m de su punto. Por ver: un rojo, B2 y
@@ -44,7 +44,7 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 49 (2026-12-18).
 `uv run python -m nexus5.agente` (lo puede lanzar Claude). Al acabar, Ctrl+C y `-Modo v4`.
 
 **Queda por ver en los logs de V5,** cuando salga jugando: una parada **en andén** desde la
-segunda cabina (lo demás de esa cabina ya se vio en la sesión 43), y qué pasa si el tren frena por su cuenta o el jugador pone la emergencia. Con `humo class323 --entre`, si algún día
+segunda cabina (lo demás de esa cabina ya se vio en la sesión 43), y qué pasa si el jugador pone la emergencia o el tren frena en marcha por su cuenta (con las puertas, ya visto: sesión 49). Con `humo class323 --entre`, si algún día
 apetece, −0,20 a −0,10.
 
 **Flecos del laboratorio (sin fecha).** Los logs de V4 y de V5 no sirven para esto: hace falta NexusLab (`-Modo lab` antes de
@@ -57,9 +57,21 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
 4. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
 5. R-02: modo de escritura `rename` y captura con `--sin-raildriver`.
 
-**Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
+**Decidir (usuario):**
+1. Si el arreglo de J37 se lleva al Lua de V4.
+2. **La 377/2 cambió `nucleo/mundo.py`** (la regla del freno interno, sesión 47), y el plan pide cero cambios ahí por un tren nuevo, o un
+   ADR. Opciones: aceptarlo con un ADR corto (recomendado: es un dato opcional y la 323 no cambia) o sacarlo del núcleo.
 
 ---
+
+## 2026-12-18 (50) — Mantenimiento: copia a `Z:`, documentos al día y archivo de sesiones (sin juego)
+
+- **Copiadas a `Z:`** las seis sesiones de hoy de la 377 y `humo`; comprobado fichero a fichero. Informe pasado a las cuatro de la 377/2.
+- **Documentos:** `docs/` y `plan/` cuentan ya con el segundo tren (J52 a J54, cómo se mide un tren nuevo en
+  [mantenimiento](../docs/mantenimiento.md) § 4). Las sesiones 36 a 40, archivadas.
+- **Visto al repasar:** la regla de no tocar `nucleo/` por un tren nuevo (arriba, «Decidir»), y dos deudas nuevas, D8 y D9.
+- El juego (build `22053671`) y los 206 scripts parcheados siguen como en la tabla de mantenimiento. No se ha borrado nada.
+- **Comprobado:** 405 tests, ruff, pyright y 11 contratos; la CI, en verde.
 
 ## 2026-12-18 (49) — La 377/2 en el juego con V5 al freno: 4 de 4 paradas
 
@@ -215,90 +227,6 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
   `herramientas/repaso.py` (351) y el informe queda en 492; sale idéntico. Las sesiones 12 a 28 pasan a
   [sesiones/2026-12.md](sesiones/2026-12.md). D4, al día.
 
-## 2026-12-14 (40) — Solo frenaba con B1; el soltar y volver a frenar, otra vez; freno según el horario (sin juego)
-
-- **Sesión del usuario** `20261214T003220_class323` (2P11, 5,1 km, 7 min, una parada): Alvechurch a 2,8 m del final.
-- **Solo −0,25 y algo de −0,30:** V5 empieza cuando hacen falta 0,45 m/s² (`decel_inicio_ms2`), y B1 ya da 0,38 más el rodar.
-  En el simulador, 0,60 usa de −0,25 a −0,50 y para igual de bien; 0,65 se pasa 4 m en Kings Norton (cuesta abajo, apura). **El
-  usuario lo deja en 0,45:** cuánto freno usar dependerá de cómo se vaya de horario.
-- **Soltaba y volvía a frenar en Alvechurch a 99–73 m,** y el informe no lo vio (miraba solo los últimos 60 m). En el simulador
-  pasaba en casi todas las paradas del 2P11. Tres causas, tres arreglos (`nucleo/arbitro.py`, `_final`):
-  1. **El retardo:** antes de frenar se contaba el de llegar a B2 (0,75 s); al entrar B1 bajaba a 0,25 s, la cuenta salía 2–3 m
-     corta y soltaba. `Capacidad.retardo_minima_s`, hasta el freno más suave, para la frenada final.
-  2. **La cuesta:** con B1, 0,04 m/s² más movían la parada 9 m. El situador da la pendiente que pisará cada coche al avanzar
-     (`Situacion.adelante_pct`, cada 10 m hasta 160): la vía que ya leyó la punta y, más allá, la de la punta ahora.
-     `para_con_el_minimo` la cuenta tramo a tramo.
-  3. **El relevo:** la regla de siempre empezaba a frenar a menos de 150 m y la frenada final lo soltaba al ciclo siguiente. Ahora,
-     cerca de la parada y sin frenar, manda la frenada final. Y al volver a frenar pide el freno más suave si deja el tren a
-     0,3 m del punto (antes pedía la deceleración del plan, −0,30, y soltaba enseguida).
-- **2P11 simulado** (`lab.conducir`): de 24 sueltas en los últimos 150 m a 11 (una por parada, la prevista); paradas de
-  −1,9/+0,1 a −1,7/+0,3 m; queda Sutton Coldfield, en el borde (frena con B1 por la regla normal y suelta 1 s).
-  **Batería:** andenes, soltar y volver 5 → 3 de 35; episodios de V4, 1 → 0 de 91 y paradas de −1,9/+0,1 a −0,7/+0,3 m.
-- **El informe** cuenta ahora «soltó y volvió a frenar» en los últimos 150 m: un freno que V5 puso ahí y soltó. En la sesión
-  del usuario, Alvechurch.
-- **Comprobado:** 377 tests, ruff, pyright y 11 contratos. Falta verlo en el juego.
-- **Freno según el horario ([ADR 0008](decisiones/0008-freno-segun-el-horario.md)), pedido por el usuario.** El escenario trae
-  `DueTime` por parada y el plugin la hora del juego; retraso = hora + lo que falta − horario. A tiempo, 0,45 (B1); desde 30 s
-  tarde, 0,60 (hasta B2); desde 120 s, 0,85 y B3. Nuevo `nucleo/horario.py`; la parada lleva su hora desde el situador
-  (`Etapa.hora_s`, `Parada.hora_s`); el log apunta `horario`/`retraso_s` y el informe el retraso de cada parada (Alvechurch,
-  5 s tarde: cuadra con que `DueTime` es la llegada). En el 2P11 simulado, forzando cada nivel: −1,7/+0,3 · −1,4/+0,3 ·
-  −0,05/+0,35 m, sin apurar ni soltar y volver; 69,4 · 67,0 · 64,3 min.
-- **Comprobado:** 386 tests, ruff, pyright y 11 contratos; la batería, igual (sus escenarios no tienen horario).
-- **El nivel en el panel:** una etiqueta en la cabecera («a tiempo · 34 s antes», ámbar tarde, rojo muy tarde, «· B3»), y
-  «empezará a frenar en…» con el umbral del nivel. 387 tests. Falta verlo pintado.
-
-## 2026-12-13 (39) — Sesiones copiadas a `Z:`; fuera la tecla F11 (sin juego)
-
-- Copiadas a `Z:` `20261213T145259_class323` y `20261213T161609_class323`, con el informe pasado. Con el arreglo de la
-  sesión 38, el tren simulado para en Alvechurch a 3,3 m (antes, 3,7).
-- **Fuera F11, por decisión del usuario:** no llegaba con el juego delante (J49) y sí con el navegador del panel, donde es
-  la pantalla completa (sesión 38). Se van con ella `--tecla`, la pausa del agente («V5 suelta la palanca» / «vuelve a
-  mandar») y su estado en el panel. Para quitarle una frenada, mover el freno; para pararlo del todo, `datos/PARAR` o Ctrl+C.
-- **Comprobado:** 373 tests (uno menos: el de la tecla), ruff, pyright y 11 contratos.
-
-## 2026-12-13 (38) — Primer viaje entero de V5 en el juego; la frenada final, sin soltar y volver a frenar (sin juego)
-
-- **Sesión del usuario** `20261213T161609_class323` (2P11, 19,6 km, 29 min, V5 con el freno): paradas de V5 a 3,0 · 5,2 · 5,2 · 4,2 ·
-  1,6 · 5,3 m del final (objetivo, 5); en Barnt Green el jugador tomó la palanca a 56 m y paró a 23. Nunca más de 1 mph por encima
-  del límite. Lo medido cuadra con `fisica.json`: −0,25 → 0,38, −0,30 → 0,46, −0,50 → 0,76 m/s². Cedió bien las 5 veces que se le
-  tomó la palanca. La sesión `20261213T145259_class323` es de 1 minuto, sin paradas.
-- **F11 llega con el navegador delante:** el usuario la pulsó para poner el panel a pantalla completa y V5 la tomó como «suelta» y
-  «vuelve» (a los 58 s, antes de empezar a moverse).
-- **Fallo: en Alvechurch y Bournville soltaba y volvía a frenar en los últimos metros.** Causa: −0,25 es lo más suave y frena más de
-  lo que hace falta al final (cuesta arriba, o si el freno es algo más fuerte), así que soltaba por la deceleración necesaria y
-  volvía a frenar. **Arreglo (`nucleo/arbitro.py`, `_final`):** a menos de 150 m de la parada, si el freno más suave ya se queda
-  corto, se suelta; se vuelve a frenar una sola vez, cuando ese freno deja el tren en el punto, y sin la reserva de
-  `EMPEZAR_FINO` (`Decision.justo`); y ya no se suelta salvo que se quede más de 2 m corto. Nunca mientras el freno entra ni por
-  debajo de 2 m/s. Un rojo detrás del andén no le cambia la parada.
-- **La batería mide ahora cuántas paradas sueltan y vuelven a frenar en los últimos 60 m** (`Resultado.refrenadas`, se lista
-  con `--fallos`; no es un fallo de la A.3). Batería completa: de 189 de 460 a 83 de 460, casi todas con el freno un 10–20 %
-  distinto de lo medido. Paradas a ±2 m: de 460 a 454 de 460; las 6 que no, cortas (hasta −3,5 m, llegando a 8 mph cuesta
-  abajo con el freno ×0,8). Cambios de palanca, como antes.
-- **La sesión de hoy repetida con el tren simulado:** ya no suelta en los últimos metros en ninguna parada; Alvechurch, a 4,9 m.
-- **Comprobado:** 374 tests, ruff, pyright y 11 contratos. Falta verlo en el juego.
-
-## 2026-12-13 (37) — D7: NexusLab ya no se queda escribiendo sin llave (sin juego)
-
-- No había sesiones nuevas que pasar por el informe: los pasos 5 y 7 siguen esperando a que el usuario juegue.
-- **Pagada la D7.** Fuera `Lab_diag` (el fichero `NexusLab_diag.txt`, y su lectura en la captura) y `Lab_sigueSinLlave`: se
-  hicieron cuando se creía que la P42DC se callaba por la llave, y era su script (J37). Ahora, sin llave, NexusLab no escribe
-  ni manda, igual que NexusV5 (J23). Build `20261213a`; vale la próxima vez que se instale con `-Modo lab`.
-- **Comprobado:** 370 tests (dos menos: los del diagnóstico), ruff, pyright y 11 contratos entre capas.
-
-## 2026-12-13 (36) — Fase 4, paso 6: el panel en vivo
-
-- **`panel/`**, adaptado del de TSW6 V3: una pantalla, solo de lectura. Dice en grande qué hace V5 y qué te toca a ti; además,
-  velocidad y límite, palanca, los próximos 2 km, la frenada frente a lo previsto, las paradas y los eventos.
-- Visto con el tren simulado y, un momento, con datos del juego. Falta usarlo en un viaje entero.
-- **Fallo encontrado en el juego: dos V5 a la vez.** Dos veces lancé otro V5, solo mirando, mientras el usuario jugaba con el
-  suyo. Configuró el plugin sin permiso para escribir, el plugin rechazó las órdenes del primero y este dejó de mandar (sesión
-  `20261213T025716_class323` y la siguiente). Ahora no deja arrancar un segundo y, si otro programa cambia la configuración, V5
-  la recupera en un momento, también a media frenada.
-- **Viaje de prueba del usuario** (`20261213T030537_class323`, 5O03, 7,5 km, sin paradas): primeras frenadas de V5 **para carteles**
-  en el juego, 45 mph pasado a 43,5 y 30 pasado a 29,8 (simulador: 43,5 y 30,0), con la palanca en −0,30. Nunca se pasó del
-  límite en más de 1 mph. −0,25 frenó 0,38 m/s², lo mismo que en `fisica.json`. El aviso del hombre muerto funciona.
-- **Comprobado:** 372 tests y 11 contratos entre capas.
-
 ---
 
-Las sesiones 1 a 35 están en [sesiones/2026-12.md](sesiones/2026-12.md).
+Las sesiones 1 a 40 están en [sesiones/2026-12.md](sesiones/2026-12.md).

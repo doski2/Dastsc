@@ -14,6 +14,6 @@ abiertas solo por sus flecos, que se miden mientras el usuario juega ([SESIONES]
 | [R-04](R-04-signo-del-gradiente.md) | Signo del gradiente sin botón | resuelta (J33); flecos | La otra cabina, como comprobación |
 | [R-05](R-05-calidad-del-oraculo-v4.md) | Cuánto vale V4 como oráculo | cerrada | — |
 | [R-06](R-06-carteles-y-senales.md) | Cuántos carteles y señales se ven | resuelta para la 323; flecos | Límite de señal en Alemania; carteles repetidos en la WCML |
-| [R-07](R-07-modelo-de-frenado.md) | Modelo de frenado y formación | la 323 medida (`fisica.json`), sencilla y doble (J51); abierta para la Fase 5 | Aflojar a medias (P42DC); mercancías |
-| [R-08](R-08-sistemas-de-seguridad.md) | Seguridad en la v1 | decidida en [0007](../decisiones/0007-seguridad-y-cesion.md); flecos | Emergencia y frenada del propio tren, en el juego |
+| [R-07](R-07-modelo-de-frenado.md) | Modelo de frenado y formación | la 323 medida (`fisica.json`), sencilla y doble (J51), y la 377/2 (J52); abierta para la Fase 5 | Aflojar a medias (P42DC); mercancías |
+| [R-08](R-08-sistemas-de-seguridad.md) | Seguridad en la v1 | decidida en [0007](../decisiones/0007-seguridad-y-cesion.md); flecos | En el juego: la emergencia y la frenada del propio tren en marcha (con las puertas, vista en la 377/2, J53) |
 | [R-09](R-09-que-escenario-esta-cargado.md) | Qué escenario está cargado | hecha; probada en el juego (sesión 30) | Escenarios en `.ap`, partidas guardadas |

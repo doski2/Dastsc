@@ -120,7 +120,13 @@ Tren:
 - [ ] Comprobar que el plugin escribe con él (§ 3b).
 - [ ] Lo que falte o esté mal, en `ajustes.json`, con su motivo y su fuente. Los otros tres no se tocan.
 - [ ] `uv run pytest tests/config`: carga todos los trenes y dice fichero, clave y motivo si algo no vale.
-- [ ] Medir en el juego lo que salga en `por_medir`. El freno, con `nexus5.lab.historia_freno`.
+- [ ] Medir en el juego lo que salga en `por_medir`. Basta con conducir con V5: sin `fisica.json` graba y no toca el freno.
+  - **Freno:** una frenada de la velocidad más alta a 0 con cada muesca, sin moverla, en llano o en una cuesta de menos de un 0,75 %.
+  - **Resistencia:** unos segundos en neutro, deprisa y despacio. **Cuesta:** alguna de más de un 1 %.
+  - **Centro a punta:** sale de los cambios de pendiente, sin parar en ningún andén (J54).
+  - **Freno interno:** si no marca lo mismo que la palanca, `interno_normal` ([arquitectura](arquitectura.md) § 6).
+- [ ] Antes de que V5 mande, los andenes y la línea de `simulador.bateria` con ese tren.
+- [ ] Primer viaje con V5 al freno, sin pasar de la velocidad medida.
 - [ ] Si el freno es «por tiempo», parar: necesita otra familia de mando (R-03).
 
 Ruta:
@@ -150,9 +156,9 @@ Datos locales (`V5/datos/`, fuera de git):
 
 | Carpeta | Tamaño (2026-12-18) | Regla |
 | --- | --- | --- |
-| `sesiones/` | 20 MB | **No se borran.** Las sesiones de V5 (los dos logs). Copia tras cada sesión (§ 2) |
+| `sesiones/` | 28 MB | **No se borran.** Las sesiones de V5 (los dos logs). Copia tras cada sesión (§ 2) |
 | `lab/`, `catalogos/`, `humo/` | 175 MB | **No se borran.** Copia tras cada sesión (§ 2) |
-| `serz/` | 1,4 GB | Se puede borrar: las herramientas la vuelven a crear |
+| `serz/` | 1,6 GB | Se puede borrar: las herramientas la vuelven a crear |
 | `ensayos/`, `rutas/` | 8 MB | Se pueden borrar: se repiten con `ensayo` y `vias --guardar` |
 | `plugin_respaldo/` | 250 KB | Copias del plugin que había antes de cada cambio; conservar |
 
@@ -160,7 +166,7 @@ Datos locales (`V5/datos/`, fuera de git):
 
 - `uv.lock` fija las versiones. Se actualizan al cerrar cada fase con `uv lock --upgrade`, y después
   se pasa todo lo de § 1.
-- Hoy no hay ninguna dependencia de ejecución. Una nueva se apunta en SESIONES con el motivo.
+- Las de ejecución son `jsonschema` (los esquemas) y `pywebview` (la ventana del panel). Una nueva se apunta en SESIONES con el motivo.
 
 ## 7. Revisión al cerrar cada fase
 
