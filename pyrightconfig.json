@@ -2,5 +2,8 @@
   "extraPaths": ["backend"],
   "pythonVersion": "3.11",
   "typeCheckingMode": "basic",
-  "reportMissingImports": "warning"
+  "reportMissingImports": "warning",
+  "executionEnvironments": [
+    { "root": "V5", "pythonVersion": "3.12", "extraPaths": ["V5/src"] }
+  ]
 }
