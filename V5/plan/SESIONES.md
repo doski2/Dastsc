@@ -6,7 +6,7 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Todo desde `V5/` (`cd V5`). Actualizado en la sesión 48 (2026-12-18).
+Todo desde `V5/` (`cd V5`). Actualizado en la sesión 49 (2026-12-18).
 
 **Cómo está todo:**
 - **V5 está puesto en el juego** desde el final de la sesión 34 y lleva el freno de la 323. El usuario lo arranca con
@@ -35,8 +35,8 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 48 (2026-12-18).
 3. El paso 7, las 10 sesiones de salida. **En el juego van 42 de 42 paradas de V5 a ±2 m de su punto** (A.3 pide el 95 %): el
    76 % de la sesión 43 era un error al contar (sesión 44). El informe ya da el error de cada parada y cuántas cumplen.
 4. La ventana del panel le gusta al usuario (sesión 44); sale maximizada en la segunda pantalla.
-5. **Segundo tren, la Class 377/2** (sesión 48): ya tiene todo y **V5 la frena**; falta el primer viaje con V5 mandando (escenario 2M23, sin
-   pasar de 60 mph). Mirar dónde para en cada andén, por los 10 m de `centro_a_punta_m`.
+5. **Segundo tren, la Class 377/2: funciona** (sesión 49), 4 de 4 paradas en el juego a menos de 1 m de su punto. Por ver: un rojo, B2 y
+   servicio máximo a más de 60 mph, y el 2M23 entero hasta Milton Keynes. El siguiente tren, uno de freno separado (Class 143).
 
 **Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
 
@@ -60,6 +60,18 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-18 (49) — La 377/2 en el juego con V5 al freno: 4 de 4 paradas
+
+- **Sesión del usuario** `20261218T222410_class377_2` (2M23 hasta Hemel Hempstead, 31 km, 27 min): Wembley a 5,5 m del final, Harrow a 5,6,
+  Watford a 5,4 y Hemel a 4,7, con el punto a 5. Frenó desde 56, 87, 80 y 90 mph, a 0,62 m/s² como mucho, sin soltar y volver a frenar en
+  los últimos 150 m. Nunca más de 1 mph por encima del límite. Son metros calculados por V5: falta contrastarlos a ojo.
+- **B1 medido hasta 39 m/s (88 mph):** 0,331 m/s², y `fisica.json` dice 0,338 (como mucho, un 3 % de más). Lo supuesto vale para B1; B2 y servicio
+  máximo siguen sin medir a más de 60 mph.
+- **El tren frenando solo, visto:** con las puertas abiertas, el freno interno marca 0,9 con la palanca a 0,25. V5 lo detectó (Watford y Hemel)
+  y no mandó nada. Falta verlo con el AWS o el hombre muerto.
+- **Menor:** al llegar al cartel de 20 mph a 20,5, V5 dio un toque de B2 de 2 s.
+- El log acaba cortado (V5 se cerró de golpe), con el tren ya parado en Hemel.
 
 ## 2026-12-18 (48) — La 377/2, medida de 60 mph a 0 con cada muesca
 
