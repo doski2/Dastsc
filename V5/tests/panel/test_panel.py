@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import Any
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -188,3 +188,17 @@ def test_con_ventana_propia_no_se_abre_el_navegador() -> None:
     abiertas: list[str] = []
     assert ventana.main(["http://x/"], mostrar=vistas.append, navegador=abiertas.append) == 0
     assert (vistas, abiertas) == (["http://x/"], [])
+
+
+@dataclass
+class Sitio:
+    x: int
+    y: int
+
+
+def test_la_segunda_pantalla_es_la_que_no_es_la_principal() -> None:
+    principal, derecha = Sitio(x=0, y=0), Sitio(x=2560, y=235)
+    izquierda = Sitio(x=-1920, y=0)
+    assert ventana.segunda([derecha, principal]) is derecha  # Windows no las da en orden
+    assert ventana.segunda([principal, izquierda]) is izquierda
+    assert ventana.segunda([principal]) is None

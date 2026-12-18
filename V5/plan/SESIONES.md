@@ -34,7 +34,7 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 44 (2026-12-18).
 2. El freno según el horario: ver que el retraso de la sesión 41 ya no salta al arrancar, y que `DueTime` es la llegada (HUD).
 3. El paso 7, las 10 sesiones de salida. **En el juego van 34 de 34 paradas de V5 a ±2 m de su punto** (A.3 pide el 95 %): el
    76 % de la sesión 43 era un error al contar (sesión 44). El informe ya da el error de cada parada y cuántas cumplen.
-4. La ventana del panel le gusta al usuario (sesión 44); falta confirmar que se queda encima del juego.
+4. La ventana del panel le gusta al usuario (sesión 44); sale maximizada en la segunda pantalla.
 
 **Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
 
@@ -70,13 +70,13 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
 - **Respuestas del usuario:** el panel, bien por ahora; B3 le parece bien para recuperar tiempo; partir `bucle.py` puede esperar.
 - **El aviso del editor** «requiere Python 3.12» en `bucle.py`: el `pyrightconfig.json` de la raíz (V4) dice 3.11 para todo. Ahora
   V5 tiene ahí su entorno, con 3.12.
-- **El panel, en ventana propia** (pedido por el usuario): `panel/ventana.py`, con pywebview. Es la misma página, siempre encima
-  y en otro proceso; se cierra al cerrar V5 y, si no se puede abrir, sale el navegador (`--abrir navegador` lo fuerza). Probada
+- **El panel, en ventana propia** (pedido por el usuario): `panel/ventana.py`, con pywebview. Es la misma página, maximizada en la
+  segunda pantalla (con una sola, siempre encima) y en otro proceso; se cierra al cerrar V5 y, si no se puede abrir, sale el navegador (`--abrir navegador` lo fuerza). Probada
   oculta, porque el juego estaba abierto: carga con WebView2 en unos 4 s. Al usuario le gusta: más limpia y grande, sin el navegador.
 - **Rust, descartado por ahora:** V5 piensa cada ciclo en 0,25 ms y el plugin manda uno cada 60.
 - **Limpieza del repo, aplazada por el usuario.** Nada de V4 borrado. Sobra `ETCS-master/` (nadie lo usa), y `backend/data/` y
   `logs/nexus-v4/` no están ni en git ni en `Z:`: copiarlos antes de tocar V4.
-- **Comprobado:** 395 tests, ruff, pyright y 11 contratos.
+- **Comprobado:** 396 tests, ruff, pyright y 11 contratos.
 
 ## 2026-12-18 (43) — Repaso de `plan/` y `docs/`; la otra cabina y la 323 sencilla, en los logs (sin juego)
 
