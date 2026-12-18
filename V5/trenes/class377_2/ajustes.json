@@ -8,6 +8,12 @@
       "fuente": "blueprint"
     },
     {
+      "clave": "tren.parada.centro_a_punta_m",
+      "valor": 10.0,
+      "motivo": "del centro del primer vehículo a la punta: 9,8–10,5 m en cinco cambios de pendiente (se lee en la punta y la altura en el centro, J43); medio coche son 10,06 m. Sin comprobar en un andén",
+      "fuente": "sesión 20261218T220638"
+    },
+    {
       "clave": "tren.seguridad",
       "valor": [
         {

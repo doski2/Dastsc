@@ -1,6 +1,6 @@
 {
   "esquema": "nexus5-fisica/1",
-  "_doc": "PROVISIONAL. Medido en llano y hasta 18 m/s (40 mph) con 4 coches, 80,5 m y 168 t: sesiones 20261218T212833 y 20261218T215425. Lo que falta medir se dice en cada parte.",
+  "_doc": "Medido con 4 coches, 80,5 m y 168 t, hasta 27 m/s (60 mph): una frenada entera a 0 con cada muesca en la sesión 20261218T220638, y las sesiones 20261218T212833 y 20261218T215425. SIN MEDIR: a más de 27 m/s y con otra formación.",
   "familia": "curva",
   "respuesta": {
     "_doc": "el cilindro sube a 1,73 bar/s y baja a 1,03 bar/s, en línea recta; 0,332 m/s² por bar. El eléctrico no sigue esta rampa: con el tren sin frenar entra de golpe entre 0,3 y 1 s después",
@@ -8,20 +8,20 @@
     "soltar_ms3": 0.342
   },
   "resistencia": {
-    "_doc": "c0 y c2, medidos entre 5 y 18 m/s. La pendiente y su umbral son los de la 323, SIN MEDIR aquí: todo era llano. coche_m: 80,5 m entre 4",
+    "_doc": "c0 y c2, medidos entre 5 y 27 m/s. La pendiente, en una bajada del 1,5 % y una subida del 2,5 %; una del 0,3 % no cuenta. El umbral exacto es el de la 323 (J42), sin comprobar aquí. coche_m: 80,5 m entre 4",
     "c0_ms2": 0.023,
     "c2_s2_m": 0.000082,
-    "pendiente_ms2_por_pct": 0.1057,
+    "pendiente_ms2_por_pct": 0.098,
     "umbral_pendiente_pct": 0.75,
     "coche_m": 20.1
   },
   "curva": {
-    "_doc": "aire más eléctrico, sin resistencia. El eléctrico se apaga de 4,4 a 2,2 m/s (visto en servicio máximo y emergencia; en -0,25 y -0,5, SUPUESTO igual). A 18 m/s, -0,75 está SUPUESTO con lo que pierde -0,5. A 42 m/s, todo SUPUESTO: solo el aire, porque la corriente baja en línea recta y ahí llegaría a cero",
-    "bandas_ms": [2.2, 4.4, 13.3, 18, 42],
+    "_doc": "aire más eléctrico, sin resistencia. Por debajo de 3,2 m/s solo frena el aire; el eléctrico es entero de 4,4 a 13,3 y baja al ir más deprisa. La banda de 42 m/s es SUPUESTA: solo el aire",
+    "bandas_ms": [3.2, 4.4, 13.3, 18, 27, 42],
     "muescas": {
-      "-0.25": [0.332, 0.455, 0.455, 0.432, 0.332],
-      "-0.5": [0.554, 0.727, 0.728, 0.677, 0.554],
-      "-0.75": [0.885, 1.135, 1.135, 1.095, 0.885]
+      "-0.25": [0.333, 0.456, 0.456, 0.421, 0.358, 0.333],
+      "-0.5": [0.555, 0.726, 0.724, 0.673, 0.579, 0.555],
+      "-0.75": [0.887, 1.129, 1.126, 1.055, 0.912, 0.887]
     }
   }
 }

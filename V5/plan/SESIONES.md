@@ -6,7 +6,7 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Todo desde `V5/` (`cd V5`). Actualizado en la sesión 47 (2026-12-18).
+Todo desde `V5/` (`cd V5`). Actualizado en la sesión 48 (2026-12-18).
 
 **Cómo está todo:**
 - **V5 está puesto en el juego** desde el final de la sesión 34 y lleva el freno de la 323. El usuario lo arranca con
@@ -35,8 +35,8 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 47 (2026-12-18).
 3. El paso 7, las 10 sesiones de salida. **En el juego van 42 de 42 paradas de V5 a ±2 m de su punto** (A.3 pide el 95 %): el
    76 % de la sesión 43 era un error al contar (sesión 44). El informe ya da el error de cada parada y cuántas cumplen.
 4. La ventana del panel le gusta al usuario (sesión 44); sale maximizada en la segunda pantalla.
-5. **Segundo tren, la Class 377/2** (sesión 47): `fisica.json` provisional, hasta 40 mph. Con el escenario 2M23, faltan frenadas desde 60 mph
-   o más, B1 y B2 de 15 mph a casi parar, y dos andenes para `centro_a_punta_m`. Hasta entonces V5 no la frena.
+5. **Segundo tren, la Class 377/2** (sesión 48): ya tiene todo y **V5 la frena**; falta el primer viaje con V5 mandando (escenario 2M23, sin
+   pasar de 60 mph). Mirar dónde para en cada andén, por los 10 m de `centro_a_punta_m`.
 
 **Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
 
@@ -60,6 +60,24 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
 **Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-18 (48) — La 377/2, medida de 60 mph a 0 con cada muesca
+
+- **Sesión del usuario** `20261218T220638_class377_2` (2M23, 11 min): una frenada entera de 60 mph a 0 con B1, B2 y servicio máximo. Sin
+  puertas ni paradas en andén.
+- **La física provisional frenaba de más por encima de 40 mph** (B2 a 58 mph: 0,636 supuesto, 0,590 medido), y V5 habría empezado tarde.
+  Corregida: 0,36 · 0,58 · 0,91 m/s² a 27 m/s. El eléctrico se apaga de 4,4 a 3,2 m/s, no hasta 2,2: la corriente sigue, pero ya no frena.
+- **Cuesta:** 0,098 m/s² por cada 1 % (bajada del 1,5 y subida del 2,5); la del 0,3 % no cuenta. Resistencia, confirmada hasta 60 mph.
+- **En el simulador, de 60 mph a 0:** B1, 805 m (real, 813); B2, 522 (527); servicio máximo, 356 (353). Las dos frenadas de la sesión 47, que
+  no se usaron para estos números, salen 3 m cortas en 233 y 224 m.
+- **Regla del freno interno:** ningún ciclo de falsa alarma en 9829.
+- **`centro_a_punta_m` = 10 m, sin andenes:** el juego lee la pendiente en la punta y la altura en el centro del coche (J43); el desfase
+  entre las dos, en cinco cambios de pendiente, es de 9,8–10,5 m. El mismo método da 12,4 en la 323 (12 medidos). Puesto con el visto
+  bueno del usuario: con esto V5 ya manda en la 377/2.
+- **V5 con la 377/2 simulada:** 35 de 35 paradas a ±2 m (de −1,7 a +0,3) y 49 casos de carteles, rojos y cuestas sin fallos. Suelta y
+  vuelve a frenar al final en 3 de 35, y en algún caso mueve la palanca 53–59 veces (media, 13): mirar si se nota en el juego.
+- **Comprobado:** 405 tests, ruff y 11 contratos.
+- **Sin medir:** a más de 60 mph (la línea llega a 100), otras formaciones y qué marca el interno si el tren frena solo.
 
 ## 2026-12-18 (47) — La 377/2, medida hasta 40 mph: `fisica.json` provisional y regla del freno interno
 

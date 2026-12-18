@@ -90,9 +90,10 @@ def test_la_323_tiene_lo_medido_hasta_ahora() -> None:
     assert ajustes_que_sobran(p.carpeta) == []
 
 
-def test_la_377_se_reconoce_frenando_sola_y_aun_no_manda() -> None:
+def test_la_377_tiene_todo_para_mandar() -> None:
     p = cargar_tren("class377_2")
-    assert p.falta_para_mandar(["curva"]) == ["parada.centro_a_punta_m sin medir"]
+    assert p.falta_para_mandar(["curva"]) == []
+    assert p.tren["parada"]["centro_a_punta_m"] == 10.0
     assert p.tren["seguridad"][0]["interno_normal"]["-0.5"] == 0.6
 
 
