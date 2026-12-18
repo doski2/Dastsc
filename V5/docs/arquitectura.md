@@ -277,7 +277,8 @@ Hecho (2026-12-13): `agente/`, mirando (probado en el juego) y mandando con `--m
 - **Un solo V5 a la vez** (`agente/unico.py`). Dos configurarían el mismo plugin y cada uno le quitaría el permiso al otro.
   Si otro programa lo configura, V5 vuelve a poner lo suyo, hasta cinco veces por sesión.
 - **El panel** (`panel/`) va en un hilo del mismo proceso, en `127.0.0.1:8767`. Recibe cada traza y no devuelve nada. Si
-  falla, se apaga y V5 sigue.
+  falla, se apaga y V5 sigue. Se ve en una ventana propia (`panel/ventana.py`, pywebview sobre el WebView2 de Windows), que es otro
+  proceso: si se cierra, V5 sigue frenando. Sin WebView2, o con `--abrir navegador`, sale en el navegador.
 
 ## 10. Pruebas y salida de la fase
 

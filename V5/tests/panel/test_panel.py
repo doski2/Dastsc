@@ -17,6 +17,7 @@ from nexus5.nucleo.medidas import Medidas
 from nexus5.nucleo.mundo import Calidad, EstadoMundo, Parada, Situacion
 from nexus5.nucleo.paso import Traza
 from nexus5.nucleo.tipos import Capacidad, Decision, Evaluado, Modo, Objetivo
+from nexus5.panel import ventana
 from nexus5.panel.estado import EstadoPanel, Palanca, falta_para_frenar
 from nexus5.panel.servidor import Servidor
 
@@ -170,3 +171,20 @@ def test_el_servidor_solo_deja_mirar() -> None:
             Servidor(p, int(s.direccion.rsplit(":", 1)[1].strip("/")))
     finally:
         s.parar()
+
+
+def test_sin_ventana_propia_el_panel_sale_en_el_navegador() -> None:
+    abiertas: list[str] = []
+
+    def falla(_direccion: str) -> None:
+        raise RuntimeError("falta WebView2")
+
+    assert ventana.main(["http://x/"], mostrar=falla, navegador=abiertas.append) == 0
+    assert abiertas == ["http://x/"]
+
+
+def test_con_ventana_propia_no_se_abre_el_navegador() -> None:
+    vistas: list[str] = []
+    abiertas: list[str] = []
+    assert ventana.main(["http://x/"], mostrar=vistas.append, navegador=abiertas.append) == 0
+    assert (vistas, abiertas) == (["http://x/"], [])

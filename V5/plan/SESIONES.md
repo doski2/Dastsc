@@ -6,11 +6,11 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Todo desde `V5/` (`cd V5`). Actualizado en la sesión 43 (2026-12-18).
+Todo desde `V5/` (`cd V5`). Actualizado en la sesión 44 (2026-12-18).
 
 **Cómo está todo:**
 - **V5 está puesto en el juego** desde el final de la sesión 34 y lleva el freno de la 323. El usuario lo arranca con
-  `Iniciar_Nexus_V5.bat` (abre también el panel), conduce y después se pasa el informe:
+  `Iniciar_Nexus_V5.bat` (abre también el panel, en su ventana), conduce y después se pasa el informe:
   `uv run python -m nexus5.herramientas.informe`.
 - **Copiado a `Z:`:** capturas de lab hasta `20261212T191943.jsonl`; sesiones de V5 hasta `20261217T005808_class323` (sesión 43).
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan (decisión suya, 2026-12-13).
@@ -31,12 +31,10 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 43 (2026-12-18).
 
 **Lo siguiente:**
 1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261217T005808_class323`) y pasarles el informe.
-2. El freno según el horario: falta saber si al usuario le resulta cómodo B3, ver que el retraso de la sesión 41 ya no salta al
-   arrancar, y que `DueTime` es la llegada (HUD).
-3. El paso 5 (medir y ajustar) y el 7 (las 10 sesiones de salida). **En el juego van 26 de 34 paradas a ±2 m (76 %; A.3 pide
-   el 95 %):** en el 2P11 (sesión 41), Alvechurch, Bournville, Aston, Sutton Coldfield, Four Oaks y Blake Street pararon
-   2,2–4,4 m pasado el punto, y el tren simulado no lo reproduce. Mirar por qué antes de contar sesiones de salida.
-4. Preguntar al usuario qué le parece el panel.
+2. El freno según el horario: ver que el retraso de la sesión 41 ya no salta al arrancar, y que `DueTime` es la llegada (HUD).
+3. El paso 7, las 10 sesiones de salida. **En el juego van 34 de 34 paradas de V5 a ±2 m de su punto** (A.3 pide el 95 %): el
+   76 % de la sesión 43 era un error al contar (sesión 44). El informe ya da el error de cada parada y cuántas cumplen.
+4. La ventana del panel le gusta al usuario (sesión 44); falta confirmar que se queda encima del juego.
 
 **Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
 
@@ -61,6 +59,25 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
 
 ---
 
+## 2026-12-18 (44) — V5 no se pasaba del punto: estaba mal contado (sin juego)
+
+- **Las 8 paradas «pasadas 2,2–4,4 m» estaban bien.** En la sesión 43 se midieron contra 5 m del final del andén, pero el punto es
+  el menor de 5 m y la mitad de lo que sobra (0004). Con la 323 doble (144,2 m), Bournville (144,6 m) lo tiene a 0,2 m del final;
+  Aston, a 1,1; Sutton Coldfield, a 1,5; Blake Street, a 2,0; Alvechurch, a 2,4; Four Oaks, a 2,6. **Son 34 de 34 a ±2 m:** la peor, a
+  1,5 m (Chester Road, sesión 33); en el 2P11 de la 41, 18 de 18 a 0,5 m como mucho. El freno no se toca.
+- **El informe** pone junto a cada parada su punto y el error («2,8 m (punto a 2,4: 0,4 antes)») y cuántas están a ±2 m; cuenta
+  también las que paró el jugador. Los `informe.md` ya copiados a `Z:` son los de antes.
+- **Respuestas del usuario:** el panel, bien por ahora; B3 le parece bien para recuperar tiempo; partir `bucle.py` puede esperar.
+- **El aviso del editor** «requiere Python 3.12» en `bucle.py`: el `pyrightconfig.json` de la raíz (V4) dice 3.11 para todo. Ahora
+  V5 tiene ahí su entorno, con 3.12.
+- **El panel, en ventana propia** (pedido por el usuario): `panel/ventana.py`, con pywebview. Es la misma página, siempre encima
+  y en otro proceso; se cierra al cerrar V5 y, si no se puede abrir, sale el navegador (`--abrir navegador` lo fuerza). Probada
+  oculta, porque el juego estaba abierto: carga con WebView2 en unos 4 s. Al usuario le gusta: más limpia y grande, sin el navegador.
+- **Rust, descartado por ahora:** V5 piensa cada ciclo en 0,25 ms y el plugin manda uno cada 60.
+- **Limpieza del repo, aplazada por el usuario.** Nada de V4 borrado. Sobra `ETCS-master/` (nadie lo usa), y `backend/data/` y
+  `logs/nexus-v4/` no están ni en git ni en `Z:`: copiarlos antes de tocar V4.
+- **Comprobado:** 395 tests, ruff, pyright y 11 contratos.
+
 ## 2026-12-18 (43) — Repaso de `plan/` y `docs/`; la otra cabina y la 323 sencilla, en los logs (sin juego)
 
 - **Repaso de la documentación:** `plan/README` (empezar por aquí: SESIONES), el plan de trabajo (Fases 1 y 3 cerradas, paso 4
@@ -79,6 +96,7 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
 - **[comparacion-tsw6](../docs/comparacion-tsw6.md), al día:** TSW6 V3 sigue en `33d5bd9` (sin cambios desde el 2026-12-09);
   la parte de V5, con lo del juego. Al contar las paradas de los informes: **26 de 34 a ±2 m** (sin New St 08A ni las del
   jugador); las 8 que no, pasadas 2,2–4,4 m (6 en el 2P11, Bournville en la 38 y Alvechurch en la 40). Ninguna se sale del andén.
+  **Mal contado:** son 34 de 34 (sesión 44).
 - El técnico de `005808` está cortado al final (gzip sin cerrar): se lee, pero no con `gzip` a secas.
 - **Copiadas a `Z:`** las cinco sesiones del 17, con el informe pasado. En `002531` el jugador tomó la palanca dos veces
   (Five Ways a 27,2 m, University a 4,8 m). El informe se cortaba al imprimir en una consola de Windows (el «−» no cabe en

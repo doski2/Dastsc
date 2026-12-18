@@ -2,7 +2,8 @@
 
     python -m nexus5.agente                          # mira: apunta qué habría hecho, y no toca nada
     python -m nexus5.agente --mandar                 # lleva el freno; la tracción es tuya
-    python -m nexus5.agente --abrir                  # además, abre el panel en el navegador
+    python -m nexus5.agente --abrir                  # además, abre el panel en su ventana
+    python -m nexus5.agente --abrir navegador        # o en el navegador
     python -m nexus5.agente --escenario <carpeta>    # si no acierta con el escenario
 
 Hace falta el plugin de V5 puesto **antes** de cargar el escenario (`lab_instalar.ps1 -Modo v5`).
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import subprocess
 import sys
 import threading
 import time
@@ -37,9 +39,11 @@ from nexus5.config.carga import preferencia
 from nexus5.config.errores import ErrorDeConfig
 from nexus5.panel.estado import EstadoPanel
 from nexus5.panel.servidor import Servidor
+from nexus5.panel.ventana import lanzar
 
 ESPERA_S = 0.01
 CALLADO_S = 15.0
+VENTANA, NAVEGADOR = "ventana", "navegador"
 
 
 def decir(texto: str) -> None:
@@ -77,16 +81,22 @@ def correr(
         dormir(ESPERA_S)
 
 
-def abrir_panel(estado: EstadoPanel, abrir: bool) -> None:
-    """Sin panel se conduce igual: si no puede, lo dice y sigue."""
+def abrir_panel(estado: EstadoPanel, abrir: str | None) -> subprocess.Popen[bytes] | None:
+    """Sin panel se conduce igual: si no puede, lo dice y sigue. Da la ventana, si la abre."""
     try:
         servidor = Servidor(estado, int(preferencia("panel.puerto")))
     except (OSError, ErrorDeConfig) as e:
         decir(f"Sin panel: {e}")
-        return
+        return None
     decir(f"Panel: {servidor.direccion}")
-    if abrir:
+    if abrir == VENTANA:
+        try:
+            return lanzar(servidor.direccion)
+        except OSError as e:
+            decir(f"Sin ventana propia: {e}")
+    if abrir is not None:
         webbrowser.open(servidor.direccion)
+    return None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -94,7 +104,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--tren", help="carpeta de trenes/; sin ella, lo reconoce")
     p.add_argument("--escenario", type=Path, help="carpeta del escenario; sin ella, lo reconoce")
     p.add_argument("--mandar", action="store_true", help="V5 mueve el freno")
-    p.add_argument("--abrir", action="store_true", help="abre el panel en el navegador")
+    p.add_argument(
+        "--abrir",
+        nargs="?",
+        const=VENTANA,
+        choices=(VENTANA, NAVEGADOR),
+        help="abre el panel: en su ventana, o en el navegador",
+    )
     args = p.parse_args(argv)
     try:
         with unico(candado()):
@@ -123,7 +139,7 @@ def _llevar(args: argparse.Namespace) -> int:
             panel=estado,
         )
     )
-    abrir_panel(estado, args.abrir)
+    ventana = abrir_panel(estado, args.abrir)
     if parar is None:
         decir("V5 mirando: conduces tú y V5 no toca nada. Ctrl+C para acabar.")
     else:
@@ -137,6 +153,8 @@ def _llevar(args: argparse.Namespace) -> int:
         return 1
     finally:
         agente.cerrar()
+        if ventana is not None:
+            ventana.terminate()
     return 0
 
 
