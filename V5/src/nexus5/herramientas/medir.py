@@ -10,6 +10,7 @@ Saca lo que pide `por_medir`, sin escribir nada en `trenes/`: propone, y decide 
 - **Del centro a la punta:** `Gradient` se lee en la punta y la altura en el centro del primer
   vehículo, así que el desfase con el que mejor encajan las dos es esa distancia (J54).
 - **Freno interno:** qué marca con cada posición, para `interno_normal` (J53).
+- **Tracción:** lo que acelera cada posición, por velocidad; sin el rodar ni la cuesta.
 - **Respuesta:** a cuánto sube y baja el cilindro, y lo que frena cada bar.
 
 La pendiente va en valor absoluto y el signo lo da la altura: no hace falta la ruta. Se supone que
@@ -24,8 +25,8 @@ import math
 import statistics
 from bisect import bisect_left
 from collections import defaultdict
-from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
@@ -64,7 +65,8 @@ class Punto:
     v: float
     freno: float
     """Cuánto se aparta la palanca de `suelto`, hacia donde frena."""
-    traccion: bool
+    traccion: float
+    """Cuánto se aparta de `suelto`, hacia donde tira; 0, sin tracción."""
     pendiente: float
     """Valor absoluto, en %, bajo la punta."""
     altura: float
@@ -84,6 +86,7 @@ class Ventana:
     """Con signo (+ = sube), repartidas por el tren; las que no cuentan, 0."""
     cilindro: float | None
     segundos: float
+    traccion: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,6 +111,10 @@ class Medicion:
     sube_bar_s: float | None
     baja_bar_s: float | None
     ms2_por_bar: float | None
+    traccion: Mapping[float, tuple[Celda, ...]] = field(
+        default_factory=dict[float, tuple[Celda, ...]]
+    )
+    """Como `freno`, con lo que acelera."""
 
 
 # ---------------------------------------------------------------- de la sesión a puntos
@@ -130,10 +137,12 @@ def puntos_de(lecturas: Iterable[Lectura], tren: PaqueteTren) -> tuple[list[Punt
         largo = z.datos.get("long") or largo
         if salida and 0 <= z.simt - salida[-1].t <= HUECO_S:
             x += (salida[-1].v + v) / 2 * (z.simt - salida[-1].t)
-        tira = False
+        tira = 0.0
         if traccion is not None:
             m = z.mandos.get(traccion["control"])
-            tira = m is not None and (m - traccion["suelto"]) * traccion["sentido"] > QUIETO
+            if m is not None:
+                tira = max(round((m - traccion["suelto"]) * traccion.get("sentido", 1), 3), 0.0)
+                tira = tira if tira > QUIETO else 0.0
         bar = None if cilindro is None else z.mandos.get(cilindro.get("mando", ""))
         if bar is not None and cilindro is not None:
             bar *= cilindro.get("factor", 1.0) / PA_POR_BAR
@@ -189,7 +198,7 @@ class Perfil:
 
 
 def ventanas(puntos: Sequence[Punto], perfil: Perfil, largo_m: float) -> list[Ventana]:
-    """Ratos de `VENTANA_S` con los mandos quietos desde hace `REPOSO_S` y sin tracción."""
+    """Ratos de `VENTANA_S` con los mandos quietos desde hace `REPOSO_S`."""
     salida: list[Ventana] = []
     coches = max(1, round(largo_m / COCHE_M))
     quieto = i = 0
@@ -197,13 +206,13 @@ def ventanas(puntos: Sequence[Punto], perfil: Perfil, largo_m: float) -> list[Ve
         q = puntos[max(j - 1, 0)]
         if (
             abs(p.freno - puntos[quieto].freno) > QUIETO
-            or p.traccion
+            or abs(p.traccion - puntos[quieto].traccion) > QUIETO
             or not (0 <= p.t - q.t <= HUECO_S)
         ):
             quieto = i = j
             continue
         a = puntos[i]
-        if a.t - puntos[quieto].t < REPOSO_S or a.traccion:
+        if a.t - puntos[quieto].t < REPOSO_S:
             i = j
             continue
         if p.t - a.t < VENTANA_S:
@@ -222,6 +231,7 @@ def ventanas(puntos: Sequence[Punto], perfil: Perfil, largo_m: float) -> list[Ve
                 tuple(c for c in cuestas if c is not None),
                 p.cilindro,
                 p.t - a.t,
+                a.traccion,
             )
         )
     return salida
@@ -293,12 +303,17 @@ def _rampa(xs: Sequence[float]) -> float | None:
 def medir(viajes: Sequence[tuple[Sequence[Punto], float]]) -> Medicion:
     """Todo lo que se puede sacar de esas sesiones, del mismo tren y la misma formación."""
     todas: list[Ventana] = []
+    tirando: list[Ventana] = []
     punta: list[float] = []
     interno: defaultdict[float, list[float]] = defaultdict(list)
     sube, baja = list[float](), list[float]()
     for puntos, largo in viajes:
         perfil = Perfil(puntos)
-        todas += ventanas(puntos, perfil, largo)
+        for w in ventanas(puntos, perfil, largo):
+            if w.traccion == 0:
+                todas.append(w)
+            elif w.freno <= QUIETO:
+                tirando.append(w)
         if (d := centro_a_punta(perfil)) is not None:
             punta.append(d)
         s, b_ = ritmo(puntos)
@@ -335,28 +350,33 @@ def medir(viajes: Sequence[tuple[Sequence[Punto], float]]) -> Medicion:
     if c is not None and len(en_cuesta) >= 5:
         por_pct = sum(g * a for g, a, _ in en_cuesta) / sum(g * g for g, _, _ in en_cuesta)
 
-    celdas: defaultdict[float, defaultdict[int, list[Ventana]]] = defaultdict(
-        lambda: defaultdict(list)
-    )
-    for w in todas:
-        if w.freno > QUIETO and (por_pct is not None or not any(w.cuestas)):
-            celdas[w.freno][int(w.v // BANDA_MS)].append(w)
-
     def neta(w: Ventana) -> float:
         return sin_rodar(w) - (por_pct or 0.0) * statistics.fmean(w.cuestas)
 
-    freno = {
-        x: tuple(
-            Celda(
-                statistics.fmean(w.v for w in ws),
-                statistics.median(neta(w) for w in ws),
-                sum(w.segundos for w in ws),
-            )
-            for _, ws in sorted(bandas.items())
-            if sum(w.segundos for w in ws) >= BANDA_MIN_S
+    def por_bandas(
+        vs: Iterable[Ventana], posicion: Callable[[Ventana], float], signo: int
+    ) -> dict[float, tuple[Celda, ...]]:
+        celdas: defaultdict[float, defaultdict[int, list[Ventana]]] = defaultdict(
+            lambda: defaultdict(list)
         )
-        for x, bandas in sorted(celdas.items())
-    }
+        for w in vs:
+            if por_pct is not None or not any(w.cuestas):
+                celdas[posicion(w)][int(w.v // BANDA_MS)].append(w)
+        tabla = {
+            x: tuple(
+                Celda(
+                    statistics.fmean(w.v for w in ws),
+                    signo * statistics.median(neta(w) for w in ws),
+                    sum(w.segundos for w in ws),
+                )
+                for _, ws in sorted(bandas.items())
+                if sum(w.segundos for w in ws) >= BANDA_MIN_S
+            )
+            for x, bandas in sorted(celdas.items())
+        }
+        return {x: cs for x, cs in tabla.items() if cs}
+
+    freno = por_bandas((w for w in todas if w.freno > QUIETO), lambda w: w.freno, 1)
     # Lo que frena cada bar, despacio: ahí no hay freno eléctrico que lo tape (J52).
     lentas = sorted(
         (w for w in todas if w.freno > QUIETO and (w.cilindro or 0) > 0.3), key=lambda w: w.v
@@ -370,12 +390,13 @@ def medir(viajes: Sequence[tuple[Sequence[Punto], float]]) -> Medicion:
         rodar_s=sum(w.segundos for w in llano),
         cuesta_por_pct=por_pct,
         cuesta_s=sum(s for _, _, s in en_cuesta),
-        freno={x: celdas for x, celdas in freno.items() if celdas},
+        freno=freno,
         centro_a_punta_m=tuple(punta),
         interno={x: statistics.median(ys) for x, ys in sorted(interno.items()) if len(ys) >= 20},
         sube_bar_s=_rampa(sube),
         baja_bar_s=_rampa(baja),
         ms2_por_bar=bar,
+        traccion=por_bandas(tirando, lambda w: w.traccion, -1),
     )
 
 
@@ -447,6 +468,16 @@ def texto(m: Medicion, tren: PaqueteTren) -> str:
     faltan = [palanca(x) for x in sorted(muescas) if 0 < x <= maximo and x not in m.freno]
     if faltan:
         lineas += ["", f"**Sin medir:** {' · '.join(faltan)}."]
+    traccion = tren.tren["mandos"].get("traccion")
+    if m.traccion and traccion is not None:
+        lineas += ["", "| Tracción | Velocidad | Acelera | Segundos |", "|---|---|---|---|"]
+        for x, celdas in m.traccion.items():
+            donde = _n(traccion["suelto"] + x * traccion.get("sentido", 1), 2)
+            lineas += [
+                f"| {donde} | {_n(c.v_ms, 1)} m/s ({c.v_ms / 0.44704:.0f} mph) "
+                f"| {_n(c.a_ms2, 3)} m/s² | {c.segundos:.0f} |"
+                for c in celdas
+            ]
     return "\n".join(lineas)
 
 

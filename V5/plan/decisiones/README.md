@@ -15,3 +15,4 @@ Una decisión = un archivo numerado, con la [plantilla](0000-plantilla.md). Una 
 | [0008](0008-freno-segun-el-horario.md) | Cuánto freno usa V5, según cómo se va de horario | Aceptada |
 | [0009](0009-freno-interno-por-muesca.md) | El núcleo admite que el freno interno marque más que la palanca | Aceptada |
 | [0010](0010-traccion.md) | Cómo llevaría V5 la tracción | Propuesta |
+| [0011](0011-medir-un-tren-conduciendo-solo.md) | Un programa aparte acelera y frena solo para medir un tren nuevo | Aceptada |

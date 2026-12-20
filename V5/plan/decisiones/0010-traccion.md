@@ -13,7 +13,7 @@ recupera poco ([0008](0008-freno-segun-el-horario.md)).
 - **FACT:** V4 tenía pensados `planThrottle` y `evaluateCruise`, pero no se llegaron a hacer. No hay código que adaptar.
 - **FACT:** en la 323 y la 377/2 la tracción va en la misma palanca que el freno; en la Class 143, en otra.
 - **FACT:** la [0007](0007-seguridad-y-cesion.md) dice que V5 nunca da tracción y que de la estación se sale porque la da el jugador (A2).
-- **UNKNOWN:** cuánto acelera cada muesca según la velocidad. Está en las sesiones grabadas, sin sacar.
+- **FACT:** cuánto acelera cada muesca según la velocidad lo da ya `herramientas.medir` (2026-12-20). Falta sacarlo de las sesiones.
 - **UNKNOWN:** si el jugador quiere dejar de acelerar él: es lo que le queda por hacer conduciendo.
 
 ## Opciones consideradas

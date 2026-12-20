@@ -1,6 +1,6 @@
 -- NexusV5 — plugin de producción de Nexus V5. Train Simulator Classic, Lua 5.0.2.
 --
--- Contrato 5.0 (V5/docs/contrato-plugin.md): lee el tren, lo escribe 10 veces por segundo y aplica las
+-- Contrato 5.1 (V5/docs/contrato-plugin.md): lee el tren, lo escribe 10 veces por segundo y aplica las
 -- órdenes de Python. No decide nada y no sabe de trenes: qué mandos leer y cuáles puede mover, y hasta
 -- dónde, se lo dice la configuración.
 --
@@ -8,8 +8,8 @@
 -- Los números del juego son de 32 bits: los enteros solo son exactos por debajo de 2^24 (J24).
 -- Todo con pcall: un fallo no para el juego. Funciones globales con prefijo N5_.
 
-N5_BUILD = "20261212a"
-N5_CONTRATO = "5.0"
+N5_BUILD = "20261220a"
+N5_CONTRATO = "5.1"
 N5_MAYOR = "5"
 
 N5_F_SALUDO = "plugins/NexusV5_saludo.txt"
@@ -28,7 +28,8 @@ N5_SIN_LLAVE_S = 1
 
 -- Lo que vale sin configuración: solo los datos comunes, y ninguna orden.
 function N5_configVacia()
-	return { gen = 0, cada = 5, carteles = 0, senales = 0, leer = {}, escribir = {}, servicio = nil, paradas = {} }
+	return { gen = 0, cada = 5, carteles = 0, senales = 0, leer = {}, escribir = {}, servicio = nil, paradas = {},
+		vigila = 0, reposo = {} }
 end
 
 function N5_estadoNuevo()
@@ -36,6 +37,7 @@ function N5_estadoNuevo()
 		llamadas = 0, seq = 0, sesion = nil, rv = "", ms = 0, sinLlaveT = nil,
 		config = N5_configVacia(), configT = nil, configTexto = nil, rechazo = "", rechazoGen = 0,
 		ordenTexto = nil, ordenSeq = -1, ordenT = -1, ordenAntes = "", ordenRech = -1, ordenMotivo = "",
+		vigilaEstado = 0,
 		errorN = 0,
 	}
 end
@@ -147,6 +149,25 @@ function N5_rango(v)
 	return { mando = mando, minimo = minimo, maximo = maximo }
 end
 
+-- El vigilante (5.1): cada «reposo:<valor>/<mando>» tiene que poder moverse con `escribir`.
+function N5_validarVigila(c, segundos)
+	if segundos == nil then return table.getn(c.reposo) == 0 end
+	c.vigila = N5_entero(segundos, 3, 30)
+	if c.vigila == nil or table.getn(c.reposo) == 0 then return false end
+	for i = 1, table.getn(c.reposo) do
+		local _, _, v, mando = string.find(c.reposo[i], "^([^/]*)/(.+)$")
+		local valor = tonumber(v)
+		local vale = false
+		for j = 1, table.getn(c.escribir) do
+			local r = c.escribir[j]
+			if r.mando == mando and valor and valor >= r.minimo and valor <= r.maximo then vale = true end
+		end
+		if not vale then return false end
+		c.reposo[i] = { mando = mando, valor = valor }
+	end
+	return true
+end
+
 -- La configuración entera, o nil y el motivo. No cambia nada.
 function N5_validarConfig(pares)
 	local uno = {}
@@ -156,6 +177,7 @@ function N5_validarConfig(pares)
 		if k == "leer" then table.insert(c.leer, v)
 		elseif k == "escribir" then table.insert(c.escribir, v)
 		elseif k == "parada" then table.insert(c.paradas, v)
+		elseif k == "reposo" then table.insert(c.reposo, v)
 		else uno[k] = v end
 	end
 	local _, _, mayor = string.find(uno.contrato or "", "^(%d+)%.")
@@ -183,6 +205,7 @@ function N5_validarConfig(pares)
 		c.escribir[i] = r
 	end
 	c.servicio = uno.servicio
+	if not N5_validarVigila(c, uno.vigila) then return nil, "rango" end
 	return c, ""
 end
 
@@ -268,11 +291,22 @@ function N5_leerOrden(simt)
 		end
 		if N5_moverMandos(lista) then
 			gN5.ordenSeq, gN5.ordenT, gN5.ordenAntes = seq, simt, antes
+			gN5.vigilaEstado = 1
 			return
 		end
 		motivo = "fallo"
 	end
 	gN5.ordenRech, gN5.ordenMotivo = seq, motivo
+end
+
+-- El vigilante (5.1): si la configuración lo pide y pasan `vigila` segundos sin otra orden, pone los
+-- mandos en reposo, una sola vez. Es para quien da tracción: si Python se cae, nadie la quitaría.
+-- Estado: 0 sin órdenes todavía, 1 vigilando, 2 ha tenido que actuar.
+function N5_vigilar(simt, ya)
+	if gN5.config.vigila == 0 or gN5.vigilaEstado ~= 1 then return end
+	if not ya and simt >= gN5.ordenT and simt - gN5.ordenT <= gN5.config.vigila then return end
+	gN5.vigilaEstado = 2
+	N5_moverMandos(gN5.config.reposo)
 end
 
 -- ---------------------------------------------------------------- ciclo
@@ -339,6 +373,11 @@ function N5_enParadas()
 	return s
 end
 
+function N5_vigilaTexto()
+	if gN5.config.vigila == 0 then return "" end
+	return "|vigila:" .. string.format("%d", gN5.vigilaEstado)
+end
+
 function N5_conConfig()
 	local c = gN5.config
 	local s = N5_carteles() .. N5_senales() .. "|en_paradas:" .. N5_enParadas()
@@ -347,7 +386,8 @@ function N5_conConfig()
 	end
 	return s .. "|orden_seq:" .. string.format("%d", gN5.ordenSeq) ..
 		"|orden_t:" .. string.format("%.3f", gN5.ordenT) .. "|orden_antes:" .. gN5.ordenAntes ..
-		"|orden_rech:" .. string.format("%d", gN5.ordenRech) .. "|orden_motivo:" .. gN5.ordenMotivo
+		"|orden_rech:" .. string.format("%d", gN5.ordenRech) .. "|orden_motivo:" .. gN5.ordenMotivo ..
+		N5_vigilaTexto()
 end
 
 -- El juego ejecuta una copia del plugin por vehículo (J23): solo trabaja la que tiene la llave. Si
@@ -361,6 +401,7 @@ function N5_llave(simt)
 	end
 	-- Solo cuenta el tiempo visto sin llave: un tirón del juego no es un cambio de cabina.
 	if gN5.sesion and gN5.sinLlaveT and (simt < gN5.sinLlaveT or simt - gN5.sinLlaveT > N5_SIN_LLAVE_S) then
+		N5_vigilar(simt, true)
 		gN5 = N5_estadoNuevo()
 	end
 	gN5.sinLlaveT = nil
@@ -379,11 +420,16 @@ end
 function N5_ciclo()
 	local t0 = N5_reloj()
 	local simt = tonumber(Call("GetSimulationTime", 0))
-	if simt == nil or not N5_llave(simt) then return end
+	if simt == nil then return end
+	if not N5_llave(simt) then
+		N5_vigilar(simt)
+		return
+	end
 	if gN5.sesion == nil then N5_empezarSesion() end
 	gN5.seq = gN5.seq + 1
 	N5_leerConfig(simt)
 	N5_leerOrden(simt)
+	N5_vigilar(simt)
 	local d = "contrato:" .. N5_CONTRATO .. "|build:" .. N5_BUILD .. "|sesion:" .. gN5.sesion ..
 		"|gen:" .. string.format("%d", gN5.config.gen) .. "|seq:" .. string.format("%d", gN5.seq) ..
 		"|rv:" .. gN5.rv .. N5_comunes()

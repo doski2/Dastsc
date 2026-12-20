@@ -6,7 +6,7 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Todo desde `V5/` (`cd V5`). Actualizado en la sesión 53 (2026-12-20).
+Todo desde `V5/` (`cd V5`). Actualizado en la sesión 54 (2026-12-20).
 
 **Cómo está todo:**
 - **V5 está puesto en el juego** desde el final de la sesión 34 y lleva el freno de la 323 y de la 377/2. El usuario lo arranca con
@@ -38,9 +38,11 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 53 (2026-12-20).
 4. La ventana del panel le gusta al usuario (sesión 44); sale maximizada en la segunda pantalla.
 5. **Segundo tren, la Class 377/2: funciona** (sesión 49), 4 de 4 paradas en el juego a menos de 1 m de su punto. Por ver: un rojo, B2 y
    servicio máximo a más de 60 mph, y el 2M23 entero hasta Milton Keynes.
-6. **Medir la Class 143** (freno separado): ficha hecha; V5 la graba sin tocar el freno. Escenario «[143] 5. Busy Day on the Coast»
-   (26 km, Riviera Line) y la tabla de [tren-nuevo](../docs/tren-nuevo.md) § 3. El 1, el 3 y el 4 llevan el nombre «Class 143 DMSL», que V5
-   quizá no reconozca.
+6. **Estrenar `Medir_Tren.bat`** ([0011](decisiones/0011-medir-un-tren-conduciendo-solo.md)), que conduce solo para medir. Antes, poner el plugin nuevo:
+   `herramientas\lab_instalar.ps1 -Modo v5`, con el juego cerrado o en el menú. **Primero con la 323:** tienen que salir 0,375 · 0,750 ·
+   1,126 m/s². Pasos en [tren-nuevo](../docs/tren-nuevo.md) § 3.
+7. **Medir la Class 143** (freno separado) con el mismo programa. Escenario «[143] 5. Busy Day on the Coast» (26 km, Riviera Line). El 1, el
+   3 y el 4 llevan el nombre «Class 143 DMSL», que V5 quizá no reconozca.
 
 **Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
 
@@ -67,6 +69,19 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
 3. Si vale como sesión de salida una que pasa de 1,0 m/s² yendo muy tarde (0008). Con un no, van 5 de 10 y no 8.
 
 ---
+
+## 2026-12-20 (54) — Un programa que conduce solo para medir un tren nuevo (sin juego)
+
+- **Idea del usuario,** [0011](decisiones/0011-medir-un-tren-conduciendo-solo.md): él carga el escenario y `Medir_Tren.bat` acelera, rueda y frena con cada posición. Es
+  lo único de V5 que da tracción; la 0007 sigue igual para conducir.
+- **Para otros trenes:** palancas y posiciones salen de la ficha, y las pruebas, de la familia del freno. Hace solo lo que falta por medir.
+  Con `suppression` o `por_tiempo` se niega: hace falta otro plan de pruebas.
+- **Plugin, contrato 5.1** (`build` `20261220a`, sin poner en el juego): un vigilante opcional quita la tracción y frena si Python calla 4 s.
+- **En el simulador** (`--simular`): 323, 377/2 y 143 (con números inventados) enteras, en 12–14 minutos de juego y 7–9 km; el freno sale a menos
+  de 0,05 m/s² del simulado. 216 líneas al azar con rojos, límites, cuestas de hasta el 2,5 % y trenes que frenan la mitad: ningún rojo
+  pasado, nunca la emergencia, y siempre acaba parado. Sobre el límite, menos de 1,2 m/s.
+- **`medir`** da también lo que acelera cada posición de tracción (lo pedía la 0010).
+- **Comprobado:** 455 tests (uno, con el plugin Lua de verdad), ruff, pyright y 11 contratos. **Sin ver en el juego.**
 
 ## 2026-12-20 (53) — Contar las sesiones de salida, medir trenes con una herramienta y la ficha de la Class 143 (sin juego)
 

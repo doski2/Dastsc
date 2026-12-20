@@ -1,4 +1,4 @@
-"""Contrato 5.0 con el plugin `NexusV5.lua` (docs/contrato-plugin.md): textos ↔ tipos.
+"""Contrato 5.1 con el plugin `NexusV5.lua` (docs/contrato-plugin.md): textos ↔ tipos.
 
 Solo traduce: ni abre ficheros ni decide. Los ficheros los lleva `nexus5.adaptadores.juego.enlace`.
 """
@@ -12,14 +12,17 @@ from dataclasses import dataclass
 from nexus5.adaptadores.juego.pares import ENTERO_EXACTO_LUA, leer_pares
 from nexus5.nucleo.lectura import CARTELES_PEDIDOS, CartelLeido, Eco, Lectura, SenalLeida
 
-CONTRATO = "5.0"
+CONTRATO = "5.1"
 SIN_LIMITE = 1e9
 """Por encima, el juego dice «no hay» (3,4·10³⁸, J25)."""
 COMUNES = (
     *("v", "acel", "nx", "ny", "nz", "grad", "masa", "long"),
     *("hora", "esc_t", "lim_via", "lim_senal", "ms"),
+    "vigila",
 )
 MAX_LEER, MAX_ESCRIBIR, MAX_PARADAS = 60, 6, 30
+VIGILA_MIN_S, VIGILA_MAX_S = 3, 30
+"""Menos de 3 s no: el plugin tarda hasta 2 en leer que ya no hace falta."""
 
 
 class TextoInvalido(ValueError):
@@ -197,6 +200,11 @@ class Config:
     30 FPS y 20 a 60. Con 5 eran solo 6,5 (2026-12-12)."""
     carteles: int = CARTELES_PEDIDOS
     senales: int = 4
+    vigila_s: int = 0
+    """Si pasa este tiempo sin una orden, el plugin pone `reposo` él solo (5.1). 0 = no vigila.
+    Es para quien da tracción. Uno viejo no lo entiende y no manda `vigila` en el ciclo."""
+    reposo: tuple[tuple[str, float], ...] = ()
+    """(mando, valor), en el orden en que se mueven."""
 
     def __post_init__(self) -> None:
         _limpio("sesión", self.sesion, "|\r\n")
@@ -214,6 +222,15 @@ class Config:
                 raise ValueError(f"{r.mando}: para confirmar las órdenes hay que leerlo también")
             if not r.minimo <= r.maximo:
                 raise ValueError(f"{r.mando}: rango al revés ({r.minimo} a {r.maximo})")
+        if self.vigila_s:
+            _entre("segundos de vigilancia", self.vigila_s, VIGILA_MIN_S, VIGILA_MAX_S)
+        if bool(self.vigila_s) != bool(self.reposo):
+            raise ValueError("vigilar necesita saber en qué dejar los mandos, y al revés")
+        rangos = {r.mando: r for r in self.escribir}
+        for mando, valor in self.reposo:
+            r = rangos.get(mando)
+            if r is None or not r.minimo <= valor <= r.maximo:
+                raise ValueError(f"{mando}: el reposo {valor:g} no está en lo que se puede mover")
         if self.paradas:
             _limpio("servicio", self.servicio, "|\r\n")
         for parada in self.paradas:
@@ -231,6 +248,9 @@ def texto_config(config: Config) -> str:
         *(f"leer:{m}" for m in config.leer),
         *(f"escribir:{_valor(r.minimo)}/{_valor(r.maximo)}/{r.mando}" for r in config.escribir),
     ]
+    if config.vigila_s:
+        lineas.append(f"vigila:{config.vigila_s}")
+        lineas += [f"reposo:{_valor(valor)}/{mando}" for mando, valor in config.reposo]
     if config.paradas:
         lineas += [f"servicio:{config.servicio}", *(f"parada:{p}" for p in config.paradas)]
     return "\n".join([*lineas, "fin:1"]) + "\n"

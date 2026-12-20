@@ -29,7 +29,7 @@ TSC ─► RailDriver64.dll ─────────────────�
 
 ## 2. Versiones
 
-- La versión es `MAYOR.MENOR`. Se empieza en **5.0**.
+- La versión es `MAYOR.MENOR`. Se empezó en **5.0**; ahora, **5.1** (2026-12-20): el vigilante (§ 5.1).
 - **MENOR** sube al añadir algo opcional. Quien lee ignora las claves que no conoce.
 - **MAYOR** sube al cambiar o quitar algo. Con una MAYOR distinta, Python no conduce y lo dice con las dos
   versiones, y el plugin rechaza la configuración.
@@ -118,6 +118,21 @@ fin:1
   nombre no se manda, y Python lo avisa.
 - Se piden 8 carteles y no 5 porque en algunas rutas cada límite sale dos veces (R-06).
 
+### 5.1 El vigilante (opcional)
+
+```text
+vigila:4
+reposo:0/VirtualThrottle
+reposo:0.75/VirtualBrake
+```
+
+- Si pasan `vigila` segundos de juego (3 a 30) desde la última orden aplicada, el plugin pone cada mando de `reposo` en su valor, en ese
+  orden y **una sola vez**. También si el vehículo pierde la llave. Hasta la primera orden no vigila.
+- Es para quien da tracción: solo lo pide `herramientas.medir_tren` ([0011](../plan/decisiones/0011-medir-un-tren-conduciendo-solo.md)), que repite su
+  orden cada segundo para decir que sigue vivo. La conducción normal no lo pide, y C4 sigue igual.
+- `reposo` tiene que caber en `escribir`; si no, o si falta una de las dos claves, se rechaza todo por `rango`.
+- El ciclo lleva `vigila`: 0 sin órdenes todavía, 1 vigilando, 2 ha actuado. Si no sale, el plugin es anterior y no vigila.
+
 ## 6. `ciclo`: el estado
 
 Una línea, unos 3 000 caracteres como mucho (FACT: 2 949 de mediana en el laboratorio, que lee más mandos).
@@ -149,6 +164,7 @@ Una línea, unos 3 000 caracteres como mucho (FACT: 2 949 de mediana en el labor
 | `en_paradas` | Números de las paradas de la configuración en cuya zona está el tren (`3`, `3/7` o vacío) |
 | `c_<mando>` | Valor de cada mando de `leer`, leído **después** de aplicar la orden |
 | `orden_*` | Cómo va la última orden (§ 7.3) |
+| `vigila` | Cómo está el vigilante; solo si se ha pedido (§ 5.1) |
 
 - Un dato que el juego no da sale como `nil`, y uno que falla, como `x`. Nunca como 0.
 - «Sin límite» es un número enorme (3,4·10³⁸, J25). Python lo convierte en «no hay» al leerlo.
@@ -216,7 +232,7 @@ Python: ordena solo si el tren llega al nivel «manda» (estructura.md § 3.4)
 | Caso | Qué hace el plugin | Qué hace Python |
 | --- | --- | --- |
 | Pausa, menú, o vista en la que el juego no llama al plugin | Nada: no escribe y `simt` se para | Tras 1 s sin ciclos no manda ni decide. Al volver sigue si la sesión es la misma |
-| Python se cierra o se cuelga | Nada: la palanca **se queda donde está** y la última orden caduca | Al arrancar no manda nada hasta reconocer todo |
+| Python se cierra o se cuelga | Con vigilante, pone el reposo (§ 5.1). Sin él, nada: la palanca **se queda donde está** y la última orden caduca | Al arrancar no manda nada hasta reconocer todo |
 | Orden o configuración de otro día | La rechaza por la sesión | — |
 | Escenario nuevo, o cambio de cabina | Sesión nueva | Empieza desde el § 8 |
 | `simt` vuelve atrás o `seq` se repite en la misma sesión | — | Lo trata como sesión nueva y lo registra |

@@ -1,1 +1,1 @@
-contrato:5.0|build:ejemplo|sesion:1797099520-15067-323219_64019;Dest=6|rv:323219_64019;Dest=6|config:1|rechazo:|rechazo_gen:0|fin:1
+contrato:5.1|build:ejemplo|sesion:1797099520-15067-323219_64019;Dest=6|rv:323219_64019;Dest=6|config:1|rechazo:|rechazo_gen:0|fin:1

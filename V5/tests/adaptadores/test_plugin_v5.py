@@ -25,6 +25,7 @@ from nexus5.agente.bucle import Agente, Entorno
 from nexus5.agente.preparar import Viaje, en_el_momento
 from nexus5.config.tren import cargar_tren
 from nexus5.herramientas.humo import Fallo, Humo, tren_de_prueba
+from nexus5.herramientas.medir_tren import Medidor, conductor_de
 from nexus5.nucleo.lectura import Lectura
 
 lupa = pytest.importorskip("lupa")
@@ -309,7 +310,7 @@ def test_con_configuracion_lee_lo_pedido(partida: Partida) -> None:
 @pytest.mark.parametrize(
     ("cambia", "por", "motivo"),
     [
-        ("contrato:5.0", "contrato:6.0", "version"),
+        ("contrato:5.1", "contrato:6.0", "version"),
         ("sesion:1797099520", "sesion:1", "sesion"),
         ("fin:1\n", "", "incompleta"),
         ("cada:5\n", "", "incompleta"),
@@ -588,3 +589,119 @@ def test_el_agente_mirando_no_puede_mover_la_palanca(partida: Partida, tmp_path:
     assert c.eco.motivo == "mando"
     assert partida.juego.escritos == []
     agente.cerrar()
+
+
+# ---------------------------------------------------------------- el vigilante (5.1)
+
+
+def _vigilada(partida: Partida) -> Partida:
+    partida.ciclos()
+    partida.enlace.configurar(
+        partida.config(
+            leer=("VirtualThrottle", "VirtualBrake"),
+            escribir=(Rango("VirtualBrake", 0.0, 0.75), Rango("VirtualThrottle", 0.0, 1.0)),
+            vigila_s=4,
+            reposo=(("VirtualThrottle", 0.0), ("VirtualBrake", 0.75)),
+        )
+    )
+    partida.juego.simt += 2
+    partida.ciclos()
+    assert partida.saluda().config == 1
+    partida.juego.escritos.clear()
+    return partida
+
+
+def test_el_vigilante_frena_si_dejan_de_llegar_ordenes(partida: Partida) -> None:
+    _vigilada(partida).ciclos(100)
+    assert partida.juego.escritos == [], "sin ninguna orden todavía, no toca nada"
+    tira = {"VirtualBrake": 0.0, "VirtualThrottle": 0.5}
+    assert partida.ordena(1, mandos=tira).datos["vigila"] == 1
+    partida.ciclos(38)
+    partida.ordena(2, mandos=tira)  # la misma orden, para decir que sigue vivo
+    partida.ciclos(38)
+    assert partida.juego.mandos["VirtualThrottle"] == 0.5
+    partida.juego.escritos.clear()
+    partida.ciclos(40)
+    assert partida.juego.escritos == [("VirtualThrottle", 0.0), ("VirtualBrake", 0.75)], "una vez"
+    assert partida.lee().datos["vigila"] == 2
+
+
+def test_el_vigilante_no_toca_nada_sin_permiso(partida: Partida) -> None:
+    _vigilada(partida).ordena(1, mandos={"VirtualThrottle": 0.5})
+    partida.enlace.configurar(partida.config(gen=2, escribir=()))
+    partida.juego.simt += 2
+    partida.ciclos()
+    partida.juego.escritos.clear()
+    partida.ciclos(100)
+    assert partida.juego.escritos == []
+    assert partida.lee().datos["vigila"] is None
+
+
+@pytest.mark.parametrize("espera", [0.1, 2.0])
+def test_al_dejar_la_cabina_tambien_vigila(partida: Partida, espera: float) -> None:
+    _vigilada(partida).ordena(1, mandos={"VirtualThrottle": 0.5})
+    partida.juego.llave = 0
+    for _ in range(3 if espera > 1 else 45):
+        partida.juego.simt += espera
+        for _ in range(5):
+            partida.lua.globals().getdata()
+    partida.juego.llave = 1
+    partida.ciclos()
+    assert partida.juego.mandos["VirtualThrottle"] == 0.0
+
+
+@pytest.mark.parametrize(
+    "lineas",
+    [
+        "vigila:4",
+        "reposo:0/ThrottleAndBrake",
+        "vigila:1\nreposo:0/ThrottleAndBrake",
+        "vigila:4\nreposo:0.5/ThrottleAndBrake",
+        "vigila:4\nreposo:0/TrainBrakeControl",
+        "vigila:4\nreposo:nada",
+    ],
+)
+def test_un_vigilante_mal_pedido_se_rechaza(partida: Partida, lineas: str) -> None:
+    partida.ciclos()
+    partida.pon(CONFIG, texto_config(partida.config()).replace("fin:1", f"{lineas}\nfin:1"))
+    partida.juego.simt += 2
+    partida.ciclos()
+    assert partida.saluda().rechazo == "rango"
+
+
+def test_medir_un_tren_con_el_plugin_de_verdad(partida: Partida) -> None:
+    """Las órdenes de `medir_tren` llegan a la palanca, el tren anda y acaba frenado."""
+    tren = cargar_tren("class323")
+    conductor = conductor_de(tren, (), 9.0, 1e6)
+    conductor.pruebas, conductor.decir = conductor.pruebas[:1], lambda _: None
+    juego = partida.juego
+    juego.mandos |= {"UserVirtualReverser": 0.66, "ThrottleAndBrake": -0.75}
+    juego.respuestas |= {"GetSpeed": 0.0, "GetGradient": 0.0}
+    juego.carteles, juego.senales = [], []
+    visto: list[float] = []
+
+    class Vivo(Enlace):
+        """Cada vez que Python mira, han pasado 0,1 s de juego."""
+
+        def ciclo(self) -> Lectura | None:
+            juego.simt += 0.1
+            v, palanca = juego.respuestas["GetSpeed"], juego.mandos["ThrottleAndBrake"]
+            a = 0.6 * palanca if palanca > 0 else 1.5 * palanca
+            juego.respuestas["GetSpeed"] = max(0.0, v + a * 0.1)
+            visto.append(juego.respuestas["GetSpeed"])
+            partida.ciclos()
+            return super().ciclo()
+
+    medidor = Medidor(
+        Vivo(partida.carpeta),
+        tren,
+        conductor,
+        decir=lambda _: None,
+        reloj=lambda: juego.simt,
+        dormir=lambda _: None,
+    )
+    medidor.preparar()
+    assert medidor.correr() == "no quedan pruebas"
+    assert conductor.hechas == 1 and max(visto) > 8.5 and visto[-1] == 0
+    assert {x for _, x in juego.escritos} >= {0.0, -0.75, 0.75}
+    assert min(x for _, x in juego.escritos) == -0.75

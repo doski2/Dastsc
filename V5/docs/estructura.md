@@ -38,7 +38,7 @@ V5/
   README.md, pyproject.toml, uv.lock                                              hoy
   docs/                     documentación definitiva                              hoy
     estructura.md             este documento
-    contrato-plugin.md        contrato 5.0 con el plugin                          F1
+    contrato-plugin.md        contrato 5.1 con el plugin                          F1
     arquitectura.md           capas, una vuelta del bucle, tipos                  F1
     mantenimiento.md          qué se revisa y cuándo                              hoy
   plan/                     preguntas, ADR, investigaciones y bitácora            hoy

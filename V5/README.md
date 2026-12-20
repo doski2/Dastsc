@@ -33,7 +33,7 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 
 | Pieza | Qué hace |
 |---|---|
-| [plugin/NexusV5.lua](plugin/NexusV5.lua) | Lee el tren y aplica las órdenes de Python ([contrato 5.0](docs/contrato-plugin.md)). Se instala con `lab_instalar.ps1 -Modo v5`. |
+| [plugin/NexusV5.lua](plugin/NexusV5.lua) | Lee el tren y aplica las órdenes de Python ([contrato 5.1](docs/contrato-plugin.md)). Se instala con `lab_instalar.ps1 -Modo v5`. |
 | `python -m nexus5.herramientas.humo <tren> [--mover] [--cabina]` | Prueba corta en el juego: ciclos, configuración, mover el freno con el tren parado y cambio de cabina. |
 
 ## Configuración (Fase 2)
@@ -72,6 +72,7 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 | `python -m nexus5.agente --mandar` | V5 **lleva el freno**; la tracción, las puertas y el AWS son tuyos. Para quitárselo, mueve tú el freno; `datos/PARAR` y Ctrl+C lo paran del todo. |
 | `python -m nexus5.herramientas.humo <tren> [--mover] [--entre] [--cabina]` | Prueba corta del plugin, con el tren parado: si llegan ciclos, si mueve el freno y dónde se queda entre dos muescas. |
 | `python -m nexus5.lab.en_vivo <tren> <captura o sesión>` | Lo mismo con una captura o una sesión ya grabada, sin el juego. |
+| `python -m nexus5.herramientas.medir_tren` (`Medir_Tren.bat`) | **Da tracción:** conduce solo un tren nuevo para medirlo. `--ver <id>`, qué le falta; `--simular <id>`, sin juego ([0011](plan/decisiones/0011-medir-un-tren-conduciendo-solo.md)). |
 | `python -m nexus5.herramientas.informe [<sesión>]` | Informe de una sesión: cómo paraste tú y cómo habría parado V5. Sin sesión, la última. Se guarda en su carpeta, en `informe.md`. |
 
 ## Laboratorio (Fase L)

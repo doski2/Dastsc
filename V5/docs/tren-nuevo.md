@@ -31,7 +31,17 @@ a la vez de una ruta nueva chocan al convertir sus ficheros. Mirar también que 
 
 ## 3. La sesión de medir (en el juego)
 
-Se arranca V5 como siempre y se conduce. No hace falta parar en andenes. Para que salga todo:
+**Sola, con `Medir_Tren.bat`** ([0011](../plan/decisiones/0011-medir-un-tren-conduciendo-solo.md)): acelera, rueda y frena con cada posición. Entre 12 y 14 minutos y unos 8–9 km en el simulador.
+
+1. Ensayarla sin juego: `uv run python -m nexus5.herramientas.medir_tren --simular class143`.
+2. El plugin de V5 al día (`herramientas\lab_instalar.ps1 -Modo v5`) y Nexus V5 cerrado.
+3. Un escenario con vía por delante. Tren parado, puertas cerradas, inversor adelante.
+4. Abrir `Medir_Tren.bat`, decir los km de vía que hay y volver al juego. **El AWS y el hombre muerto son tuyos.** No para en estaciones.
+5. Para quitárselo, mover la palanca. Si se corta, abrirlo otra vez: sigue por lo que falta. Los números quedan en `medidas.md`.
+
+Solo vale para la familia `curva`. Lo que puede faltar al acabar es la cuesta, si la vía no tenía ninguna.
+
+**A mano,** si no se puede usar: se arranca V5 como siempre y se conduce. No hace falta parar en andenes. Para que salga todo:
 
 | Qué | Cómo |
 | --- | --- |
@@ -48,7 +58,7 @@ Los primeros 4 s de cada posición no cuentan (el freno está entrando), así qu
 uv run python -m nexus5.herramientas.medir datos\sesiones\<sesión> [otra…]
 ```
 
-Da todo lo anterior y lista las muescas sin medir. Admite varias sesiones del mismo tren y la misma formación. **No escribe nada:**
+(`Medir_Tren.bat` ya lo hace al acabar.) Da todo lo anterior, lo que acelera cada posición de tracción, y lista las muescas sin medir. Admite varias sesiones del mismo tren y la misma formación. **No escribe nada:**
 con eso se rellenan `fisica.json` y `ajustes.json`, copiando la forma de los de la 377/2.
 
 - **`bandas_ms`:** si una muesca frena igual a cualquier velocidad, basta una (la 323). Si no, una en cada sitio donde cambia (la 377/2).
