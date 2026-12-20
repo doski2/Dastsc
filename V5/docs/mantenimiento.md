@@ -113,21 +113,7 @@ no posición, carteles ni señales.
 
 ## 4. Al añadir un tren o una ruta
 
-Tren:
-
-- [ ] El tren tiene el script parcheado por la app.
-- [ ] `nexus5.herramientas.tren <loco> --id <id>`.
-- [ ] Comprobar que el plugin escribe con él (§ 3b).
-- [ ] Lo que falte o esté mal, en `ajustes.json`, con su motivo y su fuente. Los otros tres no se tocan.
-- [ ] `uv run pytest tests/config`: carga todos los trenes y dice fichero, clave y motivo si algo no vale.
-- [ ] Medir en el juego lo que salga en `por_medir`. Basta con conducir con V5: sin `fisica.json` graba y no toca el freno.
-  - **Freno:** una frenada de la velocidad más alta a 0 con cada muesca, sin moverla, en llano o en una cuesta de menos de un 0,75 %.
-  - **Resistencia:** unos segundos en neutro, deprisa y despacio. **Cuesta:** alguna de más de un 1 %.
-  - **Centro a punta:** sale de los cambios de pendiente, sin parar en ningún andén (J54).
-  - **Freno interno:** si no marca lo mismo que la palanca, `interno_normal` ([arquitectura](arquitectura.md) § 6).
-- [ ] Antes de que V5 mande, los andenes y la línea de `simulador.bateria` con ese tren.
-- [ ] Primer viaje con V5 al freno, sin pasar de la velocidad medida.
-- [ ] Si el freno es «por tiempo», parar: necesita otra familia de mando (R-03).
+Tren: paso a paso, en [tren-nuevo](tren-nuevo.md).
 
 Ruta:
 

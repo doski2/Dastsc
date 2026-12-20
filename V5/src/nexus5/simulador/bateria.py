@@ -1,12 +1,15 @@
 """Las baterías del simulador y si cumplen la A.3 (arquitectura.md § 10).
 
-    python -m nexus5.simulador.bateria class323 [--completa] [--fallos]
+    python -m nexus5.simulador.bateria class323 [--completa] [--fallos] [--largo 80.5]
 
 - **Andenes**: velocidad de llegada, cuesta, cuánto frena de verdad el tren y ruido.
 - **Carteles, rojos y cuestas**: cadenas 90 → 75 → 25, rojos que no se abren y bajadas largas.
 - **Episodios de V4**: cada frenada real de V4 con sus velocidades y su pendiente. No se guarda el
   signo de la pendiente ni dónde estaba el objetivo, así que se prueban los dos signos y se compara
-  la suavidad, que es lo que tiene la línea base (R-05).
+  la suavidad, que es lo que tiene la línea base (R-05). Solo si el tren los tiene: los nuevos no
+  pasaron por V4.
+
+El largo es el de la primera formación medida del tren, o el de `--largo`.
 
 La idea es la de TSW6 V3 (`simulador/bateria.py`).
 """
@@ -21,6 +24,7 @@ from dataclasses import dataclass
 
 from nexus5.config.carga import Cargado, cargar
 from nexus5.config.esquemas import RAIZ, leer_json
+from nexus5.config.tren import PaqueteTren
 from nexus5.montaje import montar
 from nexus5.nucleo.tipos import Modo
 from nexus5.simulador.bucle import Resultado, simular
@@ -118,6 +122,8 @@ def linea(completa: bool = False) -> Iterator[Escenario]:
 def episodios(id_tren: str) -> Iterator[tuple[float, Escenario]]:
     """(deceleración media de V4, el mismo caso para V5)."""
     f = RAIZ / "trenes" / id_tren / "tests" / "episodios_v4.json"
+    if not f.exists():
+        return
     for e in leer_json(f, "episodios")["episodios"]:
         v0, v1 = float(e["v0_ms"]), float(e["v1_ms"])
         cuestas = {0.0, float(e["pendiente_abs_pct"]), -float(e["pendiente_abs_pct"])}
@@ -235,12 +241,24 @@ class Resumen:
 def correr(cargado: Cargado, escenarios: Iterable[Escenario]) -> Resumen:
     fisica = Fisica.de_config(cargado.config)
     margen = cargado.config.numero("frenado.margen_parada_m")
+    cambios: dict[str, object] = {"coche_m": fisica.coche_m}
+    if (largo := cargado.config.valor("sesion").get("longitud_m")) is not None:
+        cambios["longitud_m"] = largo
+    escenarios = [e.con(**cambios) for e in escenarios]
     return Resumen(
         tuple(
             simular(e, montar(cargado, SituadorSim(e)), fisica, margen, semilla=i)
             for i, e in enumerate(escenarios)
         )
     )
+
+
+def largo_de(tren: PaqueteTren) -> float | None:
+    """La mitad del margen de su primera formación; `None` si no tiene ninguna."""
+    for f in tren.formaciones.values():
+        menor, mayor = f["longitud_m"]
+        return (menor + mayor) / 2
+    return None
 
 
 def suavidad(valores: Sequence[float]) -> str:
@@ -254,8 +272,13 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("tren")
     p.add_argument("--completa", action="store_true", help="todas las combinaciones")
     p.add_argument("--fallos", action="store_true", help="qué falla y dónde")
+    p.add_argument("--largo", type=float, help="metros del tren; si no, los de su formación")
     args = p.parse_args(argv)
-    cargado = cargar(args.tren, sesion={"longitud_m": 144.2})
+    largo = args.largo or largo_de(cargar(args.tren).tren)
+    if largo is None:
+        p.error(f"«{args.tren}» no tiene formaciones medidas: di su largo con --largo")
+    cargado = cargar(args.tren, sesion={"longitud_m": largo})
+    print(f"{cargado.tren.id}, {largo:g} m")
     casos = list(episodios(args.tren))
     for nombre, escenarios in (
         ("Andenes", andenes(args.completa)),
@@ -263,6 +286,9 @@ def main(argv: list[str] | None = None) -> None:
         ("Episodios de V4", (e for _, e in casos)),
     ):
         r = correr(cargado, escenarios)
+        if not r.resultados:
+            print(f"\n## {nombre}\nno tiene")
+            continue
         print(f"\n## {nombre}\n{r.texto()}")
         if args.fallos:
             print("\n".join(f"- {x}" for x in (*r.fallos(), *r.refrenadas())))

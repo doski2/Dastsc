@@ -97,6 +97,18 @@ def test_la_377_tiene_todo_para_mandar() -> None:
     assert p.tren["seguridad"][0]["interno_normal"]["-0.5"] == 0.6
 
 
+def test_la_143_solo_mira_hasta_que_se_mida() -> None:
+    """Freno y tracción en palancas distintas: la primera así (Fase 5)."""
+    p = cargar_tren("class143")
+    assert p.falta_para_mandar(["curva"]) == [
+        "parada.centro_a_punta_m sin medir",
+        "sin fisica.json",
+    ]
+    assert p.tren["mandos"]["freno"]["combinada"] is False
+    assert {"VirtualBrake", "VirtualThrottle", "TrainBrakeControl"} <= set(p.mandos_que_leer())
+    assert reconocer(["RSC", "RivieraLine", "Class 143 DMS FGW"]) == "class143"
+
+
 def test_el_freno_interno_normal_tiene_que_cuadrar_con_la_palanca(raiz: Path) -> None:
     def poner(**normal: float) -> None:
         marcas = {k.replace("m", "-").replace("_", "."): v for k, v in normal.items()}

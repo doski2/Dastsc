@@ -464,9 +464,8 @@ def lecturas_de(carpeta: Path) -> list[Lectura]:
     return salida
 
 
-def informe_de(carpeta: Path) -> str:
-    """Lee la sesión y la ruta del juego. `ValueError` si no se puede."""
-    datos: dict[str, Any] = json.loads((carpeta / SESION).read_text("utf-8"))
+def preparar(carpeta: Path, datos: Mapping[str, Any]) -> tuple[list[Lectura], Piezas, Fisica]:
+    """Los ciclos de la sesión y con qué repetirlos. `ValueError` si no se puede."""
     if "tren" not in datos or "escenario" not in datos:
         raise ValueError(f"{carpeta.name}: en esta sesión no se supo qué tren o escenario era")
     lecturas = lecturas_de(carpeta)
@@ -477,7 +476,13 @@ def informe_de(carpeta: Path) -> str:
     viaje = por_carpeta(ruta / "Scenarios" / datos["escenario"])(Huella(math.nan, ""))
     cargado = cargar(datos["tren"], datos["ruta"], {"longitud_m": largo})
     piezas = montar(cargado, situador_via(cargado, viaje.red, viaje.etapas))
-    fisica = Fisica.de_config(cargado.config)
+    return lecturas, piezas, Fisica.de_config(cargado.config)
+
+
+def informe_de(carpeta: Path) -> str:
+    """Lee la sesión y la ruta del juego. `ValueError` si no se puede."""
+    datos: dict[str, Any] = json.loads((carpeta / SESION).read_text("utf-8"))
+    lecturas, piezas, fisica = preparar(carpeta, datos)
     analisis = analizar(lecturas, piezas, fisica)
     uso = None
     titulo = f"{datos['servicio']}, {datos['empezada'].replace('T', ' ')}"

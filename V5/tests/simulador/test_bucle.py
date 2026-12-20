@@ -8,6 +8,7 @@ from nexus5.config.carga import cargar
 from nexus5.montaje import montar
 from nexus5.nucleo.paso import Traza
 from nexus5.nucleo.tipos import Modo
+from nexus5.simulador import bateria
 from nexus5.simulador.bateria import (
     MPH,
     Resumen,
@@ -142,3 +143,25 @@ def test_montar_dice_lo_que_falta() -> None:
     piezas = montar(sin_fisica, SituadorSim(PARADA))
     assert piezas.perfil_envio.control == "ThrottleAndBrake"
     assert piezas.perfil_envio.traccion is None  # es la misma palanca
+
+
+def test_la_bateria_vale_para_un_tren_que_no_paso_por_v4(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def uno(_completa: bool) -> list[Escenario]:
+        return [PARADA]
+
+    monkeypatch.setattr(bateria, "andenes", uno)
+    monkeypatch.setattr(bateria, "linea", uno)
+    bateria.main(["class377_2"])
+    salida = capsys.readouterr().out
+    assert "class377_2, 80.5 m" in salida
+    assert "## Episodios de V4\nno tiene" in salida
+
+
+def test_la_bateria_usa_el_largo_del_tren() -> None:
+    cargado = cargar("class377_2", sesion={"longitud_m": 80.5})
+    # Un andén de 100 m: no cabe la 323 doble, y la 377/2 sí.
+    corto = PARADA.con(andenes=(Anden("A", 900.0, 100.0),))
+    r = correr(cargado, [corto])
+    assert r.fallos() == []
