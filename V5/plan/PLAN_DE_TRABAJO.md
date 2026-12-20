@@ -132,7 +132,7 @@ Por pasos, cada uno con su prueba en el juego (TSW6 Fase 5):
 ## Fase 5 — Segundo tren sin tocar el núcleo
 
 **Estado (2026-12-18):** adelantada por el usuario con la **Class 377/2** (freno combinado), que ya funciona: 4 de 4 paradas a ±2 m en su
-primera sesión. Necesitó un cambio pequeño en `nucleo/mundo.py`: está por decidir (SESIONES § «Decidir»). Siguen la Class 143, de
+primera sesión. Necesitó un cambio pequeño en `nucleo/mundo.py`, aceptado como excepción ([0009](decisiones/0009-freno-interno-por-muesca.md)). Siguen la Class 143, de
 freno separado, y el Acela.
 
 - **Entregables:** paquete del Acela o del ICE T (B.1) generado con las herramientas de la Fase L,
@@ -166,7 +166,7 @@ Cada una con su ADR antes de empezar. Ver [ideas/](ideas/README.md).
 
 1. Todo cambio pasa CI (lint, tipos, tests, episodios) y `luac -p` si toca el plugin.
 2. Toda regla de conducción tiene test y, si cambia comportamiento, ADR.
-3. Un tren nuevo no puede cambiar `nucleo/`.
+3. Un tren nuevo no puede cambiar `nucleo/`. Única excepción hasta ahora: la [0009](decisiones/0009-freno-interno-por-muesca.md).
 4. El contrato con el plugin tiene versión; Python rechaza versiones incompatibles con un mensaje claro.
 5. Los tests nunca escriben en datos reales (P11).
 6. Revisión trimestral: ideas, deuda, dependencias, cambios del juego.
