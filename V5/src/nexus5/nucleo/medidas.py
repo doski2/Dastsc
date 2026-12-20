@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from math import isfinite
 
-from nexus5.nucleo.lectura import CartelLeido, Lectura, SenalLeida
+from nexus5.nucleo.lectura import CARTELES_PEDIDOS, CartelLeido, Lectura, SenalLeida
 
 LIMITE_MIN_MS, LIMITE_MAX_MS = 1.0, 150.0
 """Fuera de aquí no es un límite: con una señal en rojo da velocidades imposibles (R-06)."""
@@ -38,6 +38,8 @@ class Medidas:
     senales: tuple[SenalLeida, ...]
     valores: Mapping[str, float | None] = field(default_factory=dict[str, float | None])
     """Todos los de `campos.json`, en SI."""
+    carteles_llenos: bool = False
+    """Han llegado todos los que se piden: detrás del último puede haber más."""
 
 
 def _limite(x: float | None) -> float | None:
@@ -65,4 +67,5 @@ def normalizar(lectura: Lectura, campos: Mapping[str, Campo]) -> Medidas:
         ),
         senales=lectura.senales,
         valores=valores,
+        carteles_llenos=len(lectura.carteles) >= CARTELES_PEDIDOS,
     )

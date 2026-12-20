@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from nexus5.adaptadores.juego.pares import ENTERO_EXACTO_LUA, leer_pares
-from nexus5.nucleo.lectura import CartelLeido, Eco, Lectura, SenalLeida
+from nexus5.nucleo.lectura import CARTELES_PEDIDOS, CartelLeido, Eco, Lectura, SenalLeida
 
 CONTRATO = "5.0"
 SIN_LIMITE = 1e9
@@ -195,7 +195,7 @@ class Config:
     cada: int = 3
     """Llamadas a `getdata()` por ciclo. Hay una por fotograma: con 3 salen 10 ciclos por segundo a
     30 FPS y 20 a 60. Con 5 eran solo 6,5 (2026-12-12)."""
-    carteles: int = 8
+    carteles: int = CARTELES_PEDIDOS
     senales: int = 4
 
     def __post_init__(self) -> None:

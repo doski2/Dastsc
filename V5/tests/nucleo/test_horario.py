@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -33,6 +34,7 @@ def mundo(
     distancia: float = 1000.0,
     a_las: float | None = SIETE + 100,
     carteles: tuple[CartelLeido, ...] = (),
+    llenos: bool = False,
 ) -> EstadoMundo:
     valores = {} if hora is None else {"hora_s": hora}
     parada = Parada("Aston", distancia, 150.0, Calidad.BUENA, hora_s=a_las)
@@ -48,7 +50,7 @@ def mundo(
         situacion=Situacion(parada),
         frena_el_tren=(),
         longitud_m=144.0,
-        medidas=Medidas(0.0, v, 0.0, limite, carteles, (), valores),
+        medidas=Medidas(0.0, v, 0.0, limite, carteles, (), valores, llenos),
     )
 
 
@@ -148,3 +150,42 @@ def test_mientras_frena_no_cambia_de_nivel() -> None:
     h = horario(mundo(a_las=SIETE - 60), Nivel.A_TIEMPO, frenando=True)
     assert h.nivel is Nivel.A_TIEMPO
     assert h.retraso_s == pytest.approx(132.2, abs=0.1)
+
+
+def test_pasado_el_sitio_de_frenar_suave_no_baja_de_nivel() -> None:
+    # Selly Oak (sesión 52): a 60 mph y 458 m hacen falta 0,79 m/s², más de lo que da B2, y esperar
+    # para frenar con B3 había bajado el retraso de 18 a 5 s.
+    cerca = mundo(v=26.9, limite=26.8, distancia=458, a_las=SIETE + 34)
+    assert horario(cerca).nivel is Nivel.A_TIEMPO
+    h = horario(cerca, Nivel.MUY_TARDE)
+    assert (h.nivel, h.a_inicio_ms2, h.fuerte) == (Nivel.MUY_TARDE, 0.85, True)
+    # Con sitio de sobra para frenar más suave, sí baja.
+    lejos = mundo(v=26.9, limite=26.8, distancia=1500, a_las=SIETE + 100)
+    assert horario(lejos, Nivel.MUY_TARDE).nivel is Nivel.A_TIEMPO
+
+
+def test_un_rojo_o_un_cartel_cerca_tampoco_dejan_bajar_de_nivel() -> None:
+    a_tiempo = mundo(v=20, distancia=5000, a_las=SIETE + 1000)
+    assert horario(a_tiempo, Nivel.MUY_TARDE).nivel is Nivel.A_TIEMPO
+    rojo = replace(a_tiempo, rojo_m=250.0)  # 0,8 m/s²
+    assert horario(rojo, Nivel.MUY_TARDE).nivel is Nivel.MUY_TARDE
+    cartel = mundo(
+        v=20, distancia=5000, a_las=SIETE + 1000, carteles=(CartelLeido(1, 10.0, 190.0),)
+    )  # 0,79 m/s²
+    assert horario(cartel, Nivel.MUY_TARDE).nivel is Nivel.MUY_TARDE
+
+
+def test_el_ultimo_cartel_que_se_ve_no_vale_para_los_kilometros_que_faltan() -> None:
+    # Antes de Bromsgrove (sesión 52): entra en la lista un cartel de 20 mph, con 10 km más detrás.
+    vistos = (CartelLeido(1, 31.3, 583.0), CartelLeido(1, 20.1, 4400.0))
+    con_el_de_20 = (*vistos, CartelLeido(1, 8.9, 4600.0))
+
+    def tarde(carteles: tuple[CartelLeido, ...], llenos: bool) -> float:
+        m = mundo(v=19.0, limite=20.1, distancia=15000, carteles=carteles, llenos=llenos)
+        r = retraso_s(m, 0.45)
+        assert r is not None
+        return r
+
+    assert tarde(con_el_de_20, True) == pytest.approx(tarde(vistos, True), abs=10)
+    # Si no hay más carteles, el último sí manda hasta la parada.
+    assert tarde(con_el_de_20, False) > tarde(con_el_de_20, True) + 500

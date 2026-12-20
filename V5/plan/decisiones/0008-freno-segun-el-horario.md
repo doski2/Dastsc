@@ -1,7 +1,7 @@
 # 0008 — Cuánto freno usa V5, según cómo se va de horario
 
 - **Estado:** Aceptada
-- **Fecha:** 2026-12-14; umbrales cambiados el 2026-12-17 (sesión 42)
+- **Fecha:** 2026-12-14; umbrales cambiados el 2026-12-17 (sesión 42); dos casos precisados el 2026-12-20 (sesión 52)
 - **Pregunta de origen:** sesión 40: «solo frena con 1 y con la muesca 2»; [ideas](../ideas/README.md), «Conducción por horario»
 - **Investigaciones relacionadas:** R-01 (escenario), R-07 (frenos de la 323)
 - **Enmienda:** la [0007](0007-seguridad-y-cesion.md), A5, solo cuando se va muy tarde
@@ -55,6 +55,9 @@ La opción 2. El usuario aceptó escribirla e implementarla el 2026-12-14.
   que con 30/120 (47 → 4 s y 98 → 56 s tarde), y para igual (−1,7 a +0,3 m).
 - **Para bajar de nivel** hay que recuperar 5 s más (histéresis; antes, 15).
 - **Mientras V5 frena, el nivel no cambia:** la frenada acaba como empezó.
+- **Tampoco baja si ya se pasó el sitio de frenar más suave** (sesión 52): esperar a B3 reduce el retraso calculado, y bajar entonces a
+  B2 dejó el tren 4,9 m pasado de su punto en Selly Oak.
+- **Más allá del último cartel que se ve** (el plugin da 8), se cuenta con el límite más alto a la vista (sesión 52).
 - **Se puede apagar** con `frenado.horario.activo = false`.
 - Muy tarde se pasa de 1,0 m/s² (A.3): B3 frena 1,03–1,13. Se acepta solo en ese nivel, porque lo pide el usuario; desde la sesión 42 será más frecuente.
 

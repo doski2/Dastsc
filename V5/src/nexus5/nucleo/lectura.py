@@ -9,6 +9,9 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+CARTELES_PEDIDOS = 8
+"""Los que se le piden al plugin. Con tantos en la lista, detrás puede haber más."""
+
 
 @dataclass(frozen=True, slots=True)
 class CartelLeido:

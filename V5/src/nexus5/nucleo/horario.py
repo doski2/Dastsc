@@ -13,6 +13,13 @@ Con el retraso se elige un nivel. Cada nivel solo cambia cuándo se empieza a fr
 la regla del árbitro es la misma. Mientras V5 frena, el nivel no cambia: la frenada acaba como
 empezó.
 
+Yendo tarde, esperar para frenar más fuerte baja el retraso calculado. Si eso bajara el nivel pasado
+el sitio de frenar más suave, ya no se llegaría al punto (Selly Oak, sesión 52): ahí no se baja.
+
+El plugin da un máximo de carteles. Si la lista viene llena y la parada está más allá del último,
+los metros que no se ven se cuentan al límite más alto a la vista (la llegada más temprana): con el
+del último, uno de 20 mph a 10 km de la parada daba 443 s tarde yendo con tiempo (sesión 52).
+
 Función pura: el nivel de antes va en `MemoriaHorario`.
 """
 
@@ -49,6 +56,13 @@ class PerfilHorario:
     """Se empieza a frenar cuando hace falta esto: a tiempo (`frenado.decel_inicio_ms2`)."""
     a_inicio_tarde_ms2: float
     a_inicio_muy_tarde_ms2: float
+
+    def a_inicio(self, nivel: Nivel) -> float:
+        return {
+            Nivel.A_TIEMPO: self.a_inicio_ms2,
+            Nivel.TARDE: self.a_inicio_tarde_ms2,
+            Nivel.MUY_TARDE: self.a_inicio_muy_tarde_ms2,
+        }[nivel]
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,7 +146,11 @@ def retraso_s(
     if not math.isfinite(p.distancia_fin_m) or p.distancia_fin_m <= 0:
         return None
     crucero = max(mundo.limite_ms or v, limite_punta_ms or 0.0)
-    llegada = hora + falta_s(v, p.distancia_fin_m, crucero, a_ms2, _carteles(mundo))
+    carteles = _carteles(mundo)
+    if carteles and mundo.medidas.carteles_llenos:
+        # Hay más carteles que no se ven: desde el último, el límite más alto a la vista.
+        carteles.append((carteles[-1][0], max(crucero, *(lim for _, lim in carteles))))
+    llegada = hora + falta_s(v, p.distancia_fin_m, crucero, a_ms2, carteles)
     # La diferencia más corta en el reloj: el servicio puede pasar por medianoche.
     return (llegada - p.hora_s + DIA_S / 2) % DIA_S - DIA_S / 2
 
@@ -148,6 +166,19 @@ def _nivel(retraso: float, antes: Nivel, perfil: PerfilHorario) -> Nivel:
     return Nivel.A_TIEMPO
 
 
+def _hace_falta_ms2(mundo: EstadoMundo) -> float:
+    """Lo que hay que frenar ya para la parada, el rojo o el cartel que más pide."""
+    v, p = mundo.v_ms or 0.0, mundo.situacion.parada
+    puntos = _carteles(mundo)
+    if p is not None and not p.de_paso:
+        puntos.append((p.distancia_fin_m, 0.0))
+    if mundo.rojo_m is not None:
+        puntos.append((mundo.rojo_m, 0.0))
+    return max(
+        ((v * v - lim * lim) / (2 * d) for d, lim in puntos if d > 0 and lim < v), default=0.0
+    )
+
+
 def mirar(
     mundo: EstadoMundo, perfil: PerfilHorario, memoria: MemoriaHorario, frenando: bool
 ) -> tuple[Horario, MemoriaHorario]:
@@ -155,12 +186,10 @@ def mirar(
     retraso = retraso_s(mundo, perfil.a_inicio_ms2, punta)
     nivel = memoria.nivel
     if retraso is not None and not frenando:
-        nivel = _nivel(retraso, nivel, perfil)
-    a = {
-        Nivel.A_TIEMPO: perfil.a_inicio_ms2,
-        Nivel.TARDE: perfil.a_inicio_tarde_ms2,
-        Nivel.MUY_TARDE: perfil.a_inicio_muy_tarde_ms2,
-    }[nivel]
+        nuevo = _nivel(retraso, nivel, perfil)
+        baja = perfil.a_inicio(nuevo) < perfil.a_inicio(nivel)
+        if not (baja and _hace_falta_ms2(mundo) >= perfil.a_inicio(nuevo)):
+            nivel = nuevo
     guardado = retraso if retraso is not None else memoria.retraso_s
-    horario = Horario(nivel, guardado, a, nivel is Nivel.MUY_TARDE)
+    horario = Horario(nivel, guardado, perfil.a_inicio(nivel), nivel is Nivel.MUY_TARDE)
     return horario, MemoriaHorario(nivel, guardado, cerca, punta)

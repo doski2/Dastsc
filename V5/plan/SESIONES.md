@@ -6,13 +6,13 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Todo desde `V5/` (`cd V5`). Actualizado en la sesión 50 (2026-12-18).
+Todo desde `V5/` (`cd V5`). Actualizado en la sesión 52 (2026-12-20).
 
 **Cómo está todo:**
 - **V5 está puesto en el juego** desde el final de la sesión 34 y lleva el freno de la 323 y de la 377/2. El usuario lo arranca con
   `Iniciar_Nexus_V5.bat` (abre también el panel, en su ventana), conduce y después se pasa el informe:
   `uv run python -m nexus5.herramientas.informe`.
-- **Copiado a `Z:`:** capturas de lab hasta `20261212T191943.jsonl`; sesiones de V5 hasta `20261218T222410_class377_2` (sesión 50).
+- **Copiado a `Z:`:** capturas de lab hasta `20261212T191943.jsonl`; sesiones de V5 hasta `20261220T104839_class323` (sesión 52).
 - El usuario deja aquí las sesiones con guion: lo que falta se mide mientras juega, si no bloquea el plan (decisión suya, 2026-12-13).
 
 **Fase 4** ([PLAN_DE_TRABAJO](PLAN_DE_TRABAJO.md)):
@@ -30,9 +30,10 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 50 (2026-12-18).
 | Freno según el horario ([0008](decisiones/0008-freno-segun-el-horario.md)) | B2 desde 0 s tarde y B3 desde 10 (sesión 42); B3 ya se vio en el juego |
 
 **Lo siguiente:**
-1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261218T222410_class377_2`) y pasarles el informe.
-2. El freno según el horario: ver que el retraso de la sesión 41 ya no salta al arrancar, y que `DueTime` es la llegada (HUD).
-3. El paso 7, las 10 sesiones de salida. **En el juego van 46 de 46 paradas de V5 a ±2 m de su punto** (A.3 pide el 95 %): el
+1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261220T104839_class323`) y pasarles el informe.
+2. El freno según el horario: ver en el juego los dos arreglos de la sesión 52 (yendo 10 s tarde o más, que pare en su punto con B3; y el
+   retraso sin saltos en tramos largos sin parada), y que `DueTime` es la llegada (HUD).
+3. El paso 7, las 10 sesiones de salida. **En el juego van 62 de 63 paradas de V5 a ±2 m de su punto** (A.3 pide el 95 %): el
    76 % de la sesión 43 era un error al contar (sesión 44). El informe ya da el error de cada parada y cuántas cumplen.
 4. La ventana del panel le gusta al usuario (sesión 44); sale maximizada en la segunda pantalla.
 5. **Segundo tren, la Class 377/2: funciona** (sesión 49), 4 de 4 paradas en el juego a menos de 1 m de su punto. Por ver: un rojo, B2 y
@@ -57,12 +58,30 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
 4. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
 5. R-02: modo de escritura `rename` y captura con `--sin-raildriver`.
 
-**Decidir (usuario):**
-1. Si el arreglo de J37 se lleva al Lua de V4.
-2. **La 377/2 cambió `nucleo/mundo.py`** (la regla del freno interno, sesión 47), y el plan pide cero cambios ahí por un tren nuevo, o un
-   ADR. Opciones: aceptarlo con un ADR corto (recomendado: es un dato opcional y la 323 no cambia) o sacarlo del núcleo.
+**Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
 
 ---
+
+## 2026-12-20 (52) — El 5O03 / 2U03 entero: 16 de 17, y dos arreglos en el freno según el horario
+
+- **Sesiones del usuario** `20261220T102711_class323` (hasta Bromsgrove) y `20261220T104839_class323` (hasta Four Oaks): 61 km y 18
+  paradas. A ±2 m, 16 de 17; New Street 08A no cuenta (no cabe). Nunca más de 1 mph de más, y ninguna suelta en los últimos 150 m.
+- **Selly Oak: paró a 0,1 m del final, con el punto a 5.** Iba muy tarde y V5 esperaba para frenar con B3. Esperar baja el retraso
+  calculado (de 18 a 5 s): el nivel pasó a «tarde» a 458 m, cuando hacían falta 0,82 m/s² y B2 da 0,75. V5 acabó en `apurar`, que
+  mira el final del andén y no el punto. El mismo cambio al empezar a frenar se vio en otras cuatro, donde B2 aún llegaba.
+- **Arreglo 1 (`nucleo/horario.py`):** no se baja de nivel si la parada, un rojo o un cartel ya piden lo del nivel de abajo. En el
+  simulador, desde antes de frenar: Selly Oak, a 4,7 m (antes, 0,1); Bournville, Erdington, Chester Road y Sutton, a 0,3 m de su punto
+  como mucho. Erdington y Chester Road frenan más: 1,02 y 0,99 m/s² (antes, 0,77 y 0,86).
+- **El retraso saltaba de −396 a +443 s** a 15 km de Bromsgrove, y V5 frenó con −0,65 para un cartel yendo adelantado. El plugin da 8
+  carteles: al entrar uno de 20 mph, los 10 km de detrás se contaban a 20 mph.
+- **Arreglo 2:** con la lista llena (`Medidas.carteles_llenos`), lo que hay tras el último cartel se cuenta al límite más alto a la
+  vista. Repetida la sesión: siempre «a tiempo», y el salto mayor es de 63 s.
+- **Comprobado:** 408 tests, ruff, pyright y 11 contratos. **Sin ver en el juego.** Las dos sesiones, copiadas a `Z:`.
+
+## 2026-12-20 (51) — El cambio del núcleo por la 377/2, aceptado (ADR 0009)
+
+- **Decidido por el usuario:** `interno_normal` se queda en `nucleo/mundo.py`, como excepción y solo para este cambio
+  ([0009](decisiones/0009-freno-interno-por-muesca.md)). Si otro tren pide tocar el núcleo, su propio ADR. Solo documentos, sin código.
 
 ## 2026-12-18 (50) — Mantenimiento: copia a `Z:`, documentos al día y archivo de sesiones (sin juego)
 
