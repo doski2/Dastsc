@@ -6,7 +6,7 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Todo desde `V5/` (`cd V5`). Actualizado en la sesión 54 (2026-12-20).
+Todo desde `V5/` (`cd V5`). Actualizado en la sesión 55 (2026-12-20).
 
 **Cómo está todo:**
 - **V5 está puesto en el juego** desde el final de la sesión 34 y lleva el freno de la 323 y de la 377/2. El usuario lo arranca con
@@ -38,8 +38,8 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 54 (2026-12-20).
 4. La ventana del panel le gusta al usuario (sesión 44); sale maximizada en la segunda pantalla.
 5. **Segundo tren, la Class 377/2: funciona** (sesión 49), 4 de 4 paradas en el juego a menos de 1 m de su punto. Por ver: un rojo, B2 y
    servicio máximo a más de 60 mph, y el 2M23 entero hasta Milton Keynes.
-6. **Class 143:** 6 de 7 pruebas hechas. Falta la última (0,25 deprisa) con `Medir_Tren.bat`: hace falta un sitio con 5 km o más, y mejor con cuestas.
-   Después, `fisica.json` y el centro a la punta, con el visto bueno del usuario.
+6. **Class 143: funciona** (sesión 55), 3 de 4 paradas a ±2 m en el primer viaje, todas cortas (1,0–2,1 m). Falta un viaje saliendo en la
+   cabina DMSL, para saber si frena distinto según la cabina (J57) antes de tocar `fisica.json`, y comprobar a ojo los 7,5 m de centro a punta.
 
 **Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
 
@@ -66,6 +66,15 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
 3. Si vale como sesión de salida una que pasa de 1,0 m/s² yendo muy tarde (0008). Con un no, van 5 de 10 y no 8.
 
 ---
+
+## 2026-12-20 (55) — Primer viaje de V5 con la Class 143
+
+- **2T19 a Paignton** (`20261220T164912_class143`): 19,6 km, de Exeter St. Davids a Dawlish. Cuatro paradas a 1,4 · 1,0 · 2,1 · 1,7 m antes de su
+  punto; 0,6 mph como mucho sobre el límite; hasta 0,78 m/s²; sin soltar y volver a frenar en los últimos 150 m. El freno entró siempre (5.2).
+- **Se queda corta porque frena más de lo medido:** 0,39 · 0,71 m/s² y no 0,33 · 0,64, con 0,19 bar más en el cilindro (J57). `fisica.json` no se
+  toca: si se suben los números y la DMSL frena menos, ahí se pasaría.
+- **Informe arreglado:** con la tracción en otra palanca, contaba la frenada desde la parada anterior («12255 m, a 0 mph»).
+- **Comprobado:** 470 tests, ruff y 11 contratos. Pyright da 8 errores de tipos de antes, en `plan_pruebas.py` y `test_medir_tren.py`.
 
 ## 2026-12-20 (54) — Un programa que conduce solo para medir un tren nuevo (sin juego)
 
@@ -106,6 +115,13 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
   -0,0001 y la cuesta con solo 6 s. `fisica.json` no está puesto: falta el visto bueno del usuario.
 - **«Señal en rojo a 2224 m» era falso como motivo:** se acababan los 10 km dados (quedaban 402 m y hacían falta 487). Echaba la culpa a cualquier
   rojo a la vista y esperaba sin fin. Ahora solo al que estorba; si son los km, lo dice y acaba.
+- **La que faltaba** (`20261220T143652_class143_medir`): 0,25 da 0,329 m/s² de 2 a 16 m/s, también igual a toda velocidad. Centro a punta, otra vez 7,5 m.
+  El rodar (c0 -0,0002, c2 0,000040) y la cuesta (6 s) siguen flojos. El programa aún la pide: frenó desde 18 m/s (40 mph), y «deprisa» es más. No hace falta.
+- **Ensayo de la 143, sin ponerla:** carteles, rojos y cuestas, cumple; andenes, **no**: 32 de 35 a ±2 m (hacen falta 34), las otras 2,4–2,5 m *antes*
+  del punto; suelta y vuelve a frenar al final en 10. Es la palanca: solo tres escalones, y su script no deja nada en medio. La 323 sin
+  `paso_fino` falla igual (30 de 35), y con el freno o el rodar de otro tren la 143 sigue sin cumplir.
+- **Puesta, con el visto bueno del usuario:** `fisica.json`, `formaciones.json` y el centro a la punta, en `trenes/class143/`. Sin viaje todavía.
+- **El agente no manda** si el tren pide `avisa` y el plugin no lo confirma (era la D10).
 
 ## 2026-12-20 (53) — Contar las sesiones de salida, medir trenes con una herramienta y la ficha de la Class 143 (sin juego)
 

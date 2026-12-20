@@ -1,0 +1,9 @@
+{
+  "esquema": "nexus5-formaciones/1",
+  "formaciones": {
+    "una_unidad": {
+      "_doc": "2 coches, 30,8 m: con ella se midió fisica.json",
+      "longitud_m": [29, 33]
+    }
+  }
+}

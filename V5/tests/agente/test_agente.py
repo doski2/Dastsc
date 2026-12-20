@@ -21,6 +21,7 @@ from nexus5.agente.parar import Parar
 from nexus5.agente.preparar import Viaje, en_el_momento, en_otro_hilo
 from nexus5.agente.unico import YaHayOtro, unico
 from nexus5.config.carga import cargar
+from nexus5.config.tren import PaqueteTren
 from nexus5.nucleo.lectura import CartelLeido, Eco, Lectura
 from nexus5.panel.estado import EstadoPanel
 from nexus5.simulador.tren import Fisica, Tren, avanzar
@@ -591,6 +592,17 @@ def test_no_puede_haber_dos_v5(tmp_path: Path) -> None:
         pass
     with unico(candado):  # al acabar, queda libre
         pass
+
+
+def test_con_un_plugin_que_no_avisa_no_manda(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """En la Class 143, sin el aviso (contrato 5.2) la palanca se mueve y no frena."""
+    monkeypatch.setattr(PaqueteTren, "avisar", ("ThrottleAndBrake",))
+    p = mandando(tmp_path)
+    p.vueltas(20)
+    assert "el plugin es viejo" in p.texto and "V5 no manda" in p.texto
+    assert p.plugin.configs[-1].escribir == () and p.plugin.ordenes == []
 
 
 def test_si_otro_programa_configura_el_plugin_v5_lo_recupera(tmp_path: Path) -> None:

@@ -92,8 +92,8 @@ def test_mide_solo_el_freno_y_la_traccion(id_tren: str, tmp_path: Path) -> None:
 
 
 def test_la_segunda_vez_solo_hace_lo_que_falta(tmp_path: Path) -> None:
-    tren = cargar_tren("class143")
-    _, medidor = montar(pruebas=4)
+    tren = replace(cargar_tren("class143"), fisica=None)  # un tren sin medir
+    _, medidor = montar(tren, pruebas=4)
     medir_con(medidor, tmp_path, ())
     viajes = medido_en(sesiones_de(tren, tmp_path), tren, None)
     faltan = conductor_de(tren, viajes, math.inf, math.inf).pruebas

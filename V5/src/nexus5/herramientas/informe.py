@@ -256,8 +256,11 @@ def _escribir_posiciones(posiciones: Sequence[Medida]) -> list[str]:
     ]
 
 
-def _tu_frenada(r: Viajado, hasta: int, principio: int, fisica: Fisica) -> int | None:
-    """Dónde empieza el freno con el que se paró: después de la última tracción."""
+def _tu_frenada(
+    r: Viajado, hasta: int, principio: int, fisica: Fisica, aparte: tuple[str, float] | None
+) -> int | None:
+    """Dónde empieza el freno con el que se paró: después de la última tracción. `aparte`: la
+    palanca de tracción y dónde no tira, si no es la del freno."""
     desde: int | None = None
     for i in range(hasta, principio, -1):
         palanca = r.puntos[i].palanca
@@ -266,6 +269,10 @@ def _tu_frenada(r: Viajado, hasta: int, principio: int, fisica: Fisica) -> int |
         pide = (palanca - fisica.suelto) * fisica.sentido
         if pide < -TOLERANCIA:
             break
+        if aparte is not None:
+            tira = r.lecturas[i].mandos.get(aparte[0])
+            if tira is not None and abs(tira - aparte[1]) > TOLERANCIA:
+                break
         if pide > TOLERANCIA:
             desde = i
     return desde
@@ -280,7 +287,7 @@ def analizar(lecturas: Iterable[Lectura], piezas: Piezas, fisica: Fisica) -> Ana
         tuya = v5 = None
         error: float | None = None
         motivo = ""
-        desde = _tu_frenada(r, parada.i, principio, fisica)
+        desde = _tu_frenada(r, parada.i, principio, fisica, piezas.perfil_envio.traccion)
         if desde is not None:
             tuya = Frenada(tuple(r.puntos[desde : parada.i + 1]))
             repetida = con_tu_palanca(r, via, fisica, desde, parada.i)

@@ -1,0 +1,23 @@
+{
+  "esquema": "nexus5-fisica/1",
+  "_doc": "Medido con Medir_Tren.bat: 2 coches, 30,8 m, sesiones 20261220T141922 y 20261220T143652. SUPUESTO: con otra formación, igual.",
+  "familia": "curva",
+  "respuesta": {
+    "_doc": "el cilindro sube a 1,93 bar/s y baja a 1,03 bar/s; 0,291 m/s² por bar",
+    "apretar_ms3": 0.562,
+    "soltar_ms3": 0.301
+  },
+  "resistencia": {
+    "_doc": "c0 salió -0,0002: se pone 0. La pendiente, 0,0944 con solo 6 s de cuesta: se pone la teoría, como en la 377/2. El umbral es el de la 323 (J42), SUPUESTO aquí. coche_m: 30,8 m entre 2",
+    "c0_ms2": 0.0,
+    "c2_s2_m": 0.00004,
+    "pendiente_ms2_por_pct": 0.098,
+    "umbral_pendiente_pct": 0.75,
+    "coche_m": 15.4
+  },
+  "curva": {
+    "_doc": "igual a toda velocidad: con una banda basta. Medido 0,25 hasta 16 m/s, 0,5 hasta 25 y 0,75 hasta 21; más deprisa, SUPUESTO igual",
+    "bandas_ms": [0],
+    "muescas": { "0.25": [0.329], "0.5": [0.641], "0.75": [1.05] }
+  }
+}

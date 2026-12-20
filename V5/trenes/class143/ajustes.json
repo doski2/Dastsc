@@ -33,6 +33,12 @@
       ],
       "motivo": "lo que pone el script con cada posición de la palanca. En el juego, visto el 0,75: marca 0,70 y 3,61 bar en el cilindro",
       "fuente": "class143EngineScriptDMS y partida del 2026-12-20"
+    },
+    {
+      "clave": "tren.parada.centro_a_punta_m",
+      "valor": 7.5,
+      "motivo": "del centro del primer vehículo a la punta: 7,5 m en dos sesiones; medio coche son 7,7. Sin comprobar en un andén",
+      "fuente": "sesiones 20261220T141922 y 20261220T143652"
     }
   ]
 }

@@ -466,6 +466,9 @@ class Agente:
             return
         if lectura.gen == c.gen:
             s.resuelta = c.gen
+            if c.avisa and lectura.datos.get("avisa") is None:
+                self._contar(s, "fallo", "el plugin es viejo: este freno no entraría. Reinstálalo")
+                self._sin_permiso()
             return
         if 0 <= lectura.simt - s.mirado < MIRAR_SALUDO_S:
             return

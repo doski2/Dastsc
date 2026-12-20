@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -58,11 +59,15 @@ def viaje(
     return salida
 
 
-def analisis(lecturas: list[Lectura], largo: float = 170.0) -> Analisis:
+def analisis(
+    lecturas: list[Lectura], largo: float = 170.0, aparte: tuple[str, float] | None = None
+) -> Analisis:
     red = Red({"A": Tramo([Segmento("cCurveStraight", 4000, (0.0, 0.0), U)])}, [])
     anden = Anden("Uno", [TrozoDeAnden("A", FIN - largo, FIN)], "Marker - platform")
     etapas = [Etapa(Parada("Uno", "Uno", 0, 0, False, "cPickUpPassengers"), anden)]
-    return analizar(lecturas, montar(CARGADO, situador_via(CARGADO, red, etapas)), FISICA)
+    piezas = montar(CARGADO, situador_via(CARGADO, red, etapas))
+    envio = replace(piezas.perfil_envio, traccion=aparte)
+    return analizar(lecturas, replace(piezas, perfil_envio=envio), FISICA)
 
 
 def test_tu_parada_y_la_de_v5() -> None:
@@ -85,6 +90,19 @@ def test_tu_parada_y_la_de_v5() -> None:
     assert "Nunca se pasó del límite" in texto
     assert "| Uno | Tú |" in texto
     assert "| Uno | En el juego |" in escribir(a, "Prueba", Uso(3, (), 0, (), 0))
+
+
+def test_con_la_traccion_en_otra_palanca_la_frenada_empieza_despues_de_tirar() -> None:
+    """En la Class 143 contaba desde el freno de la parada anterior, 12 km antes (sesión 55)."""
+    lecturas: list[Lectura] = []
+    for k, z in enumerate(viaje(frena_en=1830)):
+        freno = min(z.mandos["ThrottleAndBrake"] or 0.0, 0.0)
+        tira = float(freno == 0 and k >= 20)
+        mandos = {**z.mandos, "ThrottleAndBrake": -0.25 if k < 20 else freno, "Tira": tira}
+        lecturas.append(replace(z, mandos=mandos))
+    (x,) = analisis(lecturas, aparte=("Tira", 0.0)).llegadas
+    assert x.tuya is not None
+    assert x.parada.fin_m - x.tuya.puntos[0].x_m == pytest.approx(FIN - 1830, abs=3)
 
 
 def test_el_punto_de_un_anden_justo() -> None:
