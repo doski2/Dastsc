@@ -3,10 +3,12 @@
 Dos proyectos distintos con la misma idea: **el programa frena y tú conduces**. Este documento enseña cómo lo hace cada
 uno, en qué punto va y qué puede aprender del otro. Es un documento vivo: cómo se actualiza está en [§ 7](#7-cómo-se-actualiza).
 
-**Última revisión:** 2026-12-18 · TSW6 V3 en `33d5bd9` (2026-12-09; sin cambios desde entonces) · V5 en la Fase 4, sesión 50
+**Última revisión:** 2026-12-20 · TSW6 V3 en la sesión 27, rama `v3/plan-mod-y-m3a` · V5 como en la revisión del 2026-12-18
+(Fase 4, sesión 50)
 
 > **Ojo al comparar:** los dos frenan en el juego. TSW6 desde el 2026-12-06; V5 desde el 2026-12-13, con 46 paradas
-> llevando el freno con la 323 y la 377/2. Lo de TSW6 no se ha movido desde el 2026-12-09.
+> llevando el freno con la 323 y la 377/2. Lo nuevo de TSW6 (2026-12-20) está casi todo
+> probado solo en el simulador; se dice en cada sitio.
 
 ---
 
@@ -20,7 +22,7 @@ uno, en qué punto va y qué puede aprender del otro. Es un documento vivo: cóm
 | Arquitectura | Aprobada y programada | Aprobada (2026-12-12) |
 | Simulador | Sí | Sí |
 | Frena en el juego | **Sí**, desde el 2026-12-06 | **Sí**, desde el 2026-12-13 |
-| Ahora mismo | Sesiones reales, panel y segundo cartel (parado desde el 2026-12-09) | Sesiones reales con informe, panel y freno según el horario; ajustando las paradas |
+| Ahora mismo | Sesiones reales; varios carteles, semáforo en rojo y panel nuevo, por probar en el juego | Sesiones reales con informe, panel y freno según el horario; ajustando las paradas |
 
 ## 2. La idea que comparten
 
@@ -64,9 +66,9 @@ cambia ese umbral según el horario ([0008](../plan/decisiones/0008-freno-segun-
 
 | Situación | TSW6 V3 | Nexus V5 |
 | --- | --- | --- |
-| **Carteles** | Ve el siguiente. Llega 1 mph por debajo y 10 m antes | Ve varios: 90 → 75 → 25 sale solo. En el juego, nunca más de 1 mph por encima |
+| **Carteles** | Ve varios, con la lista del HUD; llega 1 mph por debajo y 10 m antes de cada uno. En el simulador, 60 → 45 → 20: 0 de 81 se pasan. Falta probarlo en el juego con dos que bajen | Ve varios: 90 → 75 → 25 sale solo. En el juego, nunca más de 1 mph por encima |
 | **Límite vigente** | Frena a +0,5 mph y vuelve al límite | Igual |
-| **Señal en rojo** | No frena | Para 20 m antes ([0007](../plan/decisiones/0007-seguridad-y-cesion.md)); con un andén detrás de la señal, a 5 m (sesión 42) |
+| **Señal en rojo** | Para 20 m antes; con un andén a menos de 100 m detrás, a 5 m. En el simulador, 0 de 90 se pasan. **Apagado en el juego:** falta saber si el juego mide desde la cabeza o desde el centro del coche | Para 20 m antes ([0007](../plan/decisiones/0007-seguridad-y-cesion.md)); con un andén detrás de la señal, a 5 m (sesión 42) |
 | **Distancia a la parada** | La da el juego | La calcula por la vía ([0004](../plan/decisiones/0004-distancia-a-la-parada.md)) |
 | **Salir de la estación** | Retiene hasta acabar el embarque y suelta; arrancas tú | Deja el freno puesto; lo sueltas tú |
 | **Frena el propio tren** | No manda nada; después quita su freno si no lo has tocado | No manda nada y no lo suelta por ti: en la 323 hay que llevar la palanca a 0 (J50, A4). Pita |
@@ -81,7 +83,7 @@ La meta de los dos es casi la misma: parar a ±2 m, no pasar un cartel por más 
 
 | | TSW6 V3 | Nexus V5 |
 | --- | --- | --- |
-| **Paradas en el juego** | 10 de 10, entre 0,2 y 0,8 m antes (2026-12-06; una, casi toda frenada por el jugador y el ACSES) | **46 de 46 a ±2 m de su punto (la meta es el 95 %)**, del 2026-12-13 al 18; la peor, a 1,5 m. En el 2P11 (sesión 41), 18 de 18 a 0,5 m como mucho |
+| **Paradas en el juego** | 10 de 10, entre 0,2 y 0,8 m antes (2026-12-06; una, casi toda frenada por el jugador y el ACSES); 3 de 3 el 2026-12-20, entre 0,2 y 0,6 m antes | **46 de 46 a ±2 m de su punto (la meta es el 95 %)**, del 2026-12-13 al 18; la peor, a 1,5 m. En el 2P11 (sesión 41), 18 de 18 a 0,5 m como mucho |
 | **Paradas en el simulador** | 198 de 198 a ±2 m, siempre antes del punto | 454 de 460 a ±2 m en la batería (las 6 que no, con el freno un 20 % más flojo de lo medido). El 2P11 por la vía real, de 1,7 m antes a 0,3 m después |
 | **Límites en el juego** | — | Nunca más de 1 mph por encima, en los cinco viajes |
 | **Deceleración máxima** | 0,62 m/s² (simulador) | En el juego, 0,78 m/s²; con B3, yendo muy tarde, 1,01 (aceptado en 0008; meta: 1,0) |
@@ -95,7 +97,8 @@ punta a 5 m del final del andén (en Wylde Green, 2,4).
 **Dónde falla TSW6 hoy,** según sus notas:
 - En los 2 últimos metros la palanca baila (0,56 → 0,64 y vuelve).
 - Con nieve y el freno al máximo, las ruedas se bloquean. El velocímetro cae a 0 y V3 soltó el freno con el tren a 40 mph.
-- Solo conoce el cartel siguiente. Con 60 → 45 → 20 no sabe del 20 hasta pasar el 45.
+- El juego a veces da un cartel falso, a una distancia que no cambia: V3 frenó 5 s por uno (2026-12-20). Arreglado; falta verlo en el juego.
+- Solo cuenta la pendiente al final de la parada, y no mira el horario.
 
 **Dónde falla V5 hoy:**
 - El tren simulado acumula error en las frenadas largas: hasta 70 m con la 323, y 7–18 m con la 377/2.
@@ -124,8 +127,8 @@ punta a 5 m del final del andén (en Wylde Green, 2,4).
 | Nº | Idea | Estado en TSW6 |
 | --- | --- | --- |
 | N1 | **Que el freno diga de qué es capaz en cada momento,** en vez de una respuesta fija. Hará falta con trenes de freno de aire | 💡 |
-| N2 | Un objetivo por cada cartel visible. V3 tiene el mismo plan, pero el juego aún no le da el segundo (su R-16) | 💡 |
-| N3 | Parar ante un rojo, pidiendo que se vea varios ciclos seguidos | 💡 V3 lo aplazó (su 0012) |
+| N2 | Un objetivo por cada cartel visible. El juego da la lista con un gancho en el HUD (su R-16) | 🧪 En el simulador y leyendo bien la lista en el juego (su 0013) |
+| N3 | Parar ante un rojo, pidiendo que se vea varios ciclos seguidos | 🧪 En el simulador, con 3 ciclos seguidos; apagado en el juego (su 0014) |
 | N4 | Contar la pendiente desde el principio de la frenada, no solo al final | 💡 |
 | N6 | **Mirar si el juego aplica las pendientes suaves.** TSC ignora las de menos del 0,75 % en cada coche (J42). Al contarlo, el simulador pasó de fallar hasta 24 m a 1,4 m. En TSW6 se vería como un error que va al revés que la pendiente | 💡 |
 | N5 | Guardar lo generado separado de lo corregido a mano, para rehacer un tren sin perder nada. En V5 ya está hecho (`ajustes.json`) | 💡 |
@@ -173,8 +176,10 @@ una palanca casi continua, no cambia nada.
 | 2026-12-14 | V5 | El 2P11 entero en el juego | 18 de 18 a ±2 m; 0 sueltas en los últimos 150 m |
 | 2026-12-17 | V5 | Llegar a la hora: B2 desde 0 s tarde y B3 desde 10 | Five Ways simulado: 47 → 4 s tarde; en el juego, 6 de 6 a ±2 m |
 | 2026-12-18 | V5 | Segundo tren, la Class 377/2, en el juego | 4 de 4 a ±2 m (la peor, a 0,6 m) |
+| 2026-12-20 | TSW6 | Ve todos los carteles por delante (su 0013), en el simulador | 60 → 45 → 20: se pasan 12 → 0 de 81 |
+| 2026-12-20 | TSW6 | Para ante un rojo (su 0014), en el simulador | No frenaba → 0 de 90 se pasan |
 
 **De dónde sale cada cosa.** TSW6 V3: `nucleo/arbitro.py`, `mando/curva/mando.py`, `politicas/`, `trenes/m3a_mnr/fisica.json`,
-sus ADR 0010–0012 y su bitácora. V5: [arquitectura.md](arquitectura.md), [R-07](../plan/investigaciones/R-07-modelo-de-frenado.md),
+sus ADR 0010–0014 y su bitácora. V5: [arquitectura.md](arquitectura.md), [R-07](../plan/investigaciones/R-07-modelo-de-frenado.md),
 [R-08](../plan/investigaciones/R-08-sistemas-de-seguridad.md), [SESIONES](../plan/SESIONES.md) y los `informe.md` de
 `datos/sesiones/` (copia en `Z:`).
