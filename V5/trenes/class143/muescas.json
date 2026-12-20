@@ -1,0 +1,94 @@
+{
+  "esquema": "nexus5-muescas/1",
+  "_doc": "Generado con nexus5.herramientas.tren. No editar: se corrige en ajustes.json.",
+  "mandos": {
+    "VirtualThrottle": {
+      "minimo": 0.0,
+      "maximo": 1.0,
+      "defecto": 0.0,
+      "continuo": false,
+      "muescas": [
+        {
+          "valor": 0.0,
+          "nombre": ""
+        },
+        {
+          "valor": 0.1429,
+          "nombre": ""
+        },
+        {
+          "valor": 0.2857,
+          "nombre": ""
+        },
+        {
+          "valor": 0.4286,
+          "nombre": ""
+        },
+        {
+          "valor": 0.5714,
+          "nombre": ""
+        },
+        {
+          "valor": 0.7143,
+          "nombre": ""
+        },
+        {
+          "valor": 0.8571,
+          "nombre": ""
+        },
+        {
+          "valor": 1.0,
+          "nombre": ""
+        }
+      ]
+    },
+    "VirtualBrake": {
+      "minimo": 0.0,
+      "maximo": 1.0,
+      "defecto": 0.75,
+      "continuo": false,
+      "muescas": [
+        {
+          "valor": 0.0,
+          "nombre": "Release"
+        },
+        {
+          "valor": 0.25,
+          "nombre": "Step 1"
+        },
+        {
+          "valor": 0.5,
+          "nombre": "Step 2"
+        },
+        {
+          "valor": 0.75,
+          "nombre": "Full Service"
+        },
+        {
+          "valor": 1.0,
+          "nombre": "Emergency"
+        }
+      ]
+    },
+    "Reverser": {
+      "minimo": -1.0,
+      "maximo": 1.0,
+      "defecto": 0.0,
+      "continuo": false,
+      "muescas": [
+        {
+          "valor": -1.0,
+          "nombre": ""
+        },
+        {
+          "valor": 0.0,
+          "nombre": ""
+        },
+        {
+          "valor": 1.0,
+          "nombre": ""
+        }
+      ]
+    }
+  }
+}

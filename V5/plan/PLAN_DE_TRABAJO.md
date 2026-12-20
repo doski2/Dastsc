@@ -126,17 +126,17 @@ Por pasos, cada uno con su prueba en el juego (TSW6 Fase 5):
 4. **El jugador toma la palanca**: V5 cede y vuelve; emergencia, AWS y DSD según R-08. Hecho (sesión 35); en el juego cedió bien cada vez que se le tomó la palanca (sesiones 38 y 41). Una frenada del propio tren (puertas), vista con la 377/2 (sesión 49). Falta ver una emergencia.
 5. **Medir y ajustar**: el simulador se corrige con lo medido.
 6. **Panel** en vivo, solo de lectura. Hecho (2026-12-13, sesión 36); al usuario le gusta (sesión 44).
-7. **Sesiones de salida**: 10 sesiones reales con A.3 cumplido. La primera buena, `20261213T161609_class323` (sesión 38).
+7. **Sesiones de salida**: 10 sesiones reales con A.3 cumplido. Van 8 (sesión 53); las cuenta `nexus5.herramientas.salida class323`.
 - **Salida:** A.3 en el juego en 10 sesiones.
 
 ## Fase 5 — Segundo tren sin tocar el núcleo
 
 **Estado (2026-12-18):** adelantada por el usuario con la **Class 377/2** (freno combinado), que ya funciona: 4 de 4 paradas a ±2 m en su
-primera sesión. Necesitó un cambio pequeño en `nucleo/mundo.py`, aceptado como excepción ([0009](decisiones/0009-freno-interno-por-muesca.md)). Siguen la Class 143, de
-freno separado, y el Acela.
+primera sesión. Necesitó un cambio pequeño en `nucleo/mundo.py`, aceptado como excepción ([0009](decisiones/0009-freno-interno-por-muesca.md)). Sigue la Class 143, de
+freno separado: ficha hecha, falta medirla en el juego (sesión 53). Después, el Acela.
 
 - **Entregables:** paquete del Acela o del ICE T (B.1) generado con las herramientas de la Fase L,
-  siguiendo una guía `docs/tren-nuevo.md` escrita con lo aprendido en la Fase 4.
+  siguiendo la guía [tren-nuevo](../docs/tren-nuevo.md), escrita con lo aprendido en la Fase 4.
 - **Salida:** A.3 en el simulador y en 5 sesiones reales con **cero cambios en `nucleo/`**. Si hace
   falta cambiarlo, se vuelve a la Fase 1 a corregir la abstracción.
 
@@ -153,7 +153,7 @@ Cada una con su ADR antes de empezar. Ver [ideas/](ideas/README.md).
 
 | Ampliación | Depende de | Notas |
 | --- | --- | --- |
-| Tracción: acelerar hasta el límite y mantener | Fase 4 | `planThrottle`/`evaluateCruise` de V4 |
+| Tracción: acelerar hasta el límite y mantener | Fase 4 | Propuesta escrita: [0010](decisiones/0010-traccion.md) |
 | Modo asistente (SUGGEST) y ARM | Fase 4 | El núcleo ya calcula la orden |
 | Conducción por horario | Tracción | `scenarios.db` / escenario (R-01). El freno según el retraso ya está ([0008](decisiones/0008-freno-segun-el-horario.md)) |
 | Freno separado y dinámico, mercancías | Fase 5 | BR189, Class 66: propagación del aire |

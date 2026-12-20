@@ -14,3 +14,4 @@ Una decisión = un archivo numerado, con la [plantilla](0000-plantilla.md). Una 
 | [0007](0007-seguridad-y-cesion.md) | Cierre de la Fase 1: seguridad del tren y cesión al jugador | Aceptada |
 | [0008](0008-freno-segun-el-horario.md) | Cuánto freno usa V5, según cómo se va de horario | Aceptada |
 | [0009](0009-freno-interno-por-muesca.md) | El núcleo admite que el freno interno marque más que la palanca | Aceptada |
+| [0010](0010-traccion.md) | Cómo llevaría V5 la tracción | Propuesta |

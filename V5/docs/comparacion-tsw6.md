@@ -117,7 +117,7 @@ punta a 5 m del final del andén (en Wylde Green, 2,4).
 | T4 | **No fiarse del velocímetro con las ruedas bloqueadas:** si cae a 0 de golpe, no soltar. Hay que ver si en TSC pasa | 💡 |
 | T5 | Evitar el baile de los 2 últimos metros. En la 323 se notaría más, porque salta de muesca | ✅ Salió como «soltar y volver a frenar»; lo resolvió la frenada final (T2) |
 | T6 | Corregir el simulador con paradas reales: en TSW6 decía 0,9 m y el juego da 0,5 | 🧪 El informe repite cada frenada con la palanca de verdad: 0–2 m de error en las cortas, mucho más en las largas. Fase 4, paso 5 |
-| T7 | Guía paso a paso para meter un tren nuevo | 🧪 Los pasos están en [mantenimiento](mantenimiento.md) § 4, tras la 377/2; la guía entera, Fase 5 |
+| T7 | Guía paso a paso para meter un tren nuevo | ✅ [tren-nuevo](tren-nuevo.md), de la ficha al primer viaje (sesión 53) |
 
 ### De V5 a TSW6
 

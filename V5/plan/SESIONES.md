@@ -6,7 +6,7 @@ Qué se hizo en cada sesión y por dónde seguir. Lo más reciente va arriba.
 
 ## Siguiente — empezar por aquí
 
-Todo desde `V5/` (`cd V5`). Actualizado en la sesión 52 (2026-12-20).
+Todo desde `V5/` (`cd V5`). Actualizado en la sesión 53 (2026-12-20).
 
 **Cómo está todo:**
 - **V5 está puesto en el juego** desde el final de la sesión 34 y lleva el freno de la 323 y de la 377/2. El usuario lo arranca con
@@ -26,18 +26,21 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 52 (2026-12-20).
 | 4. Ceder la palanca | Hecho (sesión 35); cedió bien en el juego (sesiones 38 y 41) |
 | 5. Medir y ajustar | En marcha |
 | 6. Panel en vivo | Hecho (sesión 36) |
-| 7. 10 sesiones de salida | La primera buena, `20261213T161609_class323` |
+| 7. 10 sesiones de salida | **8 de 10** (sesión 53). Se cuentan con `nexus5.herramientas.salida class323` |
 | Freno según el horario ([0008](decisiones/0008-freno-segun-el-horario.md)) | B2 desde 0 s tarde y B3 desde 10 (sesión 42); B3 ya se vio en el juego |
 
 **Lo siguiente:**
 1. Copiar a `Z:` las sesiones nuevas de `datos/sesiones/` (posteriores a `20261220T104839_class323`) y pasarles el informe.
 2. El freno según el horario: ver en el juego los dos arreglos de la sesión 52 (yendo 10 s tarde o más, que pare en su punto con B3; y el
    retraso sin saltos en tramos largos sin parada), y que `DueTime` es la llegada (HUD).
-3. El paso 7, las 10 sesiones de salida. **En el juego van 62 de 63 paradas de V5 a ±2 m de su punto** (A.3 pide el 95 %): el
+3. El paso 7, las 10 sesiones de salida. **En el juego van 63 de 64 paradas de V5 a ±2 m de su punto** (A.3 pide el 95 %): el
    76 % de la sesión 43 era un error al contar (sesión 44). El informe ya da el error de cada parada y cuántas cumplen.
 4. La ventana del panel le gusta al usuario (sesión 44); sale maximizada en la segunda pantalla.
 5. **Segundo tren, la Class 377/2: funciona** (sesión 49), 4 de 4 paradas en el juego a menos de 1 m de su punto. Por ver: un rojo, B2 y
-   servicio máximo a más de 60 mph, y el 2M23 entero hasta Milton Keynes. El siguiente tren, uno de freno separado (Class 143).
+   servicio máximo a más de 60 mph, y el 2M23 entero hasta Milton Keynes.
+6. **Medir la Class 143** (freno separado): ficha hecha; V5 la graba sin tocar el freno. Escenario «[143] 5. Busy Day on the Coast»
+   (26 km, Riviera Line) y la tabla de [tren-nuevo](../docs/tren-nuevo.md) § 3. El 1, el 3 y el 4 llevan el nombre «Class 143 DMSL», que V5
+   quizá no reconozca.
 
 **Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
 
@@ -58,9 +61,29 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
 4. El ICE T: qué muesca de `VirtualBrake` es la emergencia (R-03).
 5. R-02: modo de escritura `rename` y captura con `--sin-raildriver`.
 
-**Decidir (usuario):** si el arreglo de J37 se lleva al Lua de V4.
+**Decidir (usuario):**
+1. Si el arreglo de J37 se lleva al Lua de V4.
+2. La tracción: nada, mantener la velocidad o todo ([0010](decisiones/0010-traccion.md), propuesta).
+3. Si vale como sesión de salida una que pasa de 1,0 m/s² yendo muy tarde (0008). Con un no, van 5 de 10 y no 8.
 
 ---
+
+## 2026-12-20 (53) — Contar las sesiones de salida, medir trenes con una herramienta y la ficha de la Class 143 (sin juego)
+
+- **Sesiones de salida: 8 de 10.** `herramientas/salida.py` repasa las grabadas con la A.3. La que no cumple es `20261220T104839`, por
+  Selly Oak (15 de 16). Tres de las ocho frenaron a 1,01–1,05 m/s², que la 0008 solo acepta yendo muy tarde. Las paradas que acabó el
+  jugador (Sutton, Barnt Green y Five Ways, a 18–27 m) no cuentan. La 377/2 lleva 1 de las 5 que pide la Fase 5.
+- **D8, pagada:** `herramientas/medir.py` saca de una sesión el freno por muesca y velocidad, el rodar, la cuesta, el centro a la punta, el
+  freno interno y la respuesta. No escribe nada. Contrastada con la 323 y la 377/2: el freno, a 0,01 m/s² ([tren-nuevo](../docs/tren-nuevo.md) § 4).
+- **Visto al contrastar (J55):** el centro a la punta sale 13,0 m en la 323 y 10,5 en la 377/2; V5 usa 12 y 10. No se cambia sin
+  mirar antes una parada a ojo: en un andén justo como Bournville (punto a 0,2 m) la punta se saldría unos decímetros.
+- **D9, pagada:** `simulador.bateria` vale para un tren sin episodios de V4, y usa el largo de su formación (o `--largo`). La 377/2 tiene ya
+  `formaciones.json`. Las dos cumplen: 35 de 35 andenes y 49 casos de línea cada una.
+- **Guía [tren-nuevo](../docs/tren-nuevo.md)** (la pedía la Fase 5).
+- **Comprobado:** 419 tests, ruff, pyright y 11 contratos.
+- **Class 143:** `trenes/class143/`, dos palancas, familia `curva`, script parcheado. V5 solo mira: le faltan `fisica.json` y el centro a la
+  punta. El freno interno va SIN COMPROBAR. Los escenarios 5 y 6 localizan todas sus paradas.
+- **[0010](decisiones/0010-traccion.md), propuesta:** cómo sería la tracción. Sin decidir.
 
 ## 2026-12-20 (52) — El 5O03 / 2U03 entero: 16 de 17, y dos arreglos en el freno según el horario
 

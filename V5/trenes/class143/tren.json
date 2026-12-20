@@ -1,0 +1,51 @@
+{
+  "esquema": "nexus5-tren/1",
+  "_doc": "Generado con nexus5.herramientas.tren. No editar: se corrige en ajustes.json.",
+  "id": "class143",
+  "nombre": "Class 143 DMS FGW",
+  "vehiculos": [
+    {
+      "nombre": "Class 143 DMS FGW",
+      "blueprint": "assets\\RSC\\RivieraLine\\RailVehicles\\Diesel\\Class143\\Default\\Engine\\Class143_DMS.bin"
+    },
+    {
+      "nombre": "Class 143 DMSL FGW",
+      "blueprint": "assets\\RSC\\RivieraLine\\RailVehicles\\Diesel\\Class143\\Default\\Engine\\Class143_DMSL.bin"
+    },
+    {
+      "nombre": "Class 143 DMS FGW nd",
+      "blueprint": "assets\\RSC\\RivieraLine\\RailVehicles\\Diesel\\Class143\\Default\\Engine\\Class143_DMS_nd.bin"
+    },
+    {
+      "nombre": "Class 143 DMSL FGW nd",
+      "blueprint": "assets\\RSC\\RivieraLine\\RailVehicles\\Diesel\\Class143\\Default\\Engine\\Class143_DMSL_nd.bin"
+    }
+  ],
+  "familia": "curva",
+  "mapa_de_teclas": "Class143Loco_Expert",
+  "mandos": {
+    "freno": {
+      "control": "VirtualBrake",
+      "sentido": 1,
+      "suelto": 0.0,
+      "servicio_maximo": 0.75,
+      "emergencia": 1.0,
+      "combinada": false
+    },
+    "traccion": {
+      "control": "VirtualThrottle",
+      "sentido": 1,
+      "suelto": 0.0
+    },
+    "inversor": {
+      "control": "Reverser"
+    },
+    "emergencia": {
+      "control": "EmergencyBrake"
+    }
+  },
+  "por_medir": [
+    "distancia del centro del primer coche a la punta del tren (J30)",
+    "frenada de cada muesca según la velocidad (R-07)"
+  ]
+}

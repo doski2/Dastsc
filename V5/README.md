@@ -8,6 +8,7 @@ tres documentos aprobados: [estructura](docs/estructura.md), [contrato con el pl
 - [plan/](plan/README.md): planificación. Para retomar, empezar por [plan/SESIONES.md](plan/SESIONES.md).
 - [docs/comparacion-tsw6.md](docs/comparacion-tsw6.md): cómo frenan V5 y TSW6 V3, sus avances y qué puede aprender
   cada uno del otro.
+- [docs/tren-nuevo.md](docs/tren-nuevo.md): cómo añadir un tren, de la ficha al primer viaje.
 - [docs/mantenimiento.md](docs/mantenimiento.md): qué se revisa y cuándo, y qué hacer si se actualiza
   el juego o la app del RailDriver. La deuda está en [plan/deuda.md](plan/deuda.md).
 - V4 (`Dastsc-V4/`, `backend/`, `nexus-agent/`, `nexus-kernel/`, `lua/`) es el **oráculo**: V5 tiene
@@ -40,7 +41,7 @@ uv run ruff check . ; uv run ruff format --check . ; uv run pyright -p pyproject
 | Fichero | Qué es |
 |---|---|
 | [config/usuario.toml](config/usuario.toml) | Las preferencias. Se leen al empezar una sesión. |
-| [trenes/](trenes/) | Una carpeta por tren (`class323`, `class377_2`): tres ficheros generados y `ajustes.json`, el único que se escribe a mano ([estructura § 3](docs/estructura.md#3-carpeta-de-un-tren-trenesid)). |
+| [trenes/](trenes/) | Una carpeta por tren (`class323`, `class377_2`, `class143`): tres ficheros generados y `ajustes.json`, el único que se escribe a mano ([estructura § 3](docs/estructura.md#3-carpeta-de-un-tren-trenesid)). |
 | [esquemas/](esquemas/) | Qué vale en cada fichero, y `claves.json`: qué capa puede definir cada valor. |
 | [src/nexus5/config/](src/nexus5/config/) | Lo lee, lo comprueba y junta las capas. Si algo no vale, dice fichero, clave y motivo. |
 
