@@ -24,15 +24,14 @@ from nexus5.herramientas.medir_tren import (
     sesiones_de,
     simular,
 )
-from nexus5.herramientas.pruebas import (
+from nexus5.herramientas.plan_pruebas import (
     LENTA_MS,
-    Conductor,
-    Fase,
     NoSirve,
     Pide,
     mal_el_inversor,
     mandos_de,
 )
+from nexus5.herramientas.pruebas import Conductor, Fase
 from nexus5.simulador.escenario import Escenario, SenalSim
 
 TRENES = ("class323", "class377_2", "class143")
@@ -96,7 +95,7 @@ def test_la_segunda_vez_solo_hace_lo_que_falta(tmp_path: Path) -> None:
     tren = cargar_tren("class143")
     _, medidor = montar(pruebas=4)
     medir_con(medidor, tmp_path, ())
-    viajes = medido_en(sesiones_de("class143", tmp_path), tren, None)
+    viajes = medido_en(sesiones_de(tren, tmp_path), tren, None)
     faltan = conductor_de(tren, viajes, math.inf, math.inf).pruebas
     assert [(p.freno, p.v_ms) for p in faltan] == [
         (0.75, math.inf),
@@ -104,7 +103,7 @@ def test_la_segunda_vez_solo_hace_lo_que_falta(tmp_path: Path) -> None:
         (0.25, math.inf),
     ]
     assert len(conductor_de(tren, viajes, math.inf, math.inf, todo=True).pruebas) == 7
-    assert sesiones_de("class323", tmp_path) == []
+    assert sesiones_de(cargar_tren("class323"), tmp_path) == []
 
 
 def test_las_sesiones_de_conducir_no_cuentan(tmp_path: Path) -> None:
@@ -112,7 +111,11 @@ def test_las_sesiones_de_conducir_no_cuentan(tmp_path: Path) -> None:
     (tmp_path / "a" / "sesion.json").write_text(
         json.dumps({"modo": "mandar", "tren": "class143"}), "utf-8"
     )
-    assert sesiones_de("class143", tmp_path) == []
+    (tmp_path / "b").mkdir()
+    (tmp_path / "b" / "sesion.json").write_text(
+        json.dumps({"modo": "medir", "tren": "class143"}), "utf-8"
+    )
+    assert sesiones_de(cargar_tren("class143"), tmp_path) == [], "sin avisar, el freno no entraba"
 
 
 # ---------------------------------------------------------------- sin peligro
@@ -144,11 +147,44 @@ def test_ni_rojos_ni_limites_ni_emergencia(id_tren: str) -> None:
     assert juego.fis.v_ms == 0 and juego.fis.x_m > 3500 and seguro(juego)
 
 
+def test_sale_de_una_estacion_a_diez_millas_por_hora(tmp_path: Path) -> None:
+    """La salida de la sesión 20261220T133631: 10 mph, carteles que suben y un rojo a 1,6 km. No
+    arrancaba nunca."""
+    esc = replace(
+        LINEA,
+        limites=((0.0, 4.4704), (206.0, 8.9408), (576.0, 13.4112), (1884.0, 22.352)),
+        senales=(SenalSim(1625.0, 600.0),),
+        longitud_m=144.2,
+        coche_m=24.0,
+    )
+
+    def mirar(j: JuegoSim) -> None:
+        assert j.fis.v_ms <= esc.limite(j.fis.x_m) + 0.1
+        assert j.t > 600 or j.fis.x_m < 1625
+
+    _, medidor = montar("class323", esc, mirar)
+    carpeta = medir_con(medidor, tmp_path, ())
+    assert medidor.c.hechas == 7
+    apuntes = (carpeta / "conduccion.jsonl").read_text("utf-8")
+    assert "prueba 1 de 7" in apuntes and "señal en rojo" in apuntes
+    assert '"fin":"no quedan pruebas"' in apuntes
+
+
 def test_no_pasa_de_los_metros_que_da_el_usuario() -> None:
     juego, medidor = montar(metros=3000.0)
     medidor.preparar()
-    assert medidor.correr() == "no caben más pruebas en la vía que queda"
+    assert medidor.correr() == "se acaban los 3 km que me diste"
     assert juego.fis.x_m < 3000 and medidor.c.pruebas and seguro(juego)
+
+
+def test_un_rojo_lejos_no_tiene_la_culpa_de_que_se_acaben_los_km() -> None:
+    """Sesión 20261220T141922: decía «señal en rojo a 2224 m» y esperaba sin fin."""
+    dicho: list[str] = []
+    _, medidor = montar(esc=replace(LINEA, senales=(SenalSim(6000.0),)), metros=3000.0)
+    medidor.c.decir = dicho.append
+    medidor.preparar()
+    assert medidor.correr() == "se acaban los 3 km que me diste"
+    assert not any("rojo" in x for x in dicho)
 
 
 def test_una_senal_que_no_dice_como_esta_es_un_rojo() -> None:
@@ -201,6 +237,59 @@ def test_si_frena_el_tren_por_su_cuenta_para_y_acaba() -> None:
     assert juego.fis.v_ms == 0 and seguro(juego)
 
 
+def test_pita_cuando_el_tren_pide_que_contestes() -> None:
+    """Sin esto, el hombre muerto frenó el tren a los 65 s (sesión 20261220T134135)."""
+
+    def pide(j: JuegoSim) -> None:
+        j.otros["DVDAlarm"] = 1.0 if 30 < j.t < 33 else 0.0
+
+    _, medidor = montar("class323", al_ciclo=pide, pruebas=1)
+    pitidos, dicho = list[int](), list[str]()
+    medidor.pitar, medidor.c.decir = lambda: pitidos.append(1), dicho.append
+    medidor.preparar()
+    medidor.correr()
+    assert 2 <= len(pitidos) <= 4
+    assert [d for d in dicho if "CONTESTA" in d] == ["¡CONTESTA! hombre muerto"]
+
+
+def test_esperando_a_que_suba_el_limite_no_rueda_un_minuto_entero() -> None:
+    """Con la palanca quieta un minuto salta el hombre muerto de la 323."""
+    esc = replace(LINEA, limites=((0.0, 4.4704), (2000.0, 22.352)))
+    quieta: dict[str, float] = {"desde": 0.0, "palanca": 0.0, "peor": 0.0}
+
+    def mirar(j: JuegoSim) -> None:
+        palanca = j.palancas["ThrottleAndBrake"]
+        if palanca != quieta["palanca"]:
+            quieta["desde"], quieta["palanca"] = j.t, palanca
+        quieta["peor"] = max(quieta["peor"], j.t - quieta["desde"])
+
+    _, medidor = montar("class323", esc, mirar, pruebas=1)
+    medidor.preparar()
+    medidor.correr()
+    assert medidor.c.hechas == 1 and quieta["peor"] < 55
+
+
+def test_mantiene_la_velocidad_cuesta_arriba_sin_tirones() -> None:
+    """En la sesión 20261220T134514, a 13,4 m/s: de toda la tracción a nada, 16 veces en 54 s."""
+    esc = replace(
+        LINEA, limites=((0.0, 13.4112), (3000.0, 22.352)), cuestas=((0.0, 0.0), (300.0, 1.56))
+    )
+    cambios: list[float] = []
+
+    def mirar(j: JuegoSim) -> None:
+        palanca = j.palancas["ThrottleAndBrake"]
+        if 1500 < j.fis.x_m < 2900 and (not cambios or cambios[-1] != palanca):
+            cambios.append(palanca)
+        assert j.fis.v_ms <= esc.limite(j.fis.x_m)
+
+    _, medidor = montar("class323", esc, mirar)
+    medidor.c.pruebas = medidor.c.pruebas[3:4]
+    medidor.preparar()
+    medidor.correr()
+    assert medidor.c.hechas == 1
+    assert len(cambios) <= 20 and max(cambios) <= 0.75, cambios
+
+
 def test_si_no_arranca_lo_dice() -> None:
     juego, medidor = montar()
     juego.arranca = False
@@ -242,6 +331,32 @@ def test_si_python_se_cae_frena_el_plugin() -> None:
     assert juego.fis.v_ms == 0
 
 
+def test_se_puede_abrir_otra_vez_en_la_misma_partida() -> None:
+    """El vigilante cuenta desde la última orden de la primera vez y salta al volver a pedirlo: no
+    es que V5 haya tardado (sesión 20261220T134004)."""
+    juego, primero = montar(pruebas=1)
+    primero.preparar()
+    primero.correr()
+    for _ in range(300):
+        juego.ciclo()
+    juego.palancas["VirtualBrake"] = 0.25  # el jugador, entre medias
+    _, otro = montar(pruebas=2)
+    segundo = Medidor(
+        juego, otro.tren, otro.c, decir=nada, reloj=lambda: juego.t, dormir=lambda _: None
+    )
+    segundo.preparar()
+    assert segundo.correr() == "no quedan pruebas"
+    assert segundo.c.hechas == 2
+
+
+def test_andando_no_toca_ni_la_configuracion() -> None:
+    juego, medidor = montar()
+    juego.fis = replace(juego.fis, v_ms=10.0)
+    with pytest.raises(Fallo, match="parado"):
+        medidor.preparar()
+    assert medidor.config is None
+
+
 def test_si_cambia_la_partida_no_manda_mas() -> None:
     def cambiar(j: JuegoSim) -> None:
         if j.fis.v_ms > 5:
@@ -261,13 +376,45 @@ def test_si_la_palanca_no_obedece_lo_dice() -> None:
     assert "no obedece" in medidor.correr()
 
 
+def test_si_el_freno_no_entra_no_sale() -> None:
+    """La palanca de la 143 se movía y el cilindro seguía a 0 bar (sesión 20261220T140601)."""
+    juego, medidor = montar()
+    juego.avisa = False
+    juego._freno = 0.0  # pyright: ignore[reportPrivateUsage]
+    medidor.preparar()
+    salida = juego.fis.x_m
+    assert "sin aire" in medidor.correr()
+    assert juego.fis.x_m == salida
+
+
+def test_si_deja_de_frenar_en_marcha_pide_ayuda_enseguida() -> None:
+    dicho: list[str] = []
+    pitidos: list[float] = []
+    frena: list[float] = []
+
+    def falla(j: JuegoSim) -> None:
+        if j.fis.v_ms > 5:
+            j.avisa = False
+        if j.palancas["VirtualBrake"] == 0.75 and j.fis.v_ms > 5:
+            frena.append(j.t)
+        if pitidos and j.t > pitidos[0] + 3:
+            j.palancas["VirtualBrake"] = 0.7  # la tecla del jugador sí frena
+
+    juego, medidor = montar(al_ciclo=falla)
+    medidor.c.decir, medidor.pitar = dicho.append, lambda: pitidos.append(juego.t)
+    medidor.preparar()
+    assert "el tren es tuyo" in medidor.correr()
+    assert any("FRENA TÚ" in x for x in dicho)
+    assert pitidos[0] - frena[0] < 9 and len(pitidos) >= 3
+
+
 # ---------------------------------------------------------------- cuándo no empieza
 
 
 def test_no_empieza_si_no_puede_hacerlo_bien() -> None:
     juego, medidor = montar()
     juego.vigila = False
-    with pytest.raises(Fallo, match="no sabe vigilar"):
+    with pytest.raises(Fallo, match="es viejo"):
         medidor.preparar()
     juego, medidor = montar()
     juego.fis = replace(juego.fis, v_ms=3.0)

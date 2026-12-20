@@ -1,4 +1,4 @@
-"""Contrato 5.1 con el plugin `NexusV5.lua` (docs/contrato-plugin.md): textos ↔ tipos.
+"""Contrato 5.2 con el plugin `NexusV5.lua` (docs/contrato-plugin.md): textos ↔ tipos.
 
 Solo traduce: ni abre ficheros ni decide. Los ficheros los lleva `nexus5.adaptadores.juego.enlace`.
 """
@@ -12,13 +12,13 @@ from dataclasses import dataclass
 from nexus5.adaptadores.juego.pares import ENTERO_EXACTO_LUA, leer_pares
 from nexus5.nucleo.lectura import CARTELES_PEDIDOS, CartelLeido, Eco, Lectura, SenalLeida
 
-CONTRATO = "5.1"
+CONTRATO = "5.2"
 SIN_LIMITE = 1e9
 """Por encima, el juego dice «no hay» (3,4·10³⁸, J25)."""
 COMUNES = (
     *("v", "acel", "nx", "ny", "nz", "grad", "masa", "long"),
     *("hora", "esc_t", "lim_via", "lim_senal", "ms"),
-    "vigila",
+    *("vigila", "avisa"),
 )
 MAX_LEER, MAX_ESCRIBIR, MAX_PARADAS = 60, 6, 30
 VIGILA_MIN_S, VIGILA_MAX_S = 3, 30
@@ -205,6 +205,9 @@ class Config:
     Es para quien da tracción. Uno viejo no lo entiende y no manda `vigila` en el ciclo."""
     reposo: tuple[tuple[str, float], ...] = ()
     """(mando, valor), en el orden en que se mueven."""
+    avisa: tuple[str, ...] = ()
+    """Los mandos que, al moverlos, hay que decírselo al script de la locomotora (5.2): si no, no
+    hacen nada. El ciclo lo confirma con `avisa`; uno viejo no lo entiende y no lo manda."""
 
     def __post_init__(self) -> None:
         _limpio("sesión", self.sesion, "|\r\n")
@@ -231,6 +234,9 @@ class Config:
             r = rangos.get(mando)
             if r is None or not r.minimo <= valor <= r.maximo:
                 raise ValueError(f"{mando}: el reposo {valor:g} no está en lo que se puede mover")
+        for mando in self.avisa:
+            if mando not in rangos:
+                raise ValueError(f"{mando}: se avisa de un mando que no se puede mover")
         if self.paradas:
             _limpio("servicio", self.servicio, "|\r\n")
         for parada in self.paradas:
@@ -251,6 +257,7 @@ def texto_config(config: Config) -> str:
     if config.vigila_s:
         lineas.append(f"vigila:{config.vigila_s}")
         lineas += [f"reposo:{_valor(valor)}/{mando}" for mando, valor in config.reposo]
+    lineas += [f"avisa:{mando}" for mando in config.avisa]
     if config.paradas:
         lineas += [f"servicio:{config.servicio}", *(f"parada:{p}" for p in config.paradas)]
     return "\n".join([*lineas, "fin:1"]) + "\n"

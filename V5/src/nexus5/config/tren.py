@@ -46,6 +46,12 @@ class PaqueteTren:
     def freno(self) -> Json | None:
         return self.tren["mandos"].get("freno")
 
+    @property
+    def avisar(self) -> tuple[str, ...]:
+        """Las palancas que, al moverlas, hay que decírselo al script: si no, no hacen nada."""
+        freno = self.freno
+        return (freno["control"],) if freno is not None and freno.get("avisar") else ()
+
     def mandos_que_leer(self) -> tuple[str, ...]:
         """Lo que hay que pedir al plugin: los mandos de los campos y los de seguridad."""
         de_campos = [c["mando"] for c in self.campos.values() if "mando" in c]
@@ -243,6 +249,11 @@ def cargar_tren(id_tren: str, raiz: Path = RAIZ) -> PaqueteTren:
     if p.tren["id"] != id_tren:
         motivo = f"«{p.tren['id']}» no es el de su carpeta ({id_tren})"
         raise ErrorDeConfig(carpeta / "tren.json", "id", motivo)
+    suyos = {v["blueprint"] for v in p.tren["vehiculos"]}
+    for v in p.tren.get("otros_nombres", []):
+        if v["blueprint"] not in suyos:
+            motivo = f"«{v['nombre']}» es de un vehículo que no está en tren.json"
+            raise ErrorDeConfig(carpeta / "ajustes.json", "tren.otros_nombres", motivo)
     _comprobar_freno(p)
     _comprobar_seguridad(p)
     _comprobar_fisica(p)
@@ -261,11 +272,16 @@ Nombre = tuple[str, str, str]
 
 
 def indice(raiz: Path = RAIZ) -> dict[Nombre, str]:
-    """(proveedor, producto, nombre) → id. Los dos primeros salen del blueprint (§ 3.1)."""
+    """(proveedor, producto, nombre) → id. Los dos primeros salen del blueprint (§ 3.1).
+
+    Cuentan también los `otros_nombres` de `ajustes.json`: un escenario puede renombrarlo."""
     salida: dict[Nombre, str] = {}
     for id_tren in ids(raiz):
         f = raiz / "trenes" / id_tren / "tren.json"
-        for i, v in enumerate(leer_json(f, "tren")["vehiculos"]):
+        vehiculos = list(leer_json(f, "tren")["vehiculos"])
+        for a in _ajustes(f.parent):
+            vehiculos += a["valor"] if a["clave"] == "tren.otros_nombres" else []
+        for i, v in enumerate(vehiculos):
             partes = str(v["blueprint"]).replace("/", "\\").split("\\")
             if partes[0].lower() == "assets":
                 partes = partes[1:]

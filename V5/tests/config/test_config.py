@@ -130,6 +130,18 @@ def test_reconoce_el_tren_por_lo_que_dice_la_dll() -> None:
     assert reconocer([""]) is None
 
 
+def test_reconoce_un_vehiculo_renombrado_por_el_escenario(raiz: Path) -> None:
+    assert reconocer(["RSC", "RivieraLine", "Class 143 DMSL"]) == "class143"
+    assert reconocer(["RSC", "RivieraLine", "Class 143 DMSL FGW"]) == "class143"
+    assert reconocer(["RSC", "RivieraLine", "Class 143"]) is None
+    f = raiz / "trenes" / "class143" / "ajustes.json"
+    if not f.exists():
+        shutil.copytree(RAIZ / "trenes" / "class143", f.parent)
+    f.write_text(f.read_text("utf-8").replace("Class143_DMSL.bin", "Otro.bin"), "utf-8")
+    with pytest.raises(ErrorDeConfig, match="no está en tren"):
+        cargar_tren("class143", raiz)
+
+
 def test_reconoce_el_tren_sin_el_prefijo_si_no_hay_duda(raiz: Path) -> None:
     assert reconocer(["DTG", "CrossCity", "Class 323 DMS(B)"], raiz) == "class323"
     otro = raiz / "trenes" / "otro"

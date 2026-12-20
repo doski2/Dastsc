@@ -1,6 +1,6 @@
 -- NexusV5 — plugin de producción de Nexus V5. Train Simulator Classic, Lua 5.0.2.
 --
--- Contrato 5.1 (V5/docs/contrato-plugin.md): lee el tren, lo escribe 10 veces por segundo y aplica las
+-- Contrato 5.2 (V5/docs/contrato-plugin.md): lee el tren, lo escribe 10 veces por segundo y aplica las
 -- órdenes de Python. No decide nada y no sabe de trenes: qué mandos leer y cuáles puede mover, y hasta
 -- dónde, se lo dice la configuración.
 --
@@ -8,8 +8,8 @@
 -- Los números del juego son de 32 bits: los enteros solo son exactos por debajo de 2^24 (J24).
 -- Todo con pcall: un fallo no para el juego. Funciones globales con prefijo N5_.
 
-N5_BUILD = "20261220a"
-N5_CONTRATO = "5.1"
+N5_BUILD = "20261220b"
+N5_CONTRATO = "5.2"
 N5_MAYOR = "5"
 
 N5_F_SALUDO = "plugins/NexusV5_saludo.txt"
@@ -29,7 +29,7 @@ N5_SIN_LLAVE_S = 1
 -- Lo que vale sin configuración: solo los datos comunes, y ninguna orden.
 function N5_configVacia()
 	return { gen = 0, cada = 5, carteles = 0, senales = 0, leer = {}, escribir = {}, servicio = nil, paradas = {},
-		vigila = 0, reposo = {} }
+		vigila = 0, reposo = {}, avisa = {} }
 end
 
 function N5_estadoNuevo()
@@ -168,16 +168,33 @@ function N5_validarVigila(c, segundos)
 	return true
 end
 
+-- A quién avisar (5.2): los «avisa:<mando>», que tienen que estar en `escribir`. Sin la función del
+-- script, mover ese mando no haría nada: mejor decirlo que creer que se frena.
+function N5_validarAvisa(c, mandos)
+	for i = 1, table.getn(mandos) do
+		local vale = false
+		for j = 1, table.getn(c.escribir) do
+			if c.escribir[j].mando == mandos[i] then vale = true end
+		end
+		if not vale then return "rango" end
+		if type(OnControlValueChange) ~= "function" then return "sin_aviso:" .. mandos[i] end
+		c.avisa[mandos[i]] = true
+	end
+	return nil
+end
+
 -- La configuración entera, o nil y el motivo. No cambia nada.
 function N5_validarConfig(pares)
 	local uno = {}
 	local c = N5_configVacia()
+	local avisa = {}
 	for i = 1, table.getn(pares) do
 		local k, v = pares[i].k, pares[i].v
 		if k == "leer" then table.insert(c.leer, v)
 		elseif k == "escribir" then table.insert(c.escribir, v)
 		elseif k == "parada" then table.insert(c.paradas, v)
 		elseif k == "reposo" then table.insert(c.reposo, v)
+		elseif k == "avisa" then table.insert(avisa, v)
 		else uno[k] = v end
 	end
 	local _, _, mayor = string.find(uno.contrato or "", "^(%d+)%.")
@@ -206,6 +223,9 @@ function N5_validarConfig(pares)
 	end
 	c.servicio = uno.servicio
 	if not N5_validarVigila(c, uno.vigila) then return nil, "rango" end
+	local mal = N5_validarAvisa(c, avisa)
+	if mal then return nil, mal end
+	c.hayAvisa = table.getn(avisa) > 0
 	return c, ""
 end
 
@@ -256,9 +276,13 @@ function N5_validarOrden(uno, pedidos, seq, simt)
 	return lista, ""
 end
 
+-- Al mover el jugador una palanca, el juego llama a OnControlValueChange del script de la locomotora;
+-- con SetControlValue, no. Donde el freno va por ahí (Class 143), sin avisar se mueve y no frena.
 function N5_moverMandos(lista)
 	for i = 1, table.getn(lista) do
-		local ok = pcall(Call, "SetControlValue", lista[i].mando, 0, lista[i].valor)
+		local mando, valor = lista[i].mando, lista[i].valor
+		local ok = pcall(Call, "SetControlValue", mando, 0, valor)
+		if ok and gN5.config.avisa[mando] then ok = pcall(OnControlValueChange, mando, 0, valor) end
 		if not ok then return false end
 	end
 	return true
@@ -374,8 +398,10 @@ function N5_enParadas()
 end
 
 function N5_vigilaTexto()
-	if gN5.config.vigila == 0 then return "" end
-	return "|vigila:" .. string.format("%d", gN5.vigilaEstado)
+	local s = ""
+	if gN5.config.hayAvisa then s = "|avisa:1" end
+	if gN5.config.vigila == 0 then return s end
+	return s .. "|vigila:" .. string.format("%d", gN5.vigilaEstado)
 end
 
 function N5_conConfig()

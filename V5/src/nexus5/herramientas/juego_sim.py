@@ -14,7 +14,7 @@ from nexus5.adaptadores.juego.contrato import CONTRATO, Config, OrdenTexto, Salu
 from nexus5.config.carga import cargar
 from nexus5.config.tren import PaqueteTren
 from nexus5.herramientas.medir import PA_POR_BAR
-from nexus5.herramientas.pruebas import Mandos, mandos_de
+from nexus5.herramientas.plan_pruebas import Mandos, mandos_de
 from nexus5.nucleo.lectura import Lectura
 from nexus5.simulador.escenario import Escenario
 from nexus5.simulador.tren import Fisica, Tren, avanzar
@@ -74,6 +74,8 @@ class JuegoSim:
     """Lo que pasa fuera de V5 en cada ciclo: el jugador, una penalización…"""
     vigila: bool = True
     """`False`: un plugin viejo, que no sabe vigilar."""
+    avisa: bool = True
+    """`False`: el freno no entra aunque se avise al script."""
 
     sesion: str = "simulada"
     t: float = 10.0
@@ -95,6 +97,8 @@ class JuegoSim:
         self._vigila = 0
         for mando, valor in self.mandos.valores(self.mandos.seguro).items():
             self.palancas.setdefault(mando, valor)
+        self._freno = self.palancas[self.mandos.freno]
+        """El que ha entrado: donde hay que avisar al script, puede no ser el de la palanca."""
 
     # ------------------------------------------------------------ lo que ve Python
 
@@ -114,7 +118,10 @@ class JuegoSim:
             self.config, self._pedida = self._pedida[1], None
         self._aplicar()
         self._vigilar()
+        antes = self.palancas[self.mandos.freno]
         self.al_ciclo(self)
+        if self.palancas[self.mandos.freno] != antes:
+            self._freno = self.palancas[self.mandos.freno]  # la tecla del jugador siempre vale
         self._mover()
         self.crudo = self._texto()
         return leer_ciclo(self.crudo)
@@ -143,15 +150,21 @@ class JuegoSim:
         if motivo:
             self._rech, self._motivo = o.seq, motivo
             return
-        self.palancas.update(o.mandos)
+        self._poner(o.mandos)
         self._orden_seq, self._orden_t, self._vigila = o.seq, self.t, 1
+
+    def _poner(self, valores: Mapping[str, float]) -> None:
+        self.palancas.update(valores)
+        m = self.mandos.freno
+        if m in valores and self.config is not None and m in self.config.avisa and self.avisa:
+            self._freno = valores[m]
 
     def _vigilar(self) -> None:
         c = self.config
         if c is None or not c.vigila_s or self._vigila != 1 or not self.vigila:
             return
         if self.t - self._orden_t > c.vigila_s:
-            self.palancas.update(dict(c.reposo))
+            self._poner(dict(c.reposo))
             self._vigila = 2
 
     # ------------------------------------------------------------ lo que hace el tren
@@ -160,7 +173,7 @@ class JuegoSim:
         """(posición de la palanca de freno, tracción de 0 a 1) que hay puestas."""
         m = self.mandos
         tira = (self.palancas[m.traccion] - m.sin_tirar) * m.sentido_traccion
-        freno = self.palancas[m.freno]
+        freno = self._freno if self.tren.avisar else self.palancas[m.freno]
         if (freno - m.suelto) * m.sentido < 0:
             freno = m.suelto
         return freno, max(tira, 0.0) / m.tracciones[-1]
@@ -221,6 +234,8 @@ class JuegoSim:
             partes += [f"c_{m}:{leidos.get(m, 0.0):.4f}" for m in c.leer]
             partes.append(f"orden_seq:{self._orden_seq}|orden_t:{self._orden_t:.3f}|orden_antes:")
             partes.append(f"orden_rech:{self._rech}|orden_motivo:{self._motivo}")
+            if c.avisa:
+                partes.append("avisa:1")
             if c.vigila_s and self.vigila:
                 partes.append(f"vigila:{self._vigila}")
         return "|".join([*partes, f"ms:1|error_n:0|simt:{self.t:.3f}"])

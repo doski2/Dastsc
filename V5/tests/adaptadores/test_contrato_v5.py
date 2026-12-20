@@ -64,8 +64,8 @@ def test_descarta_un_ciclo_cortado_por_cualquier_sitio() -> None:
 
 def test_otra_version_mayor_no_se_confunde_con_un_texto_roto() -> None:
     with pytest.raises(VersionDistinta, match=r"6\.0"):
-        leer_ciclo(ejemplo("ciclo.txt").replace("contrato:5.1", "contrato:6.0"))
-    assert leer_ciclo(ejemplo("ciclo.txt").replace("contrato:5.1", "contrato:5.3|nuevo:1")).gen == 1
+        leer_ciclo(ejemplo("ciclo.txt").replace("contrato:5.2", "contrato:6.0"))
+    assert leer_ciclo(ejemplo("ciclo.txt").replace("contrato:5.2", "contrato:5.3|nuevo:1")).gen == 1
 
 
 @pytest.mark.parametrize(

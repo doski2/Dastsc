@@ -38,11 +38,8 @@ Todo desde `V5/` (`cd V5`). Actualizado en la sesión 54 (2026-12-20).
 4. La ventana del panel le gusta al usuario (sesión 44); sale maximizada en la segunda pantalla.
 5. **Segundo tren, la Class 377/2: funciona** (sesión 49), 4 de 4 paradas en el juego a menos de 1 m de su punto. Por ver: un rojo, B2 y
    servicio máximo a más de 60 mph, y el 2M23 entero hasta Milton Keynes.
-6. **Estrenar `Medir_Tren.bat`** ([0011](decisiones/0011-medir-un-tren-conduciendo-solo.md)), que conduce solo para medir. Antes, poner el plugin nuevo:
-   `herramientas\lab_instalar.ps1 -Modo v5`, con el juego cerrado o en el menú. **Primero con la 323:** tienen que salir 0,375 · 0,750 ·
-   1,126 m/s². Pasos en [tren-nuevo](../docs/tren-nuevo.md) § 3.
-7. **Medir la Class 143** (freno separado) con el mismo programa. Escenario «[143] 5. Busy Day on the Coast» (26 km, Riviera Line). El 1, el
-   3 y el 4 llevan el nombre «Class 143 DMSL», que V5 quizá no reconozca.
+6. **Class 143:** 6 de 7 pruebas hechas. Falta la última (0,25 deprisa) con `Medir_Tren.bat`: hace falta un sitio con 5 km o más, y mejor con cuestas.
+   Después, `fisica.json` y el centro a la punta, con el visto bueno del usuario.
 
 **Ojo al probar cosas:** si el usuario está jugando, no lanzar otro agente ni `humo`: configuran su mismo plugin.
 
@@ -76,12 +73,39 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
   lo único de V5 que da tracción; la 0007 sigue igual para conducir.
 - **Para otros trenes:** palancas y posiciones salen de la ficha, y las pruebas, de la familia del freno. Hace solo lo que falta por medir.
   Con `suppression` o `por_tiempo` se niega: hace falta otro plan de pruebas.
-- **Plugin, contrato 5.1** (`build` `20261220a`, sin poner en el juego): un vigilante opcional quita la tracción y frena si Python calla 4 s.
+- **Plugin, contrato 5.1** (`build` `20261220a`): un vigilante opcional quita la tracción y frena si Python calla 4 s.
 - **En el simulador** (`--simular`): 323, 377/2 y 143 (con números inventados) enteras, en 12–14 minutos de juego y 7–9 km; el freno sale a menos
   de 0,05 m/s² del simulado. 216 líneas al azar con rojos, límites, cuestas de hasta el 2,5 % y trenes que frenan la mitad: ningún rojo
   pasado, nunca la emergencia, y siempre acaba parado. Sobre el límite, menos de 1,2 m/s.
 - **`medir`** da también lo que acelera cada posición de tracción (lo pedía la 0010).
-- **Comprobado:** 455 tests (uno, con el plugin Lua de verdad), ruff, pyright y 11 contratos. **Sin ver en el juego.**
+- **Comprobado:** 455 tests (uno, con el plugin Lua de verdad), ruff, pyright y 11 contratos.
+- **Estreno con la 323** (`20261220T133631_class323_medir`): no arrancó. La salida tiene límite de 10 mph, e iba 1,5 m/s por debajo y pedía 3
+  para salir. Esperó parado 16 s y al mover el usuario la palanca la soltó. Arreglado: con límites bajos, un 10 % por debajo. Esa misma
+  salida, en el simulador, hace las 7 pruebas. Plugin nuevo puesto, y la orden y el vigilante funcionan. El motivo del final queda ya en
+  `conduccion.jsonl`. Y acaba 200 m antes de los km dados (con medio freno se pasó 18).
+- **Segundo intento** (`20261220T134004_class323_medir`): acabó en 0,1 s. Al abrirlo otra vez sin recargar el escenario, el vigilante contaba
+  desde las órdenes de la primera vez, saltó y el programa creyó que se había colgado. Arreglado en Python, sin tocar el plugin.
+- **Tercer intento** (`20261220T134135_class323_medir`): **condujo.** Aceleró a 9 mph, las mantuvo 268 m sin pasar de 10 y paró frenado. Lo
+  cortó el hombre muerto: pide respuesta a los 60 s sin mover la palanca, nadie contestó y el tren frenó a los 5 s. Ahora pita y lo dice
+  (hombre muerto o AWS), y al esperar un límite más alto no rueda más de 55 s seguidos.
+- **Cuarto intento** (`20261220T134514_class323_medir`): **entera, 6,6 km en 12,5 minutos, sin que el usuario tocara la palanca.** Freno 0,374 ·
+  0,752 · 1,127 m/s² (en `fisica.json`, 0,375 · 0,750 · 1,126); respuesta 0,629 y 0,340 (0,626 y 0,335); cuesta 0,097 (0,106); c0 0,0091
+  (0,0068). Nunca por encima del límite. Del centro a la punta, otra vez 13,0 m (J55). Una prueba de 7 no contó: perdió velocidad
+  rodando cuesta arriba; esa posición quedó medida en otras dos. `fisica.json` no se toca.
+- **Arreglado después:** para mantener 27 mph cuesta arriba daba tirones de toda la tracción a nada cada 3 s. Ahora baja de posición.
+- **La 143 no se reconocía:** el escenario la llama «Class 143 DMSL», sin «FGW». Nuevo `tren.otros_nombres` en `ajustes.json`.
+- **La 143 movía la palanca y no frenaba** (`20261220T140601`, `T140836` y `T141218`): hasta 69 s a ~10 m/s con el servicio máximo puesto, y sin
+  avisar; con la tecla del usuario, sí frena. Su script solo aplica el freno si el juego le avisa de que la palanca se ha movido, y con
+  el plugin no le avisa (J56). **Contrato 5.2** (`build` `20261220b`, ya puesto): `avisa:<mando>`, y en la ficha `mandos.freno.avisar`.
+- **Para que no pase con otro tren:** no sale si, parado y con el freno puesto, el cilindro sigue sin aire (en las tres habría bastado); si en
+  marcha el servicio máximo no frena en 8 s, pita y dice «¡FRENA TÚ!». Esas tres sesiones no cuentan como medidas.
+- `interno_normal` de la 143 estaba mal; ahora, lo que pone el script. `pruebas.py` partido: `plan_pruebas.py` dice qué probar.
+- **Comprobado:** 467 tests, ruff, pyright, 11 contratos y 48 líneas al azar.
+- **La 143, medida** (`20261220T141922_class143_medir`, plugin 5.2): 6 de 7 pruebas en 9,4 km. Freno 0,328 · 0,641 · 1,050 m/s², igual a toda velocidad; interno
+  0,48 · 0,57 · 0,70; respuesta 0,562 y 0,301; centro a punta 7,5 m (30,8 m de tren); c2 0,000040. **Falta** 0,25 deprisa; c0 sale
+  -0,0001 y la cuesta con solo 6 s. `fisica.json` no está puesto: falta el visto bueno del usuario.
+- **«Señal en rojo a 2224 m» era falso como motivo:** se acababan los 10 km dados (quedaban 402 m y hacían falta 487). Echaba la culpa a cualquier
+  rojo a la vista y esperaba sin fin. Ahora solo al que estorba; si son los km, lo dice y acaba.
 
 ## 2026-12-20 (53) — Contar las sesiones de salida, medir trenes con una herramienta y la ficha de la Class 143 (sin juego)
 
@@ -263,27 +287,6 @@ cargar el escenario, sin V4) y la grabadora, que puede lanzar Claude:
   está en el andén o justo tras su final.
 - El usuario repetirá el escenario; queda mirar estas sesiones con más detalle.
 
-## 2026-12-14 (41) — El 2P11 entero con V5; el retraso ya no salta al arrancar
-
-- **Sesión del usuario** `20261214T014526_class323` (2P11, 42,4 km, 70 min, 19 paradas), con el código de la sesión 40.
-  Paradas a 0,6–5,5 m del final (New Street 08A aparte: 10,9 m, el andén corto), **ninguna suelta y vuelta a frenar** en los
-  últimos 150 m. Nunca más de 1 mph sobre el límite. Se le tomó la palanca 6 veces. La palanca frena lo de `fisica.json` (±0,02).
-- **Freno según el horario:** University y Blake Street empezaron «tarde» (0,58–0,60 m/s²); «muy tarde» no llegó a frenar nunca.
-- **El retraso saltaba al arrancar:** «3225 s tarde» en Bournville, 600 en Aston, 394 en Longbridge, 136 en Kings Norton. Dos
-  causas en `nucleo/horario.py`:
-  1. Con el límite de ahora alto y la parada cerca, `falta_s` dividía entre la velocidad de arrancar (2·1713 m / 1,2 m/s). Ahora
-     en cada punto se va como mucho a la velocidad desde la que aún se para.
-  2. Se contaba el límite de ahora hasta la parada (salir a 10 mph = 4 km a 10 mph). Ahora cuenta los carteles de vía del plugin
-     (tipos 1 y 2, ~5 km) tramo a tramo. Y como el plugin quita el cartel al pasarlo la punta pero `lim_via` cambia al pasar la
-     cola, se recuerda el del último que pasó la punta (`MemoriaHorario.limite_punta_ms`).
-  Repetido sobre la sesión: el retraso de cada parada queda entre −89 y +50 s, sin saltos; a 900 m de cada andén, casi igual que
-  antes. El informe repetido da las mismas paradas (Five Ways empieza más tarde y para a 4,7 m).
-- Copiadas a `Z:` las sesiones `20261214T003220` y `20261214T014526`.
-- **Mantenimiento** ([mantenimiento](../docs/mantenimiento.md)): § 1 en verde (ruff, pyright, 11 contratos, 390 tests).
-  `herramientas/informe.py` pasaba del máximo (810 > 600): lo que repasa la sesión con el núcleo y el simulador va a
-  `herramientas/repaso.py` (351) y el informe queda en 492; sale idéntico. Las sesiones 12 a 28 pasan a
-  [sesiones/2026-12.md](sesiones/2026-12.md). D4, al día.
-
 ---
 
-Las sesiones 1 a 40 están en [sesiones/2026-12.md](sesiones/2026-12.md).
+Las sesiones 1 a 41 están en [sesiones/2026-12.md](sesiones/2026-12.md).

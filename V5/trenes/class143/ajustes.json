@@ -2,16 +2,37 @@
   "esquema": "nexus5-ajustes/1",
   "ajustes": [
     {
+      "clave": "tren.otros_nombres",
+      "valor": [
+        {
+          "nombre": "Class 143 DMSL",
+          "blueprint": "assets\\RSC\\RivieraLine\\RailVehicles\\Diesel\\Class143\\Default\\Engine\\Class143_DMSL.bin"
+        },
+        {
+          "nombre": "Class 143 DMS",
+          "blueprint": "assets\\RSC\\RivieraLine\\RailVehicles\\Diesel\\Class143\\Default\\Engine\\Class143_DMS.bin"
+        }
+      ],
+      "motivo": "hay escenarios que le quitan el «FGW» al nombre. El DMSL lo dijo el juego; el DMS se supone igual. En esa carpeta solo hay una librea",
+      "fuente": "GetLocoName en el juego, 2026-12-20"
+    },
+    {
+      "clave": "tren.mandos.freno.avisar",
+      "valor": true,
+      "motivo": "el script aplica el freno en OnControlValueChange, que el juego solo llama si mueve la palanca el jugador: con el plugin se movía y el cilindro seguía a 0 bar",
+      "fuente": "class143EngineScriptDMS y sesiones 20261220T140601 y 20261220T140836"
+    },
+    {
       "clave": "tren.seguridad",
       "valor": [
         {
           "sistema": "freno del tren",
           "interno_mayor_que_palanca": "TrainBrakeControl",
-          "interno_normal": { "0.25": 0.29, "0.5": 0.33, "0.75": 0.38, "1": 1.0 }
+          "interno_normal": { "0.25": 0.48, "0.5": 0.575, "0.75": 0.7, "1": 1.0 }
         }
       ],
-      "motivo": "SIN COMPROBAR, puesto para grabarlo: son las muescas del mando interno en el blueprint, emparejadas por orden con las de la palanca; falta ver en el juego qué marca con cada una",
-      "fuente": "blueprint"
+      "motivo": "lo que pone el script con cada posición de la palanca. En el juego, visto el 0,75: marca 0,70 y 3,61 bar en el cilindro",
+      "fuente": "class143EngineScriptDMS y partida del 2026-12-20"
     }
   ]
 }

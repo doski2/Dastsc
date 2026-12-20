@@ -61,6 +61,32 @@
         }
       }
     },
+    "otros_nombres": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "nombre",
+          "blueprint"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^_": {}
+        },
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1
+          },
+          "blueprint": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "description": "Cómo llama el juego a un vehículo de los de arriba cuando un escenario le cambia el nombre. Solo desde ajustes.json"
+    },
     "mapa_de_teclas": {
       "type": [
         "string",
@@ -127,6 +153,10 @@
             },
             "por_tiempo": {
               "type": "boolean"
+            },
+            "avisar": {
+              "type": "boolean",
+              "description": "El script de la locomotora solo aplica el freno si se le avisa de que la palanca se ha movido (contrato 5.2)."
             }
           }
         },

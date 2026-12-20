@@ -43,10 +43,8 @@ from nexus5.config.tren import PaqueteTren, cargar_tren, reconocer
 from nexus5.herramientas.informe import lecturas_de, salida_utf8
 from nexus5.herramientas.juego_sim import JuegoSim, fisica_de
 from nexus5.herramientas.medir import PA_POR_BAR, Medicion, Punto, medir, puntos_de, texto
-from nexus5.herramientas.pruebas import (
+from nexus5.herramientas.plan_pruebas import (
     PLANES,
-    Conductor,
-    Fase,
     Mandos,
     NoSirve,
     Prueba,
@@ -55,6 +53,7 @@ from nexus5.herramientas.pruebas import (
     mandos_de,
     que_falta,
 )
+from nexus5.herramientas.pruebas import Conductor, Fase
 from nexus5.nucleo.envio import CADUCA_S
 from nexus5.nucleo.lectura import Lectura
 
@@ -69,10 +68,13 @@ LLEGA, MOVIDA = 0.01, 0.02
 ESPERA_CICLOS_S, ESPERA_CONFIG_S, DESPEDIDA_S = 30.0, 15.0, 3.0
 ESPERA_LOCO_S = 20.0
 DORMIR_S = 0.01
+AVISOS = {"hombre_muerto": "hombre muerto", "aws_aviso": "AWS"}
+"""Los campos del tren que suben cuando pide que contestes."""
+PITAR_CADA_S = 1.0
 KM = 10.0
 MS_POR_MPH = 0.44704
 VIEJO = (
-    "el plugin puesto en el juego no sabe vigilar: con el juego cerrado o en el menú, "
+    "el plugin puesto en el juego es viejo: con el juego cerrado o en el menú, "
     "herramientas\\lab_instalar.ps1 -Modo v5, y vuelve a cargar el escenario"
 )
 
@@ -102,9 +104,15 @@ class Medidor:
         parar: Callable[[], Peticion | None] = lambda: None,
         reloj: Callable[[], float] = time.monotonic,
         dormir: Callable[[float], None] = time.sleep,
+        pitar: Callable[[], None] = lambda: None,
     ) -> None:
         self.f, self.tren, self.c, self.mandos = fuente, tren, conductor, conductor.mandos
         self.decir, self.parar, self.reloj, self.dormir = decir, parar, reloj, dormir
+        self.pitar = pitar
+        self._callados: dict[str, float] = {}
+        """Lo menos que ha marcado cada aviso: en unos trenes, sin pedir nada, no es 0."""
+        self._pitado = -math.inf
+        self._avisado = ""
         self.registro: Registro | None = None
         self.config: Config | None = None
         self.orden: _Orden | None = None
@@ -132,6 +140,8 @@ class Medidor:
         previo = self._esperar(lambda _: True, ESPERA_CICLOS_S)
         if previo is None:
             raise Fallo("no llegan ciclos: ¿estás en la cabina, y el plugin de V5 puesto?")
+        # Antes de configurar: el vigilante de una vez anterior podría frenar en marcha.
+        self._parado(previo)
         inversor = self.tren.tren["mandos"].get("inversor", {}).get("control")
         necesarios = [self.mandos.freno, self.mandos.traccion]
         leer = [*self.tren.mandos_que_leer(), *necesarios, *([inversor] if inversor else [])]
@@ -149,7 +159,12 @@ class Medidor:
             if saludo is None or saludo.sesion != sesion:
                 raise Fallo("el saludo del plugin no es de esta partida: vuelve a cargarla")
             gen = max(saludo.config, 0 if self.config is None else self.config.gen) + 1
-            self.config = Config(sesion, gen, tuple(leer), rangos, vigila_s=VIGILA_S, reposo=reposo)
+            self.config = Config(
+                *(sesion, gen, tuple(leer), rangos),
+                vigila_s=VIGILA_S,
+                reposo=reposo,
+                avisa=self.tren.avisar,
+            )
             self.f.configurar(self.config)
 
             def resuelta(c: Lectura, gen: int = gen) -> bool:
@@ -168,12 +183,17 @@ class Medidor:
                 raise Fallo(f"el plugin rechaza la configuración: {motivo}")
             leer.remove(mando)
 
-    def _comprobar(self, z: Lectura, inversor: str | None) -> None:
-        if z.datos.get("vigila") is None:
-            raise Fallo(VIEJO)
+    def _parado(self, z: Lectura) -> None:
         v = z.datos.get("v")
         if v is None or abs(v) > 0.05:
             raise Fallo("el tren tiene que estar parado para empezar")
+
+    def _comprobar(self, z: Lectura, inversor: str | None) -> None:
+        if z.datos.get("vigila") is None:
+            raise Fallo(VIEJO)
+        if self.tren.avisar and z.datos.get("avisa") is None:
+            raise Fallo(VIEJO)
+        self._parado(z)
         if any(z.mandos.get(m) is None for m in (self.mandos.freno, self.mandos.traccion)):
             raise Fallo("no se puede leer la palanca de freno o la de tracción")
         if inversor and (mal := mal_el_inversor(self.tren, z.mandos.get(inversor))):
@@ -208,20 +228,48 @@ class Medidor:
 
     def _ciclo(self, z: Lectura) -> None:
         self.z = z
+        fase = self.c.fase
+        self._contesta(z)
+        pide = self._mandar(z)
+        if self.registro is not None:
+            datos = {"fase": fase.value, "valores": pide}
+            self.registro.tecnico({"linea": self.f.crudo, "medir": datos}, z.simt)
+
+    def _contesta(self, z: Lectura) -> None:
+        """Pita mientras el tren pida que contestes: si no, a los pocos segundos frena él (A4)."""
+        piden: list[str] = []
+        for campo, nombre in AVISOS.items():
+            x = z.mandos.get(str(self.tren.campos.get(campo, {}).get("mando")))
+            if x is not None:
+                base = self._callados[campo] = min(x, self._callados.get(campo, x))
+                piden += [nombre] if x > base + 0.5 else []
+        que = " y ".join(piden)
+        if self.c.no_frena and z.simt - self._pitado >= PITAR_CADA_S:
+            self._pitado = z.simt
+            self.pitar()
+        if que and que != self._avisado:
+            self.c.decir(f"¡CONTESTA! {que}")
+        self._avisado = que
+        if que and z.simt - self._pitado >= PITAR_CADA_S:
+            self._pitado = z.simt
+            self.pitar()
+
+    def _mandar(self, z: Lectura) -> dict[str, float] | None:
+        """Lo que se ha pedido; `None` si el tren ya no es nuestro."""
         assert self.config is not None
         if z.sesion != self.config.sesion or z.gen != self.config.gen:
             self._soltar("ha cambiado la partida, la cabina o la configuración del plugin")
-            return
-        if z.datos.get("vigila") == 2:
+            return None
+        # Al abrir esto otra vez en la misma partida, salta por las órdenes de la vez anterior: solo
+        # cuenta si ya había aplicado una nuestra.
+        if z.datos.get("vigila") == 2 and self.orden is not None and z.eco.seq >= self.orden.seq:
             self.orden = None
             self.c.asegurar("V5 ha tardado demasiado y ha frenado el plugin")
         elif self._del_jugador(z):
-            return
-        pide = self.c.decide(z)
-        self._enviar(z, self.mandos.valores(pide))
-        if self.registro is not None:
-            datos = {"fase": self.c.fase.value, "freno": pide.freno, "traccion": pide.traccion}
-            self.registro.tecnico({"linea": self.f.crudo, "medir": datos}, z.simt)
+            return None
+        valores = self.mandos.valores(self.c.decide(z))
+        self._enviar(z, valores)
+        return valores
 
     def _lejos(self, z: Lectura, margen: float) -> list[str]:
         """Las palancas que no están donde se pidió."""
@@ -312,15 +360,17 @@ class Medidor:
 # ---------------------------------------------------------------- lo de otras sesiones
 
 
-def sesiones_de(tren: str, carpeta: Path) -> list[Path]:
-    """Las que hizo este programa con ese tren."""
+def sesiones_de(tren: PaqueteTren, carpeta: Path) -> list[Path]:
+    """Las que hizo este programa con ese tren. Si hay que avisar al script y no se hizo, no valen:
+    la palanca se movía y el freno no entraba."""
     salida: list[Path] = []
     for f in sorted(carpeta.glob(f"*/{SESION}")):
         try:
             datos: dict[str, Any] = json.loads(f.read_text("utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
-        if datos.get("modo") == MODO and datos.get("tren") == tren:
+        suya = datos.get("modo") == MODO and datos.get("tren") == tren.id
+        if suya and set(tren.avisar) <= set(datos.get("avisa", ())):
             salida.append(f.parent)
     return salida
 
@@ -390,6 +440,7 @@ def abrir_registro(carpeta: Path, tren: PaqueteTren, sesion: str) -> Registro:
             "sesion": sesion,
             "empezada": ahora.isoformat(timespec="seconds"),
             "tren": tren.id,
+            "avisa": list(tren.avisar),
         }
     )
     return registro
@@ -431,11 +482,20 @@ def medir_con(medidor: Medidor, sesiones: Path, previas: Sequence[Path]) -> Path
     """Las pruebas, los números y dónde han quedado."""
     z = medidor.preparar()
     registro = abrir_registro(sesiones, medidor.tren, z.sesion)
+    c = medidor.c
+    contar = c.decir
+
+    def apuntar(que: str) -> None:
+        t = z.simt if medidor.z is None else medidor.z.simt
+        registro.conduccion({"t": round(t, 1), "texto": que})
+        contar(que)
+
+    c.decir = apuntar
     try:
         motivo = medidor.correr(registro)
+        registro.conduccion({"fin": motivo, "buenas": c.hechas, "de": c.total})
     finally:
         registro.cerrar()
-    c = medidor.c
     medidor.decir(f"\nFIN: {motivo}. Pruebas buenas: {c.hechas} de {c.total}.")
     if c.pruebas:
         medidor.decir(f"Faltan (vuelve a abrirlo y sigue):\n{lista(c.pruebas, c.mandos)}")
@@ -463,7 +523,7 @@ def simular(id_tren: str, v_max_ms: float, km: float, sesiones: Path) -> Path:
 def _en_el_juego(args: argparse.Namespace, v_max_ms: float) -> None:
     sesiones = rutas.datos() / "sesiones"
     tren = _que_tren(args.tren)
-    previas = sesiones_de(tren.id, sesiones)
+    previas = sesiones_de(tren, sesiones)
     viajes = medido_en(previas, tren, None)
     conductor = conductor_de(tren, viajes, v_max_ms, 0.0, args.todo)
     decir(f"Tren: {tren.tren['nombre']}. Por medir:\n{lista(conductor.pruebas, conductor.mandos)}")
@@ -473,8 +533,9 @@ def _en_el_juego(args: argparse.Namespace, v_max_ms: float) -> None:
     conductor.metros = (args.km or _kilometros()) * 1000
     conductor.decir = decir
     parar = Parar(rutas.datos() / FICHERO)
+    decir("Cuando pite, contesta en la cabina (AWS u hombre muerto): si no, el tren frena solo.")
     decir(f"Vuelve al juego. Para pararlo: mueve la palanca, Ctrl+C o {parar.fichero}")
-    medidor = Medidor(Enlace(rutas.plugins()), tren, conductor, parar=parar)
+    medidor = Medidor(Enlace(rutas.plugins()), tren, conductor, parar=parar, pitar=pitar)
     try:
         decir(f"\nGuardado en {medir_con(medidor, sesiones, previas)}")
     finally:
@@ -495,7 +556,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.ver:
             tren = cargar_tren(args.ver)
-            viajes = medido_en(sesiones_de(tren.id, rutas.datos() / "sesiones"), tren, None)
+            viajes = medido_en(sesiones_de(tren, rutas.datos() / "sesiones"), tren, None)
             c = conductor_de(tren, viajes, v_max, math.inf, args.todo)
             decir(f"{tren.tren['nombre']}. Por medir:\n{lista(c.pruebas, c.mandos)}")
         elif args.simular:

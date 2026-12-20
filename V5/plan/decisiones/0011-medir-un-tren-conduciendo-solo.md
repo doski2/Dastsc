@@ -45,7 +45,7 @@ frena no depende solo de dónde está la palanca, y hace falta otro plan de prue
 **Cuidados:**
 
 1. Solo acelera si, frenando con lo que ya sabe seguro (el 70 % de lo medido) y contando la cuesta como bajada, para 60 m antes de un rojo,
-   cumple los carteles y no pasa de los km que da el usuario. Una señal que no dice cómo está cuenta como roja.
+   cumple los carteles y no llega a 200 m del final de los km que da el usuario. Una señal que no dice cómo está cuenta como roja.
 2. Empieza despacio y con el servicio máximo: es el que usará si algo va mal. Nunca la emergencia, ni tracción y freno a la vez.
 3. Si el jugador mueve una palanca, el tren es suyo y no vuelve. Con dos palancas, si tocó el freno, antes se quita la tracción.
 4. Si el tren frena por su cuenta, para y acaba. El AWS, el hombre muerto y las puertas siguen siendo del jugador (A4).
@@ -58,5 +58,6 @@ frena no depende solo de dónde está la palanca, y hace falta otro plan de prue
 - El plugin cambia (`build` `20261220a`): hay que volver a ponerlo una vez. A V5 normal no le afecta: no pide el vigilante.
 - `nucleo/` no cambia. `medir` da también lo que acelera cada posición de tracción, que es lo que le faltaba a la 0010.
 - El programa propone números y el usuario decide: no escribe nada en `trenes/`.
-- **Sin comprobar en el juego.** Se estrena con la 323, ya medida: tienen que salir sus números. Después, la Class 143.
+- **Comprobado en el juego** con la 323 (2026-12-20, 6,6 km): sale el freno de `fisica.json` a 0,002 m/s². Falta la Class 143.
+- El jugador tiene que contestar al hombre muerto y al AWS. El programa pita si la ficha del tren dice cuáles son.
 - No ve topes de vía ni mira los andenes: el escenario no se puntúa, y los km los dice el usuario.

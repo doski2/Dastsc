@@ -310,7 +310,7 @@ def test_con_configuracion_lee_lo_pedido(partida: Partida) -> None:
 @pytest.mark.parametrize(
     ("cambia", "por", "motivo"),
     [
-        ("contrato:5.1", "contrato:6.0", "version"),
+        ("contrato:5.2", "contrato:6.0", "version"),
         ("sesion:1797099520", "sesion:1", "sesion"),
         ("fin:1\n", "", "incompleta"),
         ("cada:5\n", "", "incompleta"),
@@ -667,6 +667,51 @@ def test_un_vigilante_mal_pedido_se_rechaza(partida: Partida, lineas: str) -> No
     partida.juego.simt += 2
     partida.ciclos()
     assert partida.saluda().rechazo == "rango"
+
+
+# ---------------------------------------------------------------- avisar al script (5.2)
+
+SCRIPT = """function OnControlValueChange(m, i, v)
+    avisos = (avisos or '') .. m .. i .. '=' .. v .. ';'
+end"""
+
+
+def _con_aviso(partida: Partida) -> None:
+    partida.ciclos()
+    partida.enlace.configurar(
+        partida.config(
+            leer=("VirtualThrottle", "VirtualBrake"),
+            escribir=(Rango("VirtualBrake", 0.0, 0.75), Rango("VirtualThrottle", 0.0, 1.0)),
+            vigila_s=4,
+            reposo=(("VirtualThrottle", 0.0), ("VirtualBrake", 0.75)),
+            avisa=("VirtualBrake",),
+        )
+    )
+    partida.juego.simt += 2
+    partida.ciclos()
+
+
+def test_avisa_al_script_solo_del_mando_pedido(partida: Partida) -> None:
+    partida.lua.execute(SCRIPT)
+    _con_aviso(partida)
+    assert partida.lee().datos["avisa"] == 1
+    partida.ordena(1, mandos={"VirtualThrottle": 0.5, "VirtualBrake": 0.5})
+    assert partida.lua.globals().avisos == "VirtualBrake0=0.5;"
+    partida.ciclos(45)  # y el vigilante también avisa
+    assert partida.lua.globals().avisos == "VirtualBrake0=0.5;VirtualBrake0=0.75;"
+
+
+def test_si_no_se_puede_avisar_lo_dice(partida: Partida) -> None:
+    _con_aviso(partida)
+    assert partida.saluda().rechazo == "sin_aviso:VirtualBrake"
+    assert partida.saluda().config == 0
+
+
+def test_si_el_script_falla_al_avisar_rechaza_la_orden(partida: Partida) -> None:
+    partida.lua.execute("function OnControlValueChange() error('roto') end")
+    _con_aviso(partida)
+    z = partida.ordena(1, mandos={"VirtualBrake": 0.5})
+    assert z.eco.motivo == "fallo" and z.eco.rechazada == 1
 
 
 def test_medir_un_tren_con_el_plugin_de_verdad(partida: Partida) -> None:

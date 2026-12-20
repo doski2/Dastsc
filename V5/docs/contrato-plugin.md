@@ -29,7 +29,7 @@ TSC ─► RailDriver64.dll ─────────────────�
 
 ## 2. Versiones
 
-- La versión es `MAYOR.MENOR`. Se empezó en **5.0**; ahora, **5.1** (2026-12-20): el vigilante (§ 5.1).
+- La versión es `MAYOR.MENOR`. Se empezó en **5.0**; el 2026-12-20, **5.1**, el vigilante (§ 5.1), y **5.2**, avisar al script (§ 5.2).
 - **MENOR** sube al añadir algo opcional. Quien lee ignora las claves que no conoce.
 - **MAYOR** sube al cambiar o quitar algo. Con una MAYOR distinta, Python no conduce y lo dice con las dos
   versiones, y el plugin rechaza la configuración.
@@ -111,7 +111,8 @@ fin:1
 | `servicio`, `parada` | Para preguntar al juego si el tren está en cada parada (J29) | 30 paradas |
 
 - El plugin mira el fichero cada 2 s de juego, y **lo acepta entero o lo rechaza entero** con el motivo:
-  `version`, `sesion`, `incompleta`, `rango`, `demasiados` o `no_existe:<mando>`.
+  `version`, `sesion`, `incompleta`, `rango`, `demasiados`, `no_existe:<mando>` o
+  `sin_aviso:<mando>`.
 - **El rango es una barrera de seguridad.** Va de suelto a servicio máximo, así que el plugin no puede poner la
   **emergencia** ni dar **tracción** aunque Python se equivoque. En la 323 es `-0.75/0/ThrottleAndBrake`.
 - Los nombres van al final de la línea y sin recortar: algunos acaban en espacio (R-03). Una parada con `|` en el
@@ -128,10 +129,26 @@ reposo:0.75/VirtualBrake
 
 - Si pasan `vigila` segundos de juego (3 a 30) desde la última orden aplicada, el plugin pone cada mando de `reposo` en su valor, en ese
   orden y **una sola vez**. También si el vehículo pierde la llave. Hasta la primera orden no vigila.
+  Al pedirlo otra vez en la misma sesión sigue contando desde la última orden aplicada, así que salta enseguida: hay que pedirlo con el
+  tren parado.
 - Es para quien da tracción: solo lo pide `herramientas.medir_tren` ([0011](../plan/decisiones/0011-medir-un-tren-conduciendo-solo.md)), que repite su
   orden cada segundo para decir que sigue vivo. La conducción normal no lo pide, y C4 sigue igual.
 - `reposo` tiene que caber en `escribir`; si no, o si falta una de las dos claves, se rechaza todo por `rango`.
 - El ciclo lleva `vigila`: 0 sin órdenes todavía, 1 vigilando, 2 ha actuado. Si no sale, el plugin es anterior y no vigila.
+
+### 5.2 Avisar al script (opcional)
+
+```text
+avisa:VirtualBrake
+```
+
+- Cuando el jugador mueve una palanca, el juego llama a `OnControlValueChange` del script de la locomotora. Con el `SetControlValue` del
+  plugin, no. En la Class 143 el freno se aplica ahí: sin avisar, la palanca se mueve y el tren no frena (J56).
+- Con `avisa`, el plugin llama a `OnControlValueChange(mando, 0, valor)` cada vez que mueve ese mando, también al poner el reposo. Si esa llamada
+  falla, la orden sale rechazada por `fallo`.
+- El mando tiene que estar en `escribir` (si no, `rango`) y el script tener esa función (si no, `sin_aviso:<mando>`).
+- El ciclo lleva `avisa:1`. Si no sale, el plugin es anterior y **ese freno no entra**.
+- Lo pide `mandos.freno.avisar` de la ficha del tren, que se pone en `ajustes.json`.
 
 ## 6. `ciclo`: el estado
 
@@ -165,6 +182,7 @@ Una línea, unos 3 000 caracteres como mucho (FACT: 2 949 de mediana en el labor
 | `c_<mando>` | Valor de cada mando de `leer`, leído **después** de aplicar la orden |
 | `orden_*` | Cómo va la última orden (§ 7.3) |
 | `vigila` | Cómo está el vigilante; solo si se ha pedido (§ 5.1) |
+| `avisa` | `1` si se avisa al script de algún mando; solo si se ha pedido (§ 5.2) |
 
 - Un dato que el juego no da sale como `nil`, y uno que falla, como `x`. Nunca como 0.
 - «Sin límite» es un número enorme (3,4·10³⁸, J25). Python lo convierte en «no hay» al leerlo.

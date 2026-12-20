@@ -448,7 +448,12 @@ class Agente:
         """Sin permiso para mandar no lleva `escribir`: el plugin rechazaría cualquier orden."""
         gen = (s.resuelta if s.config is None else s.config.gen) + 1
         rangos = tuple(r for r in self._rangos() if r.mando in leer)
-        s.config = Config(s.id, gen, tuple(leer), rangos, servicio, paradas)
+        avisa = tuple(
+            m
+            for m in (s.cargado.tren.avisar if s.cargado is not None else ())
+            if any(r.mando == m for r in rangos)
+        )
+        s.config = Config(s.id, gen, tuple(leer), rangos, servicio, paradas, avisa=avisa)
         self.e.fuente.configurar(s.config)
 
     def _confirmar_config(self, s: Sesion, lectura: Lectura) -> None:

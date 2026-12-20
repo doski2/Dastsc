@@ -13,6 +13,8 @@ uv run python -m nexus5.herramientas.tren "Class 143" --id class143      # escri
 uv run python -m nexus5.herramientas.frenos "Class 143"                  # la familia del freno
 ```
 
+- **«V5 no conoce este tren»** con un tren que ya tiene ficha: el escenario le ha cambiado el nombre. Se apunta en `ajustes.json`, en
+  `tren.otros_nombres`, como en la Class 143.
 - El nombre tiene que coger **todas las cabinas** del tren: cada una es un vehículo. Si coge trenes distintos, los lista.
 - **Familia.** V5 solo sabe frenar la familia `curva`: la posición de la palanca dice cuánto frena. Si `frenos` dice `por_tiempo` o
   `suppression`, parar aquí: hace falta otra familia de mando (R-03, R-07).
@@ -31,13 +33,17 @@ a la vez de una ruta nueva chocan al convertir sus ficheros. Mirar también que 
 
 ## 3. La sesión de medir (en el juego)
 
-**Sola, con `Medir_Tren.bat`** ([0011](../plan/decisiones/0011-medir-un-tren-conduciendo-solo.md)): acelera, rueda y frena con cada posición. Entre 12 y 14 minutos y unos 8–9 km en el simulador.
+**Sola, con `Medir_Tren.bat`** ([0011](../plan/decisiones/0011-medir-un-tren-conduciendo-solo.md)): acelera, rueda y frena con cada posición. La 323, en el juego: 12 minutos y medio y 6,6 km.
 
 1. Ensayarla sin juego: `uv run python -m nexus5.herramientas.medir_tren --simular class143`.
 2. El plugin de V5 al día (`herramientas\lab_instalar.ps1 -Modo v5`) y Nexus V5 cerrado.
 3. Un escenario con vía por delante. Tren parado, puertas cerradas, inversor adelante.
-4. Abrir `Medir_Tren.bat`, decir los km de vía que hay y volver al juego. **El AWS y el hombre muerto son tuyos.** No para en estaciones.
+4. Abrir `Medir_Tren.bat`, decir los km de vía que hay y volver al juego. **El AWS y el hombre muerto son tuyos:** contesta cuando pite, sin tocar
+   la palanca. No para en estaciones.
 5. Para quitárselo, mover la palanca. Si se corta, abrirlo otra vez: sigue por lo que falta. Los números quedan en `medidas.md`.
+
+**Si la palanca se mueve y el freno no entra** («el cilindro sigue sin aire»), y con tu tecla sí: el script espera un aviso que el plugin no da
+(J56). Se arregla con `tren.mandos.freno.avisar: true` en `ajustes.json`, como en la Class 143.
 
 Solo vale para la familia `curva`. Lo que puede faltar al acabar es la cuesta, si la vía no tenía ninguna.
 
